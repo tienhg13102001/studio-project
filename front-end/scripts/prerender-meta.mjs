@@ -433,6 +433,13 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
     duongDanHienTai: route.path,
     loai: route.loai ?? "tinh",
     lang: L,
+    coBaiViet: dsBai.length > 0,
+    // Bài viết chỉ có tiếng Việt, nên khối Bài viết liên quan chỉ ở bản Việt —
+    // khớp BaiVietLienQuan.tsx của giao diện.
+    baiLienQuan:
+      L === "vi" && route.loai === "dich-vu" && route.slugDichVu
+        ? dsBai.filter((b) => b.dichVu === route.slugDichVu)
+        : [],
     // Chỉ trang dự án mới có bài để nhét. Trang dịch vụ đã có mô tả dài sẵn
     // trong thẻ meta, trang tĩnh thì nội dung nằm trong mã nguồn giao diện.
     noiDung:
@@ -527,6 +534,8 @@ async function detailRoutes() {
       noiBat: (s.highlights ?? []).map((h) => ({ h: h.title?.vi || "", p: h.desc?.vi || "" })),
       lang: "vi",
       cap: { vi: `/service/${s.slug || s.id}`, en: `/en/service/${s.slug || s.id}` },
+      // Khớp ô "dịch vụ liên quan" của bài viết → khối Bài viết liên quan (đợt K).
+      slugDichVu: s.slug || "",
     });
     const banViet = routes[routes.length - 1];
 
@@ -958,6 +967,7 @@ const lienKetTrangChu = khoiLienKet({
   duAn: dsDuAn,
   duongDanHienTai: "/",
   loai: "tinh",
+  coBaiViet: dsBai.length > 0,
   noiDung: khoiTrang({
     h1: [landing?.heroLine1?.vi, landing?.heroLine2?.vi].filter(Boolean).join(" ") || "Bee Z Production",
     doan: [landing?.subheading?.vi],

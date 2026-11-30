@@ -54,6 +54,9 @@ const CHU = {
     thuThach: "Thử thách",
     cachLam: "Cách Bee Z làm",
     hoiDap: "Câu hỏi thường gặp",
+    bangGia: "Bảng giá",
+    baiViet: "Bài viết",
+    nhanBaiLienQuan: "Bài viết liên quan",
   },
   en: {
     tien: "/en",
@@ -67,10 +70,15 @@ const CHU = {
     thuThach: "The challenge",
     cachLam: "How Bee Z did it",
     hoiDap: "Frequently asked questions",
+    // Bảng giá và bài viết chỉ có tiếng Việt: link giữ nguyên, không thêm /en —
+    // đúng như menu và chân trang của giao diện ở bản Anh.
+    bangGia: "Pricing",
+    baiViet: "Blog",
+    nhanBaiLienQuan: "Related articles",
   },
 };
 
-export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang = "vi" }) {
+export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang = "vi", coBaiViet = false, baiLienQuan = [] }) {
   const C = CHU[lang];
   const phan = [];
 
@@ -80,12 +88,20 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
   // Luôn có: đường về các trang chính. Đây là bộ khung mọi trang đều trỏ tới
   // nhau, thứ mà một web tĩnh bình thường có sẵn còn ứng dụng JavaScript thì
   // không.
+  //
+  // Bảng giá và Bài viết (đợt K, 27/11/2026): giao diện có cả hai (menu trên và
+  // chân trang) nhưng trước hôm nay khối này thì không, nên bot không chạy
+  // JavaScript — ChatGPT, Claude, Perplexity — không tìm ra 9 bài viết và bảng
+  // giá, còn Search Console báo cả 9 bài "không có trang giới thiệu". Bài viết
+  // chỉ có link khi đã có bài đăng, giống chân trang của giao diện.
+  const chinh = ["/", "/service", "/portfolio", "/team", "/contact"].map((p, i) =>
+    a(C.tien ? (p === "/" ? C.tien : C.tien + p) : p, C.nav[i]),
+  );
+  chinh.push(a("/bang-gia", C.bangGia));
+  if (coBaiViet) chinh.push(a("/bai-viet", C.baiViet));
   phan.push(
     `<nav aria-label="${C.nhanNav}"><ul>` +
-      ["/", "/service", "/portfolio", "/team", "/contact"]
-        .map((p, i) => a(C.tien ? (p === "/" ? C.tien : C.tien + p) : p, C.nav[i]))
-        .map((x) => `<li>${x}</li>`)
-        .join("") +
+      chinh.map((x) => `<li>${x}</li>`).join("") +
       `</ul></nav>`,
   );
 
@@ -112,6 +128,11 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
     const cua = duAn.filter((p) => p.dichVuPath === duongDanHienTai);
     const ds = cua.map((p) => `<li>${a(p.path, p.title)}</li>`).join("");
     if (ds) phan.push(`<nav aria-label="${C.nhanCuaMang}"><ul>${ds}</ul></nav>`);
+
+    // Bài viết gắn với đúng mảng này (ô "Dịch vụ liên quan" của bài trong
+    // Portal) — cùng danh sách khối "Bài viết liên quan" của giao diện hiện ra.
+    const bai = baiLienQuan.map((b) => `<li>${a(`/bai-viet/${b.slug}`, b.tieuDe)}</li>`).join("");
+    if (bai) phan.push(`<nav aria-label="${C.nhanBaiLienQuan}"><ul>${bai}</ul></nav>`);
   }
 
   // Trang dự án: đường quay lên mảng cha và về portfolio, để Google hiểu thứ bậc

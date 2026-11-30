@@ -1,0 +1,67 @@
+import { Link } from "react-router-dom";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import Reveal from "#components/Reveal";
+import { useBaiViet } from "#hooks/useBaiViet";
+import { useLanguage } from "#i18n";
+import { ngayViet } from "#lib/baiViet";
+
+/**
+ * Khối "Bài viết liên quan" cuối trang dịch vụ (đợt K, 27/11/2026).
+ *
+ * VÌ SAO: Search Console báo cả 9 bài viết "không có trang giới thiệu", tức là
+ * không trang nào trên web trỏ tới. Trang dịch vụ là trang Google đã lập chỉ mục
+ * và ghé nhiều nhất, nên trỏ từ đây sang đúng bài cùng mảng là đường ngắn nhất
+ * để Google tìm và hiểu bài nào nói về cái gì. Khách đọc tới cuối trang mà còn
+ * phân vân về giá hay quy trình thì cũng có chỗ đọc tiếp.
+ *
+ * Bài nào hiện ở đâu do ô "Dịch vụ liên quan" của bài trong Portal quyết định.
+ * Không có bài nào cho mảng này thì khối tự ẩn.
+ *
+ * CHỈ BẢN VIỆT: bài viết chỉ có tiếng Việt. Khối dựng sẵn cho bot trong
+ * scripts/lien-ket-noi-bo.mjs liệt kê đúng cùng danh sách này.
+ */
+const BaiVietLienQuan = ({ slugDichVu }: { slugDichVu: string }) => {
+  const { lang } = useLanguage();
+  const { data } = useBaiViet();
+  const ds = (data ?? []).filter((b) => b.dichVu && b.dichVu === slugDichVu);
+  if (lang !== "vi" || !slugDichVu || ds.length === 0) return null;
+
+  return (
+    <section className="mx-auto max-w-5xl px-6 py-16">
+      <Reveal>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-foreground text-2xl font-bold md:text-3xl">Bài viết liên quan</h2>
+          <Link
+            to="/bai-viet"
+            className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm transition-colors"
+          >
+            Tất cả bài viết
+            <ArrowRightIcon size={14} />
+          </Link>
+        </div>
+      </Reveal>
+      <div className="grid gap-4 md:grid-cols-2">
+        {ds.map((b, i) => (
+          <Reveal key={b.id} delay={i * 70} className="h-full">
+            <Link
+              to={`/bai-viet/${b.slug}`}
+              className="group border-border bg-card hover:border-primary/50 flex h-full flex-col gap-2 rounded-2xl border p-6 transition-colors"
+            >
+              {b.ngayDang && (
+                <time dateTime={b.ngayDang} className="text-muted-foreground text-xs tracking-wide">
+                  {ngayViet(b.ngayDang)}
+                </time>
+              )}
+              <h3 className="text-foreground group-hover:text-primary text-base leading-snug font-semibold text-balance transition-colors">
+                {b.tieuDe}
+              </h3>
+              {b.moTa && <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">{b.moTa}</p>}
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default BaiVietLienQuan;

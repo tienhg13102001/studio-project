@@ -22,6 +22,7 @@ import type { ApiProject, ApiService } from "#lib/apiTypes";
 import { duongDanDichVu, duongDanDuAn } from "#lib/urls";
 import { mapCaseStudy, type ProjectDisplay } from "#hooks/useProjects";
 import CTASection from "#components/organisms/CTASection";
+import BaiVietLienQuan from "#components/organisms/BaiVietLienQuan";
 import TestimonialSection from "#components/organisms/TestimonialSection";
 
 const PROJECT_PARAM = "project";
@@ -618,6 +619,10 @@ const ServicePage: React.FC = () => {
           </div>
         </section>
       )}
+
+      {/* Sau hỏi–đáp: ai còn phân vân về giá hay quy trình thì đọc tiếp bài
+          cùng mảng, trước khi tới lời mời liên hệ. Tự ẩn ở bản Anh. */}
+      <BaiVietLienQuan slugDichVu={service.slug ?? ""} />
 
       {/* ── CTA ──────────────────────────────────────────────────────────── */}
       <CTASection title={service.slug ? t.service.ctaTitleBySlug[service.slug] : undefined} />
