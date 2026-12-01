@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { connectDB } from "./lib/db.ts";
 import app from "./app.ts";
-import { backfillSlugs } from "./lib/slug.ts";
+import { backfillSlugs, doiSlugSai } from "./lib/slug.ts";
 import { Service } from "./models/Service.ts";
 import { Project } from "./models/Project.ts";
 
@@ -25,6 +25,11 @@ async function dienTenDuongDan(): Promise<void> {
     "dịch vụ",
   );
   await backfillSlugs(Project, (d) => (d as { title?: string }).title ?? "", "dự án");
+
+  // Đường dẫn gõ sai chính tả (thiếu chữ "i" trong "investment"). Đi cặp với
+  // dòng 301 trong front-end/nginx.conf và DOI_SLUG_DU_AN trong
+  // front-end/scripts/prerender-meta.mjs — sửa thì sửa cả ba.
+  await doiSlugSai(Project, "techcombank-nvestment-summit-2026", "techcombank-investment-summit-2026", "dự án");
 }
 
 connectDB()

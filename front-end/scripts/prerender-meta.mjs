@@ -588,6 +588,16 @@ async function detailRoutes() {
   const projects = [...(projectsRaw.verticalCards ?? []), ...(projectsRaw.horizontalCards ?? [])];
 
   /**
+   * ĐƯỜNG DẪN VỪA SỬA (30/11/2026, phiếu K mục E2). Máy chủ tự đổi tên lúc khởi
+   * động (back-end/src/server.ts, doiSlugSai), nhưng bước dựng này chạy TRƯỚC
+   * khi máy chủ mới lên và hỏi API cũ — vẫn trả tên sai. Không đổi ở đây thì
+   * trang dựng sẵn nằm ở đường cũ (đã bị nginx chuyển 301 đi), còn đường mới
+   * không có tệp dựng sẵn suốt một lượt deploy. Đi cặp với nginx.conf.
+   */
+  const DOI_SLUG_DU_AN = { "techcombank-nvestment-summit-2026": "techcombank-investment-summit-2026" };
+  for (const p of projects) if (p.slug && DOI_SLUG_DU_AN[p.slug]) p.slug = DOI_SLUG_DU_AN[p.slug];
+
+  /**
    * CẢNH BÁO KHI API CHẠY CŨ HƠN BẢN ĐANG DỰNG.
    *
    * Thẻ mô tả được sinh lúc đóng gói, mà lúc đó nó hỏi API ĐANG CHẠY — tức là

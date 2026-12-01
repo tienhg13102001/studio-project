@@ -126,3 +126,41 @@ export async function backfillSlugs<T>(
     console.error(`[slug] Không điền được tên đường dẫn cho ${label}:`, e);
   }
 }
+
+/**
+ * Sửa một tên đường dẫn ĐÃ SAI, chạy một lần lúc máy chủ lên (30/11/2026, phiếu K
+ * mục E2). Ngoại lệ có chủ đích của nguyên tắc "slug không đổi" ở đầu tệp: chỉ
+ * dùng cho lỗi chính tả thật, và LUÔN đi kèm một dòng chuyển hướng 301 từ đường
+ * cũ sang đường mới trong front-end/nginx.conf (map $duong_cu), để link đã chia
+ * sẻ và thứ hạng của đường cũ dồn sang đường mới chứ không chết.
+ *
+ * Đổi ở đây chứ không qua Portal vì PUT /api/projects cố ý không nhận `slug`.
+ * Chạy lại bao nhiêu lần cũng vậy: đã đổi rồi thì không còn bản ghi mang tên cũ.
+ * Tên mới đã có người dùng thì KHÔNG đổi (ghi log), tránh hai mục chung địa chỉ.
+ * Hỏng thì ghi log rồi đi tiếp, không chặn máy chủ khởi động.
+ */
+export async function doiSlugSai<T>(model: Model<T>, cu: string, moi: string, label: string): Promise<void> {
+  try {
+    const doc = (await model
+      .findOne({ slug: cu } as QueryFilter<T>)
+      .select("_id")
+      .setOptions({ [WITH_DELETED]: true })
+      .lean()) as { _id?: unknown } | null;
+    if (!doc) return;
+    const trung = (await model
+      .findOne({ slug: moi } as QueryFilter<T>)
+      .select("_id")
+      .setOptions({ [WITH_DELETED]: true })
+      .lean()) as { _id?: unknown } | null;
+    if (trung) {
+      console.error(`[slug] Không đổi ${label} "${cu}" → "${moi}": tên mới đã có mục khác dùng.`);
+      return;
+    }
+    await model
+      .updateOne({ _id: doc._id } as QueryFilter<T>, { $set: { slug: moi } })
+      .setOptions({ [WITH_DELETED]: true });
+    console.log(`[slug] Đã đổi ${label} "${cu}" → "${moi}".`);
+  } catch (e) {
+    console.error(`[slug] Không đổi được ${label} "${cu}":`, e);
+  }
+}
