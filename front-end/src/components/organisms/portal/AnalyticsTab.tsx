@@ -212,6 +212,7 @@ function nhanDuongDan(key: string): string {
     "/team": "Đội ngũ",
     "/contact": "Liên hệ",
     "/bang-gia": "Bảng giá sản xuất",
+    "/en/bang-gia": "Bảng giá sản xuất (tiếng Anh)",
     "/bang-gia-psc": "Bảng giá cưới",
     "/bang-gia-psc/bao-gia": "Bảng giá cưới · trang tính giá",
     "/bang-gia-psc/xac-nhan": "Bảng giá cưới · trang cảm ơn",

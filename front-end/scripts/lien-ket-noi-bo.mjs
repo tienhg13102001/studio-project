@@ -72,8 +72,8 @@ const CHU = {
     cachLam: "How Bee Z did it",
     hoiDap: "Frequently asked questions",
     loiKhach: "What our clients say",
-    // Bảng giá và bài viết chỉ có tiếng Việt: link giữ nguyên, không thêm /en —
-    // đúng như menu và chân trang của giao diện ở bản Anh.
+    // Bài viết chỉ có tiếng Việt: link giữ nguyên, không thêm /en. Bảng giá có bản
+    // Anh /en/bang-gia từ đợt Q (02/12/2026) — đúng như menu và chân trang ở bản Anh.
     bangGia: "Pricing",
     baiViet: "Blog",
     nhanBaiLienQuan: "Related articles",
@@ -99,7 +99,7 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
   const chinh = ["/", "/service", "/portfolio", "/team", "/contact"].map((p, i) =>
     a(C.tien ? (p === "/" ? C.tien : C.tien + p) : p, C.nav[i]),
   );
-  chinh.push(a("/bang-gia", C.bangGia));
+  chinh.push(a(C.tien ? C.tien + "/bang-gia" : "/bang-gia", C.bangGia));
   if (coBaiViet) chinh.push(a("/bai-viet", C.baiViet));
   phan.push(
     `<nav aria-label="${C.nhanNav}"><ul>` +

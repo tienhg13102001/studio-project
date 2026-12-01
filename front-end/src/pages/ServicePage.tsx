@@ -448,7 +448,7 @@ const ServicePage: React.FC = () => {
               /bang-gia là trang tĩnh ngoài React. Khách hỏi giá là câu đầu tiên,
               và đây cũng là đường để máy tìm kiếm thấy trang giá từ trang dịch vụ. */}
           <a
-            href="/bang-gia"
+            href={dd("/bang-gia")}
             className={`text-muted-foreground hover:text-primary mt-5 inline-block text-sm underline underline-offset-4 transition-colors ${reveal("delay-500")}`}
           >
             {t.service.xemBangGia}

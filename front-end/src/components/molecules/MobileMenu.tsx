@@ -137,7 +137,7 @@ const MobileMenu: React.FC<Props> = ({ open, onClose }) => {
                   </div>
                 ) : item.ngoaiReact ? (
                   <a
-                    href={item.to}
+                    href={dd(item.to)}
                     onClick={onClose}
                     className={`hover:bg-muted flex rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
                       isActive(item) ? "text-primary bg-primary/5 font-semibold" : "text-foreground"

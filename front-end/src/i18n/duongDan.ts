@@ -7,14 +7,16 @@
  * mỗi trang có hai địa chỉ: `/service/san-xuat-tvc` (Việt) và
  * `/en/service/san-xuat-tvc` (Anh), khai cặp với nhau bằng hreflang.
  *
- * Bài viết và hai trang bảng giá tĩnh CHỈ có tiếng Việt: link tới chúng giữ
- * nguyên, không gắn /en (nginx cũng chuyển /en/bai-viet… về bản Việt).
+ * Bài viết và bảng giá cưới tĩnh CHỈ có tiếng Việt: link tới chúng giữ nguyên,
+ * không gắn /en (nginx cũng chuyển /en/bai-viet… về bản Việt). Bảng giá sản xuất
+ * /bang-gia có bản Anh /en/bang-gia (đợt Q, 02/12/2026), dựng lúc build từ tệp
+ * tĩnh bằng scripts/dich-bang-gia-en.mjs.
  * Danh sách này PHẢI KHỚP `scripts/prerender-meta.mjs` (TIEN_TO_EN) và map
  * `$duong_cu` trong nginx.conf.
  */
 import type { Lang } from "./LanguageContext";
 
-const CHI_TIENG_VIET = /^\/(bai-viet|bang-gia|bang-gia-psc|portal)(\/|$|\?|#)/;
+const CHI_TIENG_VIET = /^\/(bai-viet|bang-gia-psc|portal)(\/|$|\?|#)/;
 
 /** `/en`, `/en/…` → "en"; mọi đường khác → "vi". */
 export const ngonNguTuDuongDan = (pathname: string): Lang =>

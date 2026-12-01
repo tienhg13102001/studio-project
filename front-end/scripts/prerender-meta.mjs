@@ -21,6 +21,7 @@ import path from "node:path";
 import { Marked } from "marked";
 import { chanTrang, khoiLienKet, khoiNoiDung, khoiTrang } from "./lien-ket-noi-bo.mjs";
 import { dienChuBangGiaPsc } from "./dien-chu-bang-gia-psc.mjs";
+import { dungBangGiaEn } from "./dich-bang-gia-en.mjs";
 
 /**
  * Dòng vàng dưới tên dịch vụ — PHẢI KHỚP `service.heroAccentByTag` trong
@@ -56,8 +57,9 @@ const SUFFIX = " — Bee Z Production";
  *
  * Mỗi trang có bản Anh được dựng thêm một tệp ở dist/en/<đường-dẫn>/index.html,
  * mang <html lang="en">, chữ Anh, canonical về chính nó, và cả hai bản cùng khai
- * cặp hreflang vi ↔ en (+ x-default = Việt). Bài viết và /bang-gia chỉ có tiếng
- * Việt nên không có bản Anh. Cách khai PHẢI khớp src/components/Seo.tsx.
+ * cặp hreflang vi ↔ en (+ x-default = Việt). Bài viết chỉ có tiếng Việt nên không
+ * có bản Anh. /bang-gia (tệp tĩnh) có bản Anh dựng riêng ở cuối tệp này bằng
+ * dich-bang-gia-en.mjs (đợt Q, 02/12/2026). Cách khai PHẢI khớp src/components/Seo.tsx.
  */
 const TU = {
   vi: { home: "Trang chủ", dichVu: "Dịch vụ", locale: "vi_VN", khac: "en_US" },
@@ -1125,6 +1127,19 @@ try {
   console.log(`✓ dist/bang-gia-psc/index.html — điền ${dien} chỗ chữ/giá, ${faq} cặp hỏi–đáp máy đọc`);
 } catch (e) {
   console.warn(`  ! Bỏ qua điền chữ /bang-gia-psc/: ${e.message}`);
+  warnings++;
+}
+
+// Bảng giá bản tiếng Anh: dựng từ dist/bang-gia/index.html (xem dich-bang-gia-en.mjs).
+try {
+  const { thieu } = dungBangGiaEn(DIST);
+  console.log("✓ dist/en/bang-gia/index.html — bảng giá bản tiếng Anh");
+  if (thieu.length) {
+    console.warn(`  ! ${thieu.length} đoạn chữ /bang-gia chưa có câu dịch (giữ tiếng Việt): ${thieu.slice(0, 5).join(" | ")}`);
+    warnings++;
+  }
+} catch (e) {
+  console.warn(`  ! Không dựng được /en/bang-gia: ${e.message}`);
   warnings++;
 }
 

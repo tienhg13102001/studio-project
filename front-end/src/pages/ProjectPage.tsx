@@ -201,7 +201,7 @@ const ProjectPage = () => {
               >
                 {t.service.startProject}
               </Link>
-              <a href="/bang-gia" className="text-muted-foreground hover:text-primary text-center text-sm underline underline-offset-4">
+              <a href={dd("/bang-gia")} className="text-muted-foreground hover:text-primary text-center text-sm underline underline-offset-4">
                 {t.service.xemBangGia}
               </a>
             </div>

@@ -92,7 +92,7 @@ const NavLinks: React.FC<Props> = ({ scrolled }) => {
               />
             </Link>
           ) : item.ngoaiReact ? (
-            <a href={item.to} className={linkClass(item)}>
+            <a href={dd(item.to)} className={linkClass(item)}>
               {t.nav[item.key]}
             </a>
           ) : (

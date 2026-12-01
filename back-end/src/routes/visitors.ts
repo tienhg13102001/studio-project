@@ -103,6 +103,7 @@ function parsePath(raw?: unknown): string | null {
       "/team",
       "/contact",
       "/bang-gia",
+      "/en/bang-gia",
       "/bang-gia-psc",
       "/bang-gia-psc/bao-gia",
       "/bang-gia-psc/xac-nhan",

@@ -63,7 +63,7 @@ const Footer: React.FC = () => {
               <li key={item.key}>
                 {"ngoaiReact" in item && item.ngoaiReact ? (
                   <a
-                    href={item.to}
+                    href={dd(item.to)}
                     className="text-muted-foreground hover:text-primary text-sm transition-colors"
                   >
                     {t.nav[item.key]}
