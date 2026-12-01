@@ -38,6 +38,56 @@ export function markdownSangHtml(noiDung: string): string {
   return md.parse(noiDung.replace(/<!--[\s\S]*?-->/g, ""), { async: false }) as string;
 }
 
+/** Bỏ ký hiệu Markdown, còn chữ trơn để đưa vào dữ liệu máy đọc. */
+const chuTron = (s: string) =>
+  s
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s*(?:[-+]|\d+\.)\s+/gm, "")
+    .replace(/[*`>#]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * Tách các cặp hỏi–đáp trong mục "## Câu hỏi thường gặp" của bài (mỗi câu hỏi là
+ * một "### …", câu trả lời là các dòng bên dưới) để khai dữ liệu máy đọc FAQPage
+ * (đợt N, 01/12/2026). Google gần như không còn hiện ô hỏi–đáp cho web thường,
+ * nhưng AI và Google đọc ra được cặp câu hỏi–trả lời rõ ràng để trích.
+ *
+ * GIỐNG HỆT bản trong scripts/prerender-meta.mjs. Sửa một chỗ thì sửa cả hai.
+ */
+export function hoiDapTuMarkdown(noiDung: string): { question: string; answer: string }[] {
+  const dong = noiDung.replace(/<!--[\s\S]*?-->/g, "").replace(/\r\n/g, "\n").split("\n");
+  const ra: { question: string; answer: string }[] = [];
+  let trong = false;
+  let hoi = "";
+  let dap: string[] = [];
+  const chot = () => {
+    const tl = chuTron(dap.join("\n"));
+    if (hoi && tl) ra.push({ question: hoi, answer: tl });
+    hoi = "";
+    dap = [];
+  };
+  for (const d of dong) {
+    const h2 = /^##\s+(.+)/.exec(d);
+    if (h2) {
+      chot();
+      trong = /câu hỏi (thường|hay) gặp/i.test(h2[1]);
+      continue;
+    }
+    if (!trong) continue;
+    const h3 = /^###\s+(.+)/.exec(d);
+    if (h3) {
+      chot();
+      hoi = chuTron(h3[1]);
+      continue;
+    }
+    if (hoi) dap.push(d);
+  }
+  chot();
+  return ra;
+}
+
 /** Số phút đọc, ước theo 200 chữ/phút. */
 export function phutDoc(noiDung: string): number {
   const chu = noiDung.replace(/<!--[\s\S]*?-->/g, "").split(/\s+/).filter(Boolean).length;

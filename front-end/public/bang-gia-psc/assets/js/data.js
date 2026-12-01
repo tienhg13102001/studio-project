@@ -20,7 +20,7 @@
     email: 'BeeZ.fw@gmail.com',
     facebook: 'https://facebook.com/BeeZFilm',
     portfolioUrl: 'https://www.beezvn.com/service/quay-phim-chup-anh-cuoi',
-    company: 'CÔNG TY TNHH BEE Z PRODUCTION',
+    company: 'CÔNG TY TNHH TRUYỀN THÔNG BEE Z PRODUCTION',
     taxId: '0110989139',
     address: '54 ngõ 250 Khương Trung, Khương Đình, Hà Nội'
   };
@@ -329,6 +329,9 @@
     'footer.zalo': { vi: 'Nhắn Zalo', en: 'Message on Zalo' },
 
     /* ----- Trang chủ ----- */
+    // Tiêu đề tab trình duyệt (và Google) của trang chủ bảng giá cưới. Tách khỏi hero.h1: trước 01/12/2026
+    // trang lấy hero.h1 làm tiêu đề nên Google mất các từ "bảng giá", "phóng sự cưới", "Hà Nội".
+    'seo.title': { vi: 'Bảng giá quay chụp phóng sự cưới Hà Nội', en: 'Wedding photo and film prices in Hanoi' },
     'hero.eyebrow': { vi: 'Ăn hỏi · Đón dâu · Tiệc cưới', en: "Engagement · Bridal procession · Reception" },
     'hero.h1': { vi: "Thiết kế gói quay chụp cưới, nắm chi phí trong 2 phút", en: "Design your wedding photo and film package, know your costs in 2 minutes" },
     'hero.sub': { vi: "Tiết kiệm đến 15% khi chọn combo.", en: "Save up to 15% with a bundle." },

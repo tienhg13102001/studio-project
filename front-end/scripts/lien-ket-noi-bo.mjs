@@ -54,6 +54,7 @@ const CHU = {
     thuThach: "Thử thách",
     cachLam: "Cách Bee Z làm",
     hoiDap: "Câu hỏi thường gặp",
+    loiKhach: "Khách hàng nói gì",
     bangGia: "Bảng giá",
     baiViet: "Bài viết",
     nhanBaiLienQuan: "Bài viết liên quan",
@@ -70,6 +71,7 @@ const CHU = {
     thuThach: "The challenge",
     cachLam: "How Bee Z did it",
     hoiDap: "Frequently asked questions",
+    loiKhach: "What our clients say",
     // Bảng giá và bài viết chỉ có tiếng Việt: link giữ nguyên, không thêm /en —
     // đúng như menu và chân trang của giao diện ở bản Anh.
     bangGia: "Pricing",
@@ -270,8 +272,13 @@ export const CHAN_TRANG =
  * @param {string[]} [p.doan]    các đoạn mở đầu
  * @param {{h:string,p:string}[]} [p.muc]   các mục có tiêu đề nhỏ
  * @param {{q:string,a:string}[]} [p.hoiDap]
+ * @param {{loi:string,ten?:string,chucDanh?:string}[]} [p.loiKhach]  lời khách nhận xét
+ *   (đợt N, 01/12/2026): giao diện có khối "Khách hàng nói gì" nhưng chỉ hiện sau
+ *   JavaScript, nên bot của ChatGPT, Claude, Perplexity không thấy lời khách nào trên
+ *   cả web. Đặt TRƯỚC hỏi–đáp, đúng thứ tự trên trang thật. Truyền vào đúng những lời
+ *   TestimonialSection.tsx đang hiện ở trang đó.
  */
-export function khoiTrang({ h1, doan = [], muc = [], hoiDap = [], lang = "vi" }) {
+export function khoiTrang({ h1, doan = [], muc = [], hoiDap = [], loiKhach = [], lang = "vi" }) {
   if (!h1) return chanTrang(lang);
   const ps = (s) =>
     String(s ?? "")
@@ -288,5 +295,15 @@ export function khoiTrang({ h1, doan = [], muc = [], hoiDap = [], lang = "vi" })
   const phanHd = hd.length
     ? `<h2>${CHU[lang].hoiDap}</h2>` + hd.map((x) => `<h3>${esc(x.q.trim())}</h3>${ps(x.a)}`).join("")
     : "";
-  return `<article><h1>${esc(h1)}</h1>${doan.map(ps).join("")}${phanMuc}${phanHd}</article>${chanTrang(lang)}`;
+  const lk = loiKhach.filter((x) => x.loi?.trim());
+  const phanLk = lk.length
+    ? `<h2>${CHU[lang].loiKhach}</h2>` +
+      lk
+        .map((x) => {
+          const ai = [x.ten?.trim(), x.chucDanh?.trim()].filter(Boolean).map(esc).join(" · ");
+          return `<figure><blockquote>${esc(x.loi.trim())}</blockquote>${ai ? `<figcaption>${ai}</figcaption>` : ""}</figure>`;
+        })
+        .join("")
+    : "";
+  return `<article><h1>${esc(h1)}</h1>${doan.map(ps).join("")}${phanMuc}${phanLk}${phanHd}</article>${chanTrang(lang)}`;
 }

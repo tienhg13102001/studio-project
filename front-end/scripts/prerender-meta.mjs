@@ -20,6 +20,7 @@ import path from "node:path";
 
 import { Marked } from "marked";
 import { chanTrang, khoiLienKet, khoiNoiDung, khoiTrang } from "./lien-ket-noi-bo.mjs";
+import { dienChuBangGiaPsc } from "./dien-chu-bang-gia-psc.mjs";
 
 /**
  * Dòng vàng dưới tên dịch vụ — PHẢI KHỚP `service.heroAccentByTag` trong
@@ -321,6 +322,18 @@ function duLieuCoCauTruc(route) {
         { "@type": "ListItem", position: 3, name: route.title, item: url },
       ],
     });
+    // Mục "Câu hỏi thường gặp" của bài (đợt N, 01/12/2026) — y hệt BaiVietPage.tsx.
+    if (route.hoiDap?.length) {
+      khoi.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: route.hoiDap.map((x) => ({
+          "@type": "Question",
+          name: x.question,
+          acceptedAnswer: { "@type": "Answer", text: x.answer },
+        })),
+      });
+    }
   }
 
   if (route.loai === "tinh") {
@@ -455,6 +468,7 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
               doan: [route.moTaDay],
               muc: route.noiBat,
               hoiDap: (route.faqs ?? []).map((f) => ({ q: f.question?.[L], a: f.answer?.[L] })),
+              loiKhach: loiKhachCho({ idDichVu: route.idDichVu }, L),
               lang: L,
             })
           : khoiTrangTinh(route.path, dsDichVu, L),
@@ -536,6 +550,8 @@ async function detailRoutes() {
       cap: { vi: `/service/${s.slug || s.id}`, en: `/en/service/${s.slug || s.id}` },
       // Khớp ô "dịch vụ liên quan" của bài viết → khối Bài viết liên quan (đợt K).
       slugDichVu: s.slug || "",
+      // Khớp lời khách gắn với dịch vụ này (đợt N).
+      idDichVu: s.id,
     });
     const banViet = routes[routes.length - 1];
 
@@ -580,6 +596,7 @@ async function detailRoutes() {
       faqs: s.faqs ?? [],
       moTaDay: s.description?.en || "",
       noiBat: (s.highlights ?? []).map((h) => ({ h: h.title?.en || "", p: h.desc?.en || "" })),
+      idDichVu: s.id,
       lang: "en",
       cap: banViet.cap,
     });
@@ -883,6 +900,70 @@ const ngayVi = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : `${d.getDate()} tháng ${d.getMonth() + 1}, ${d.getFullYear()}`;
 };
+
+/**
+ * Tách cặp hỏi–đáp trong mục "## Câu hỏi thường gặp" của bài (mỗi câu là một
+ * "### …") để khai FAQPage. GIỐNG HỆT hoiDapTuMarkdown trong src/lib/baiViet.ts —
+ * sửa một chỗ thì sửa cả hai, không thì bot đọc một bộ, Google đọc một bộ.
+ */
+const chuTron = (s) =>
+  s
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/^\s*(?:[-+]|\d+\.)\s+/gm, "")
+    .replace(/[*`>#]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+function hoiDapTuMarkdown(noiDung) {
+  const dong = String(noiDung ?? "").replace(/<!--[\s\S]*?-->/g, "").replace(/\r\n/g, "\n").split("\n");
+  const ra = [];
+  let trong = false;
+  let hoi = "";
+  let dap = [];
+  const chot = () => {
+    const tl = chuTron(dap.join("\n"));
+    if (hoi && tl) ra.push({ question: hoi, answer: tl });
+    hoi = "";
+    dap = [];
+  };
+  for (const d of dong) {
+    const h2 = /^##\s+(.+)/.exec(d);
+    if (h2) {
+      chot();
+      trong = /câu hỏi (thường|hay) gặp/i.test(h2[1]);
+      continue;
+    }
+    if (!trong) continue;
+    const h3 = /^###\s+(.+)/.exec(d);
+    if (h3) {
+      chot();
+      hoi = chuTron(h3[1]);
+      continue;
+    }
+    if (hoi) dap.push(d);
+  }
+  chot();
+  return ra;
+}
+
+/**
+ * LỜI KHÁCH NHẬN XÉT (đợt N, 01/12/2026) — cho khối chữ dựng sẵn. Lọc y như
+ * TestimonialSection.tsx: trang dịch vụ lấy lời gắn với dịch vụ đó, trang chủ
+ * lấy lời "nổi bật". Bản Anh chỉ lấy lời có chữ tiếng Anh (không trộn hai thứ
+ * tiếng trong HTML cho bot). Lỗi API thì coi như chưa có lời nào.
+ */
+let dsLoiKhach = [];
+try {
+  const ds = await fetchJson(`${API}/testimonials`);
+  dsLoiKhach = (Array.isArray(ds) ? ds : []).filter((x) => x.active !== false);
+} catch (e) {
+  console.log(`  (chưa lấy được lời khách: ${e.message} — bỏ qua khối lời khách)`);
+}
+const loiKhachCho = ({ idDichVu, noiBat }, lang) =>
+  dsLoiKhach
+    .filter((x) => (idDichVu ? x.service === idDichVu : noiBat ? x.featured : false))
+    .map((x) => ({ loi: x.quote?.[lang] ?? "", ten: x.authorName, chucDanh: x.authorTitle }))
+    .filter((x) => x.loi.trim());
 const routeBaiViet = dsBai.map((b) => ({
   path: `/bai-viet/${b.slug}`,
   title: b.tieuDe,
@@ -891,6 +972,7 @@ const routeBaiViet = dsBai.map((b) => ({
   loai: "bai-viet",
   ngayDang: b.ngayDang || undefined,
   ngaySua: b.updatedAt || undefined,
+  hoiDap: hoiDapTuMarkdown(b.noiDung),
   noiDungHtml:
     `<article><h1>${esc(b.tieuDe)}</h1>` +
     (b.ngayDang ? `<p>${esc(ngayVi(b.ngayDang))} · Bee Z Production</p>` : "") +
@@ -936,6 +1018,7 @@ const routeTrangChuEn = {
     h1: [landing?.heroLine1?.en, landing?.heroLine2?.en].filter(Boolean).join(" ") || "Bee Z Production",
     doan: [landing?.subheading?.en],
     muc: dsDichVuEn.map((d) => ({ h: d.title, p: d.moTa })),
+    loiKhach: loiKhachCho({ noiBat: true }, "en"),
     lang: "en",
   }),
 };
@@ -982,6 +1065,7 @@ const lienKetTrangChu = khoiLienKet({
     h1: [landing?.heroLine1?.vi, landing?.heroLine2?.vi].filter(Boolean).join(" ") || "Bee Z Production",
     doan: [landing?.subheading?.vi],
     muc: dsDichVu.map((d) => ({ h: d.title, p: d.moTa })),
+    loiKhach: loiKhachCho({ noiBat: true }, "vi"),
   }),
 });
 if (lienKetTrangChu) {
@@ -1002,6 +1086,46 @@ if (lienKetTrangChu) {
     console.warn("  ! Trang chủ: không tìm thấy #root rỗng, bỏ qua link nội bộ");
     warnings++;
   }
+}
+
+/**
+ * KHUNG TRUNG TÍNH cho đường chưa có trang dựng sẵn (đợt N, 01/12/2026).
+ *
+ * Trước đây nginx trả dist/index.html — tức HTML của TRANG CHỦ — cho mọi đường
+ * của ứng dụng chưa được dựng sẵn: bài viết vừa đăng, dự án vừa thêm, trong lúc
+ * chờ lần đẩy sau. Bot nhận về tiêu đề trang chủ và canonical trỏ về trang chủ,
+ * nên Google có thể coi bài mới là bản sao trang chủ. Lộ ra ngày 01/12 khi đăng
+ * 4 bài Lookbook / TikTok.
+ *
+ * Khung này là `base` (bản gốc, #root rỗng) bỏ hết thứ riêng của trang chủ:
+ * canonical, og:url, cặp hreflang, tiêu đề / mô tả trang chủ. Không khai canonical
+ * thì Google lấy chính địa chỉ đang đọc; React chạy lên tự gắn tiêu đề, mô tả,
+ * canonical đúng của trang (main.tsx vốn đã gỡ thẻ tĩnh trước khi React vẽ).
+ * nginx (khối @spa) trả tệp này thay cho index.html.
+ */
+try {
+  let khung = base
+    .replace(/\s*<link rel="canonical"[^>]*>/gi, "")
+    .replace(/\s*<link rel="alternate" hreflang=[^>]*>/gi, "")
+    .replace(/\s*<meta property="og:url"[^>]*>/gi, "")
+    // Mô tả / og:title mặc định nói chung về Bee Z nên để nguyên; chỉ tiêu đề
+    // trang chủ (có "Sản xuất TVC…") là dễ khiến bài mới bị đọc nhầm thành trang chủ.
+    .replace(/<title>[\s\S]*?<\/title>/i, "<title>Bee Z Production</title>");
+  if (/rel="canonical"|og:url|hreflang/i.test(khung)) throw new Error("vẫn còn canonical / og:url / hreflang");
+  fs.writeFileSync(path.join(DIST, "_khung.html"), khung);
+  console.log("✓ dist/_khung.html — khung trung tính cho đường chưa dựng sẵn");
+} catch (e) {
+  console.warn(`  ! Không dựng được _khung.html: ${e.message}`);
+  warnings++;
+}
+
+// Bảng giá cưới: điền chữ thật + hỏi–đáp máy đọc vào HTML (xem dien-chu-bang-gia-psc.mjs).
+try {
+  const { dien, faq } = dienChuBangGiaPsc(DIST);
+  console.log(`✓ dist/bang-gia-psc/index.html — điền ${dien} chỗ chữ/giá, ${faq} cặp hỏi–đáp máy đọc`);
+} catch (e) {
+  console.warn(`  ! Bỏ qua điền chữ /bang-gia-psc/: ${e.message}`);
+  warnings++;
 }
 
 console.log(`\nĐã sinh ${ROUTES.length + ROUTES_EN.length + 1 + routeBaiViet.length + details.length} trang có thẻ mô tả riêng.`);

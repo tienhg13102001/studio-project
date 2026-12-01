@@ -3,9 +3,9 @@ import CTASection from "#components/organisms/CTASection";
 import { useTranslation } from "#i18n";
 import { apiFetch, resolveAssetUrl, srcSetAnh } from "#lib/api";
 import type { ApiBaiViet } from "#lib/apiTypes";
-import { markdownSangHtml, ngayViet, phutDoc } from "#lib/baiViet";
+import { hoiDapTuMarkdown, markdownSangHtml, ngayViet, phutDoc } from "#lib/baiViet";
 import { nhanMang } from "#lib/seoTrangTinh";
-import { SITE_URL, breadcrumbSchema } from "#lib/structuredData";
+import { SITE_URL, breadcrumbSchema, faqSchema } from "#lib/structuredData";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -49,6 +49,7 @@ const BaiVietPage = () => {
 
   const duongDan = `/bai-viet/${bai.slug}`;
   const anh = bai.anhBia ? resolveAssetUrl(bai.anhBia) : "";
+  const faqLd = faqSchema(hoiDapTuMarkdown(bai.noiDung ?? ""));
   const nhan = nhanMang(bai.dichVu);
 
   return (
@@ -79,6 +80,10 @@ const BaiVietPage = () => {
             { name: "Bài viết", path: "/bai-viet" },
             { name: bai.tieuDe, path: duongDan },
           ]),
+          // Mục "Câu hỏi thường gặp" của bài thành dữ liệu máy đọc (đợt N). Bản
+          // dựng sẵn cho bot cũng khai y hệt, rồi bị gỡ khi React chạy — nên ở
+          // đây phải khai lại, không thì Google đọc bản đã chạy JS sẽ thiếu.
+          ...(faqLd ? [faqLd] : []),
         ]}
       />
 
