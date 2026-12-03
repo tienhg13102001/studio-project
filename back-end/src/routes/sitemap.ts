@@ -29,14 +29,14 @@ const SITE = "https://www.beezvn.com";
  * `cap`: trang có bản tiếng Anh (đợt J, 25/11/2026) — khai thêm cặp
  * xhtml:link hreflang vi/en/x-default, khớp thẻ trong HTML (Seo.tsx và
  * scripts/prerender-meta.mjs). Bài viết, /bang-gia-psc chỉ có tiếng Việt: không có cap.
- * /bang-gia có bản Anh /en/bang-gia từ đợt Q (02/12/2026, tệp tĩnh dựng lúc build).
+ * /bang-gia và /en/bang-gia đã gỡ khỏi sitemap 03/12/2026 (ẩn khỏi web, chỉ gửi link riêng).
  */
 type Entry = { loc: string; changefreq: string; priority: string; lastmod?: string; cap?: { vi: string; en: string } };
 
 /** Đường Việt → đường Anh. */
 const sangEn = (p: string) => (p === "/" ? "/en" : `/en${p}`);
 /** Những trang tĩnh có bản Anh. */
-const TINH_CO_BAN_ANH = new Set(["/", "/service", "/portfolio", "/team", "/contact", "/chinh-sach-bao-mat", "/bang-gia"]);
+const TINH_CO_BAN_ANH = new Set(["/", "/service", "/portfolio", "/team", "/contact", "/chinh-sach-bao-mat"]);
 
 /**
  * Nhân đôi một mục thành hai bản Việt + Anh, cả hai mang cùng cặp `cap`.
@@ -61,7 +61,9 @@ const STATIC: Entry[] = [
   //
   // /bang-gia-psc (bảng giá cưới Bee Z Wedding Film): 18/11–24/11/2026 để noindex
   // và không khai; từ 24/11 mở lại (xem dòng bên dưới).
-  { loc: "/bang-gia", changefreq: "monthly", priority: "0.8" },
+  // /bang-gia KHÔNG còn ở đây (03/12/2026): Hoàn ẩn bảng giá sản xuất khỏi web, trang
+  // mang noindex và chỉ gửi link riêng. Khai trong sitemap mà trang noindex là hai tín
+  // hiệu ngược nhau — Search Console sẽ báo lỗi.
   // 24/11/2026 Hoàn chốt mở lại cho Google: đã bỏ noindex ở index.html và
   // bao-gia.html (trang cảm ơn xac-nhan.html vẫn noindex, không khai ở đây).
   // Có dấu "/" cuối vì nginx chuyển /bang-gia-psc → /bang-gia-psc/.

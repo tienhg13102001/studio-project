@@ -24,6 +24,7 @@ import visitorsRouter from "./visitors.ts";
 import anhRouter from "./anh.ts";
 import xemTruocRouter from "./xem-truoc.ts";
 import baiVietRouter from "./bai-viet.ts";
+import tonTaiRouter from "./ton-tai.ts";
 
 /**
  * Gom toàn bộ route của API vào một chỗ. `app.ts` chỉ việc mount router này
@@ -252,6 +253,9 @@ router.use("/settings", settingsRouter);
 router.use("/visitors", visitorsRouter);
 router.use("/trash", trashRouter);
 router.use("/reorder", reorderRouter);
+// Chỉ nginx gọi (nội bộ): đường dẫn trang chưa dựng sẵn có thật không — xem routes/ton-tai.ts.
+// KHÔNG thêm vào NHANH_NOI_DUNG: đây không phải trình duyệt tải nội dung trang.
+router.use("/ton-tai", tonTaiRouter);
 // nginx trỏ /sitemap.xml về đây để sitemap luôn khớp dữ liệu thật.
 router.use("/sitemap.xml", sitemapRouter);
 

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { sendSuccess, sendError } from "../lib/response.ts";
 import { Project, type IProject } from "../models/Project.ts";
 import { Service } from "../models/Service.ts";
+import { xepDungMang } from "../lib/mang-du-an.ts";
 
 const router = Router();
 
@@ -140,12 +141,18 @@ router.put("/:id", async (req, res, next) => {
   try {
     const { title, subtitle, thumbnailImage, layout, prominent, service, video, photos, shootDate, shootLocation, members, caseStudy } =
       req.body as Record<string, unknown>;
+    const cu = await Project.findById(req.params.id).select("service").lean();
     const project = await Project.findByIdAndUpdate(
       req.params.id,
       { title, subtitle, thumbnailImage, layout, prominent, service, video, photos, shootDate, shootLocation, members, caseStudy },
       { new: true, runValidators: true },
     ).populate("service").populate("members", "name photo");
     if (!project) { sendError(res, "Project not found", 404); return; }
+    // Đổi mảng thì chuyển luôn sang danh sách của mảng mới — trước 03/12/2026 chỉ
+    // đổi ô `service`, dự án biến khỏi trang mảng mới và trang riêng của nó ra 404.
+    if (service && project.service && String(cu?.service) !== String(project.service._id)) {
+      await xepDungMang(String(project._id), String(project.service._id));
+    }
     sendSuccess(res, project);
   } catch (e) {
     next(e);

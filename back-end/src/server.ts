@@ -2,6 +2,7 @@ import "dotenv/config";
 import { connectDB } from "./lib/db.ts";
 import app from "./app.ts";
 import { backfillSlugs, doiSlugSai } from "./lib/slug.ts";
+import { donMangLech } from "./lib/mang-du-an.ts";
 import { Service } from "./models/Service.ts";
 import { Project } from "./models/Project.ts";
 
@@ -30,6 +31,9 @@ async function dienTenDuongDan(): Promise<void> {
   // dòng 301 trong front-end/nginx.conf và DOI_SLUG_DU_AN trong
   // front-end/scripts/prerender-meta.mjs — sửa thì sửa cả ba.
   await doiSlugSai(Project, "techcombank-nvestment-summit-2026", "techcombank-investment-summit-2026", "dự án");
+
+  // Dự án nằm lệch danh sách mảng (đổi mảng trong Portal trước 03/12/2026) → xếp lại.
+  await donMangLech();
 }
 
 connectDB()

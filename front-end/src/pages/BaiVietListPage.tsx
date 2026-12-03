@@ -61,10 +61,6 @@ const BaiVietListPage = () => {
         ) : ds.length === 0 ? (
           <p className="text-muted-foreground border-border rounded-xl border border-dashed p-10 text-center">
             Bài viết đầu tiên sắp lên. Trong lúc chờ, xem{" "}
-            <a href="/bang-gia" className="text-primary underline underline-offset-4">
-              bảng giá
-            </a>{" "}
-            hoặc{" "}
             <Link to="/portfolio" className="text-primary underline underline-offset-4">
               các dự án đã làm
             </Link>

@@ -5,7 +5,7 @@ import SectionHeader from "#components/molecules/SectionHeader";
 import { useProjects, type ProjectDisplay } from "#hooks/useProjects";
 import { useLanguage, useTranslation } from "#i18n";
 import type { FC } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { duongDanDuAn } from "#lib/urls";
 import ProjectDetail from "./ProjectDetail";
 
@@ -14,6 +14,8 @@ const PROJECT_PARAM = "project";
 // nhiều hơn; giữ con số này có chủ đích để phần tử không quá rộng làm vỡ render iOS.
 // (24/11/2026 thử cho đứng yên, Hoàn chấm: giữ tự trôi như cũ.)
 const MARQUEE_MAX = 12;
+// Cờ cho ServicePage biết khách mở dự án từ trong web (nút quay lại lùi được).
+const TU_TRONG_WEB = { tuTrongWeb: true };
 
 type Props = {};
 
@@ -22,7 +24,6 @@ const FeatureSection: FC<Props> = () => {
   const { lang, dd } = useLanguage();
   const { verticalCards, horizontalCards } = useProjects(lang);
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   const top = verticalCards || [];
   const bottom = horizontalCards || [];
@@ -45,12 +46,12 @@ const FeatureSection: FC<Props> = () => {
    *
    * Dự án chưa kịp có tên đường dẫn thì vẫn mở kiểu cũ ngay tại trang chủ —
    * thà mở đúng dự án bằng địa chỉ xấu còn hơn đưa khách tới trang gãy.
+   *
+   * Đợt R (03/12/2026): dự án có tên đường dẫn thì thẻ là LINK THẬT (`to`), không
+   * đi qua hàm này nữa — xem FeatureCard. Hàm chỉ còn lo trường hợp chưa có tên.
    */
+  const duongDan = (card: ProjectDisplay) => (card.slug ? dd(duongDanDuAn(card, { id: "" })) : undefined);
   const openProject = (card: ProjectDisplay) => {
-    if (card.slug) {
-      navigate(dd(duongDanDuAn(card, { id: "" })), { state: { tuTrongWeb: true } });
-      return;
-    }
     setSearchParams(
       (prev) => {
         prev.set(PROJECT_PARAM, card.id);
@@ -87,6 +88,8 @@ const FeatureSection: FC<Props> = () => {
                   key={card.id}
                   card={card}
                   variant="vertical"
+                  to={duongDan(card)}
+                  state={TU_TRONG_WEB}
                   onClick={() => openProject(card)}
                 />
               ))}
@@ -100,6 +103,8 @@ const FeatureSection: FC<Props> = () => {
                   key={card.id}
                   card={card}
                   variant="horizontal"
+                  to={duongDan(card)}
+                  state={TU_TRONG_WEB}
                   onClick={() => openProject(card)}
                 />
               ))}

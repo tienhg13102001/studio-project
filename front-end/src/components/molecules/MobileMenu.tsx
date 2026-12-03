@@ -26,7 +26,7 @@ const NAV_ITEMS: {
   // { key: "blog",   to: "/blog" },
   { key: "team", to: "/team" },
   { key: "portfolio", to: "/portfolio" },
-  { key: "pricing", to: "/bang-gia", ngoaiReact: true },
+  // Không còn "Bảng giá" — xem chú thích trong NavLinks.tsx (03/12/2026).
   { key: "contact", to: "/contact" },
 ];
 

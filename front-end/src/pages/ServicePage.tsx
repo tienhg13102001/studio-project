@@ -444,15 +444,8 @@ const ServicePage: React.FC = () => {
               </a>
             </Button>
           </div>
-          {/* Link thẳng tới bảng giá công khai (24/11/2026). Thẻ <a> thường vì
-              /bang-gia là trang tĩnh ngoài React. Khách hỏi giá là câu đầu tiên,
-              và đây cũng là đường để máy tìm kiếm thấy trang giá từ trang dịch vụ. */}
-          <a
-            href={dd("/bang-gia")}
-            className={`text-muted-foreground hover:text-primary mt-5 inline-block text-sm underline underline-offset-4 transition-colors ${reveal("delay-500")}`}
-          >
-            {t.service.xemBangGia}
-          </a>
+          {/* Từng có link "Xem bảng giá công khai" ở đây (24/11–03/12/2026). Gỡ vì
+              Hoàn ẩn bảng giá sản xuất khỏi web, chỉ gửi link riêng — xem NavLinks.tsx. */}
         </div>
       </section>
 

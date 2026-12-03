@@ -27,10 +27,7 @@ const NAV_ITEMS: {
   // { key: "blog",   to: "/blog" },
   { key: "team", to: "/team" },
   { key: "portfolio", to: "/portfolio" },
-  // Hiện lại "Bảng giá" (Hoàn chốt 24/11/2026). Mô tả của web trên Google hứa
-  // "giá khởi điểm công khai", mà trước đó không trang nào dẫn tới /bang-gia —
-  // trong khi đó lại là trang máy tìm kiếm và trợ lý AI đọc được nhiều nhất.
-  { key: "pricing", to: "/bang-gia", ngoaiReact: true },
+  // KHÔNG còn "Bảng giá": Hoàn ẩn bảng giá sản xuất khỏi web (03/12/2026): khách đã chốt giá cao hơn mà lên web thấy giá thấp hơn thì khó nói. Trang /bang-gia vẫn sống ở link cũ để Hoàn gửi riêng, nhưng không còn link nào trên web, Google không lập chỉ mục.
   { key: "contact", to: "/contact" },
 ];
 

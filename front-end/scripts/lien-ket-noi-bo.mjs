@@ -55,7 +55,6 @@ const CHU = {
     cachLam: "Cách Bee Z làm",
     hoiDap: "Câu hỏi thường gặp",
     loiKhach: "Khách hàng nói gì",
-    bangGia: "Bảng giá",
     baiViet: "Bài viết",
     nhanBaiLienQuan: "Bài viết liên quan",
   },
@@ -72,15 +71,20 @@ const CHU = {
     cachLam: "How Bee Z did it",
     hoiDap: "Frequently asked questions",
     loiKhach: "What our clients say",
-    // Bài viết chỉ có tiếng Việt: link giữ nguyên, không thêm /en. Bảng giá có bản
-    // Anh /en/bang-gia từ đợt Q (02/12/2026) — đúng như menu và chân trang ở bản Anh.
-    bangGia: "Pricing",
+    // Bài viết chỉ có tiếng Việt: link giữ nguyên, không thêm /en.
     baiViet: "Blog",
     nhanBaiLienQuan: "Related articles",
   },
 };
 
-export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang = "vi", coBaiViet = false, baiLienQuan = [] }) {
+/**
+ * @param {{nhan:string, ds:{path:string,title:string}[]}[]} [p.nhomDuAn]  nhóm dự án
+ *   ĐANG HIỆN trên trang thật (đợt R, 03/12/2026): khối "Dự án <mảng> khác" cuối
+ *   trang dự án (ProjectPage.tsx, 6 dự án) và dải "Nổi bật" ở trang chủ
+ *   (FeatureSection.tsx, 12 thẻ dọc + 12 thẻ ngang). Truyền đúng danh sách, đúng
+ *   thứ tự giao diện vẽ — không thêm, không bớt.
+ */
+export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang = "vi", coBaiViet = false, baiLienQuan = [], nhomDuAn = [] }) {
   const C = CHU[lang];
   const phan = [];
 
@@ -99,7 +103,8 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
   const chinh = ["/", "/service", "/portfolio", "/team", "/contact"].map((p, i) =>
     a(C.tien ? (p === "/" ? C.tien : C.tien + p) : p, C.nav[i]),
   );
-  chinh.push(a(C.tien ? C.tien + "/bang-gia" : "/bang-gia", C.bangGia));
+  // KHÔNG còn link Bảng giá (03/12/2026): Hoàn ẩn bảng giá sản xuất khỏi web, chỉ
+  // gửi link riêng cho khách — khớp menu và chân trang của giao diện.
   if (coBaiViet) chinh.push(a("/bai-viet", C.baiViet));
   phan.push(
     `<nav aria-label="${C.nhanNav}"><ul>` +
@@ -115,11 +120,13 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
   if (dv) phan.push(`<nav aria-label="${C.nhanDv}"><ul>${dv}</ul></nav>`);
 
   /**
-   * Danh sách dự án CHỈ đặt ở trang portfolio và ở trang dịch vụ của chính nó.
+   * Danh sách ĐỦ dự án CHỈ đặt ở trang portfolio và ở trang dịch vụ của chính nó.
    *
    * Nhét cả 66 link vào mọi trang thì mỗi link loãng đi và trông như nhồi link.
    * Đặt đúng chỗ mà người thật cũng bấm tới thì vừa đúng cấu trúc web, vừa dồn
    * được sức mạnh vào đường dẫn ngắn nhất: Trang chủ → Portfolio → Dự án.
+   * (Nhóm nhỏ mà giao diện tự hiện ở trang chủ và cuối trang dự án đi qua
+   * `nhomDuAn`, xem dưới.)
    */
   if (loai === "tinh" && duongDanHienTai === C.tien + "/portfolio") {
     const ds = duAn.map((p) => `<li>${a(p.path, p.title)}</li>`).join("");
@@ -147,6 +154,23 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
     phan.push(
       `<nav aria-label="${C.nhanXemThem}"><ul>${ds.map((x) => `<li>${x}</li>`).join("")}</ul></nav>`,
     );
+  }
+
+  /**
+   * Nhóm dự án mà giao diện ĐANG HIỆN ở chính trang này (đợt R, 03/12/2026).
+   *
+   * Search Console (số liệu 27/11) báo 32 trang dự án "đã thu thập / đã phát hiện
+   * nhưng chưa lập chỉ mục". Đo lại: mỗi dự án chỉ có 2 trang dẫn tới trong HTML
+   * thô (/portfolio và trang mảng của nó); trang chủ dẫn tới 0 dự án, trang dự án
+   * dẫn sang 0 dự án khác — dù giao diện thật có hiện cả hai khối. Có <h2> đúng chữ
+   * tiêu đề khối trên trang để máy đọc hiểu đây là nhóm gì.
+   */
+  for (const nhom of nhomDuAn) {
+    const ds = (nhom.ds ?? [])
+      .filter((p) => p.path && p.path !== duongDanHienTai)
+      .map((p) => `<li>${a(p.path, p.title)}</li>`)
+      .join("");
+    if (ds) phan.push(`<nav aria-label="${esc(nhom.nhan)}"><h2>${esc(nhom.nhan)}</h2><ul>${ds}</ul></nav>`);
   }
 
   if (!phan.length) return "";

@@ -84,7 +84,6 @@ const NotFoundPage = () => {
         <nav aria-label="Trang chính" className="text-muted-foreground mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
           <Link to={dd("/service")} className="hover:text-primary transition-colors">{en ? "Services" : "Dịch vụ"}</Link>
           <Link to={dd("/portfolio")} className="hover:text-primary transition-colors">Portfolio</Link>
-          <a href={dd("/bang-gia")} className="hover:text-primary transition-colors">{en ? "Pricing" : "Bảng giá"}</a>
           <Link to={dd("/contact")} className="hover:text-primary transition-colors">{en ? "Contact" : "Liên hệ"}</Link>
         </nav>
       </Reveal>

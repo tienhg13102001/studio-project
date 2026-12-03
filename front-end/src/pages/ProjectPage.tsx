@@ -201,9 +201,7 @@ const ProjectPage = () => {
               >
                 {t.service.startProject}
               </Link>
-              <a href={dd("/bang-gia")} className="text-muted-foreground hover:text-primary text-center text-sm underline underline-offset-4">
-                {t.service.xemBangGia}
-              </a>
+              {/* Link "Xem bảng giá" đã gỡ 03/12/2026 — bảng giá chỉ gửi riêng (NavLinks.tsx). */}
             </div>
           </aside>
         </div>

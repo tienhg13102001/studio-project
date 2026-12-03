@@ -172,6 +172,11 @@ function absUrl(value) {
   return SITE + (value.startsWith("/api") ? value : `/api/public${value}`);
 }
 
+/** Link tới trang một dự án, cho khối link nội bộ. `tien` = "" (Việt) hoặc "/en". */
+function linkDuAn(p, tien) {
+  return { path: `${tien}/du-an/${p.slug}`, title: (p.title || "").trim() };
+}
+
 /** Cắt mô tả cho vừa ô hiển thị của máy tìm kiếm, cắt ở ranh giới từ cho đỡ cụt. */
 function trim(text, max = 158) {
   const s = String(text ?? "")
@@ -455,6 +460,7 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
       L === "vi" && route.loai === "dich-vu" && route.slugDichVu
         ? dsBai.filter((b) => b.dichVu === route.slugDichVu)
         : [],
+    nhomDuAn: route.nhomDuAn ?? [],
     // Chỉ trang dự án mới có bài để nhét. Trang dịch vụ đã có mô tả dài sẵn
     // trong thẻ meta, trang tĩnh thì nội dung nằm trong mã nguồn giao diện.
     noiDung:
@@ -617,6 +623,26 @@ async function detailRoutes() {
   for (const p of projects) if (p.slug && DOI_SLUG_DU_AN[p.slug]) p.slug = DOI_SLUG_DU_AN[p.slug];
 
   /**
+   * DỰ ÁN CỦA TỪNG MẢNG, ĐÚNG THỨ TỰ trang dự án hiện khối "Dự án <mảng> khác"
+   * (đợt R, 03/12/2026). ProjectPage.tsx lấy `service.projects` từ
+   * /api/services/<tên> (đã bỏ dự án trong thùng rác); ở đây danh sách mảng chỉ
+   * có MÃ dự án theo đúng thứ tự đó, nên tra mã sang dự án còn sống. Đã đối chiếu
+   * 03/12 trên web thật: khớp thứ tự cả 6 mảng.
+   */
+  const theoMa = new Map(projects.map((p) => [p.id, p]));
+  const duAnCuaMang = new Map(
+    (services.items ?? []).map((s) => [
+      s.id,
+      (s.projects ?? []).map((x) => theoMa.get(typeof x === "string" ? x : x?.id)).filter(Boolean),
+    ]),
+  );
+
+  // Dải "Nổi bật" ở trang chủ (FeatureSection.tsx): 12 thẻ dọc rồi 12 thẻ ngang,
+  // đúng thứ tự /api/projects trả về. Chỉ thẻ có tên đường dẫn mới là link.
+  duAnNoiBat = [...(projectsRaw.verticalCards ?? []).slice(0, 12), ...(projectsRaw.horizontalCards ?? []).slice(0, 12)]
+    .filter((p) => p.slug);
+
+  /**
    * CẢNH BÁO KHI API CHẠY CŨ HƠN BẢN ĐANG DỰNG.
    *
    * Thẻ mô tả được sinh lúc đóng gói, mà lúc đó nó hỏi API ĐANG CHẠY — tức là
@@ -650,6 +676,12 @@ async function detailRoutes() {
    * nhiều đợt cho cùng một khách, tên trên trang giữ nguyên là đúng — chỉ thẻ
    * tiêu đề cần phân biệt, và phân biệt bằng DỮ LIỆU CÓ SẴN (tháng/năm quay)
    * chứ không bịa thêm chữ.
+   *
+   * 03/12/2026: chỉ tách thẻ tiêu đề KHÔNG đủ — <h1> và chữ trên trang vẫn trùng,
+   * Search Console xếp fpt-camera-2 vào "trùng lặp, Google chọn trang chính tắc
+   * khác". Hoàn duyệt đổi hẳn tên 3 cặp trong Portal (vd "FPT Camera — TVC ngoài
+   * trời" / "FPT Camera — 12 video tính năng"). Đoạn dưới vẫn giữ để đỡ cho lần
+   * sau có tên trùng.
    */
   const demTen = new Map();
   for (const p of projects) {
@@ -731,6 +763,10 @@ async function detailRoutes() {
     // Nhãn mảng gắn vào tiêu đề ("MSI · Quay chụp sự kiện") — cùng nguồn với
     // ProjectPage.tsx (src/data/seo-trang-tinh.json, khoá _nhanMang).
     const nhan = SEO_TINH._nhanMang?.[serviceSlug] ?? "";
+
+    // Khối "Dự án <mảng> khác": giống hệt `cungMang` của ProjectPage.tsx — bỏ chính
+    // nó và dự án chưa có tên đường dẫn, lấy 6 cái đầu.
+    const cungMang = (duAnCuaMang.get(serviceId) ?? []).filter((x) => x.id !== p.id && x.slug).slice(0, 6);
     routes.push({
       path: p.slug ? `/du-an/${p.slug}` : `/service/${serviceSlug || serviceId}/${p.id}`,
       title: nhan ? `${tieuDe} · ${nhan}` : tieuDe,
@@ -747,6 +783,10 @@ async function detailRoutes() {
       dichVuPath: `/service/${serviceSlug || serviceId}`,
       lang: "vi",
       cap: p.slug ? { vi: `/du-an/${p.slug}`, en: `/en/du-an/${p.slug}` } : undefined,
+      // Chữ tiêu đề khối khớp ProjectPage.tsx: `Dự án ${tenMang.toLocaleLowerCase()} khác`.
+      nhomDuAn: tenMang
+        ? [{ nhan: `Dự án ${tenMang.toLocaleLowerCase("vi")} khác`, ds: cungMang.map((x) => linkDuAn(x, "")) }]
+        : [],
     });
 
     /*
@@ -784,6 +824,8 @@ async function detailRoutes() {
         dichVuPath: `/en/service/${serviceSlug || serviceId}`,
         lang: "en",
         cap: { vi: `/du-an/${p.slug}`, en: `/en/du-an/${p.slug}` },
+        // Khớp ProjectPage.tsx bản Anh: `More ${tenMang} projects`.
+        nhomDuAn: tenMangEn ? [{ nhan: `More ${tenMangEn} projects`, ds: cungMang.map((x) => linkDuAn(x, "/en")) }] : [],
       });
     }
   }
@@ -798,6 +840,13 @@ try {
 } catch (e) {
   console.warn(`  ! Không lấy được /landing (${e.message}) — trang chủ chỉ có link + chân trang.`);
 }
+
+// Dải "Nổi bật" ở trang chủ — detailRoutes() điền vào (cần danh sách dự án từ API).
+let duAnNoiBat = [];
+const nhomNoiBat = (L) =>
+  duAnNoiBat.length
+    ? [{ nhan: L === "en" ? "Featured" : "Nổi bật", ds: duAnNoiBat.map((p) => linkDuAn(p, L === "en" ? "/en" : "")) }]
+    : [];
 
 let details = [];
 try {
@@ -1016,6 +1065,7 @@ const routeTrangChuEn = {
   loai: "trang-chu",
   lang: "en",
   cap: { vi: "/", en: "/en" },
+  nhomDuAn: nhomNoiBat("en"),
   noiDungDayDu: khoiTrang({
     h1: [landing?.heroLine1?.en, landing?.heroLine2?.en].filter(Boolean).join(" ") || "Bee Z Production",
     doan: [landing?.subheading?.en],
@@ -1063,6 +1113,7 @@ const lienKetTrangChu = khoiLienKet({
   duongDanHienTai: "/",
   loai: "tinh",
   coBaiViet: dsBai.length > 0,
+  nhomDuAn: nhomNoiBat("vi"),
   noiDung: khoiTrang({
     h1: [landing?.heroLine1?.vi, landing?.heroLine2?.vi].filter(Boolean).join(" ") || "Bee Z Production",
     doan: [landing?.subheading?.vi],

@@ -52,7 +52,11 @@ export function dichBangGia(htmlVi, tuDien = docTuDien()) {
     return raw;
   };
 
-  const phan = htmlVi.split(TACH);
+  // Nút đổi ngôn ngữ trên thanh trên (03/12/2026): bản Anh thay CẢ thẻ (cờ, chữ,
+  // địa chỉ đều khác) chứ không dịch từng chữ — cất ra chỗ đánh dấu, cuối hàm đặt lại.
+  const NUT_NGON_NGU = /<a class="nav-lang"[^>]*>[\s\S]*?<\/a>/;
+  const coNut = NUT_NGON_NGU.test(htmlVi);
+  const phan = htmlVi.replace(NUT_NGON_NGU, "<!--NUT-NGON-NGU-->").split(TACH);
   let trongHead = true;
   const ra = phan.map((p) => {
     if (!p) return p;
@@ -110,6 +114,26 @@ export function dichBangGia(htmlVi, tuDien = docTuDien()) {
     /<a class="lang-chip" href="[^"]*" hreflang="en" lang="en">English<\/a>/,
     `<a class="lang-chip" href="${SITE}/bang-gia" hreflang="vi" lang="vi">Tiếng Việt</a>`,
   );
+
+  // Nút trên thanh: bản Anh hiện cờ Anh + "EN", bấm về bản Việt — giống nút ở web
+  // chính (hiện ngôn ngữ đang xem). Cờ lấy từ src/assets/icons/UKFlag.tsx.
+  if (coNut) {
+    const coAnh =
+      '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 32 32">' +
+      '<rect x="1" y="4" width="30" height="24" rx="4" ry="4" fill="#071b65"></rect>' +
+      '<path d="M5.101,4h-.101c-1.981,0-3.615,1.444-3.933,3.334L26.899,28h.101c1.981,0,3.615-1.444,3.933-3.334L5.101,4Z" fill="#fff"></path>' +
+      '<path d="M22.25,19h-2.5l9.934,7.947c.387-.353,.704-.777,.929-1.257l-8.363-6.691Z" fill="#b92932"></path>' +
+      '<path d="M1.387,6.309l8.363,6.691h2.5L2.316,5.053c-.387,.353-.704,.777-.929,1.257Z" fill="#b92932"></path>' +
+      '<path d="M5,28h.101L30.933,7.334c-.318-1.891-1.952-3.334-3.933-3.334h-.101L1.067,24.666c.318,1.891,1.952,3.334,3.933,3.334Z" fill="#fff"></path>' +
+      '<rect x="13" y="4" width="6" height="24" fill="#fff"></rect><rect x="1" y="13" width="30" height="6" fill="#fff"></rect>' +
+      '<rect x="14" y="4" width="4" height="24" fill="#b92932"></rect><rect x="1" y="14" width="30" height="4" fill="#b92932"></rect>' +
+      '<path d="M28.222,4.21l-9.222,7.376v1.414h.75l9.943-7.94c-.419-.384-.918-.671-1.471-.85Z" fill="#b92932"></path>' +
+      '<path d="M2.328,26.957c.414,.374,.904,.656,1.447,.832l9.225-7.38v-1.408h-.75L2.328,26.957Z" fill="#b92932"></path></svg>';
+    html = html.replace(
+      "<!--NUT-NGON-NGU-->",
+      `<a class="nav-lang" href="${SITE}/bang-gia" hreflang="vi" lang="vi" aria-label="Chuyển sang tiếng Việt" title="Chuyển sang tiếng Việt">${coAnh}EN</a>`,
+    );
+  }
 
   return { html: soAnh(html), thieu: [...thieu] };
 }

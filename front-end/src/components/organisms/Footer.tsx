@@ -18,8 +18,7 @@ const NAV_ITEMS = [
   { key: "home", to: "/" },
   { key: "services", to: "/service" },
   { key: "portfolio", to: "/portfolio" },
-  // Trang tĩnh ngoài React (nginx phục vụ) nên phải là thẻ <a> thường.
-  { key: "pricing", to: "/bang-gia", ngoaiReact: true },
+  // Không còn "Bảng giá" — xem chú thích trong NavLinks.tsx (03/12/2026).
   { key: "team", to: "/team" },
   { key: "contact", to: "/contact" },
 ] as const;

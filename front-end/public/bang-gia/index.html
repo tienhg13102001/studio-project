@@ -12,7 +12,11 @@
 <link rel="alternate" hreflang="en" href="https://www.beezvn.com/en/bang-gia">
 <link rel="alternate" hreflang="x-default" href="https://www.beezvn.com/bang-gia">
 <meta name="theme-color" content="#0b0a11">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<!-- noindex (03/12/2026): Hoàn ẩn bảng giá khỏi web — trang chỉ để gửi link riêng cho khách,
+     không có link nào trên web trỏ tới, Google không lập chỉ mục. Bản /en/bang-gia dựng
+     từ tệp này nên cũng mang noindex. Muốn công khai lại: đổi về index,follow và gắn lại
+     link ở NavLinks / MobileMenu / Footer / sitemap.ts / llms.txt. -->
+<meta name="robots" content="noindex,follow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
 <meta property="og:type" content="website">
@@ -860,12 +864,42 @@ h1,h2,h3{font-weight:800}
   display:inline-flex;align-items:center;font-size:var(--t-mono);letter-spacing:.06em;
 }
 .nav-pdf{border:1px solid var(--line);color:var(--dim)}
+/* Nút đổi ngôn ngữ (03/12/2026): cùng cỡ, cùng bo với nút IN/PDF bên cạnh. */
+.nav-lang{
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;
+  border:1px solid var(--line);border-radius:999px;padding:0 11px;min-height:36px;
+  font-family:var(--mono);font-size:var(--t-mono);letter-spacing:.06em;color:var(--text);
+}
+.nav-lang svg{display:block;width:18px;height:18px;flex:none}
+.nav-lang:hover{border-color:var(--dim);background:rgba(255,255,255,.04)}
 .nav-pdf:hover{color:var(--text);border-color:var(--dim);background:rgba(255,255,255,.04)}
 /* KHONG dat lai gap o day: dai 1000-1019px da duoc co y de gap:16px,
    ep 26px la thanh nav vuot man 13px. */
 
 /* kéo sát lại thành MỘT cặp, tách khỏi menu */
-.nav-call+.nav-pdf{margin-left:-4px}
+.nav-call+.nav-pdf,.nav-call+.nav-lang,.nav-lang+.nav-pdf{margin-left:-4px}
+/* Thêm nút ngôn ngữ (03/12/2026) làm thanh dài thêm ~90px: ở 1000–1100px nút IN/PDF
+   lòi khỏi màn tới 86px (đo từng 10px từ 320 đến 1440). Chỉ trong dải này thu khe
+   giữa các cụm và đệm từng mục menu; dưới 1000px menu ẩn, từ 1140px đủ chỗ như cũ. */
+@media (min-width:1000px) and (max-width:1139px){
+  .nav-in{gap:14px}
+  .nav-links a{padding:6px 5px}
+  .nav-lang{padding:0 9px}
+}
+/* Khối logo KHÔNG được bóp: trước đây ở 1000–1020px nó bị co còn 99px trong khi chữ
+   "PRODUCTION" rộng 139px, chữ tràn đè lên mục menu đầu (đo trên web thật 03/12/2026,
+   lấn 15px). Có thêm nút ngôn ngữ thì lan tới 1180px. Ở dải menu hiện đủ mà chật
+   (1000–1199px) chỉ giữ biểu tượng chữ B — y như thanh trên của web chính; link vẫn
+   có aria-label "Về trang chủ Bee Z Production". */
+.brandlink{flex:none}
+@media (min-width:1000px) and (max-width:1199px){
+  .brandtext{display:none}
+}
+/* Điện thoại rất hẹp: logo không co nữa nên logo + nút ngôn ngữ + IN/PDF vượt màn
+   tới 26px ở 320px (bản Anh "PRINT / PDF"). Dưới 360px cũng chỉ giữ chữ B. */
+@media (max-width:359px){
+  .brandtext{display:none}
+}
 /* Ở màn hẹp thanh nav chỉ còn logo + nút IN/PDF. Nhãn PRODUCTION giãn .24em
    cộng nút bo tròn đệm 13px làm vượt màn 3px ở 350px — đã đo. Thu nhẹ cả hai. */
 @media (max-width:560px){
@@ -898,6 +932,10 @@ h1,h2,h3{font-weight:800}
       <a href="#dieukhoan">Điều khoản</a>
     </div>
     <a class="nav-call" href="tel:+84967335577">0967 33 55 77</a>
+    <!-- Nút đổi ngôn ngữ, giống nút ở thanh trên của web chính (Navbar.tsx): hiện
+         ngôn ngữ ĐANG xem, bấm để sang bản kia. Bản Anh do scripts/dich-bang-gia-en.mjs
+         thay cả thẻ này (cờ Anh, "EN", trỏ về /bang-gia). Hoàn chọn 03/12/2026. -->
+    <a class="nav-lang" href="https://www.beezvn.com/en/bang-gia" hreflang="en" lang="en" aria-label="Switch to English" title="Switch to English"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 32 32"><rect x="1" y="4" width="30" height="24" rx="4" ry="4" fill="#c93728"></rect><path fill="#ff5" d="M18.008 16.366L21.257 14.006 17.241 14.006 16 10.186 14.759 14.006 10.743 14.006 13.992 16.366 12.751 20.186 16 17.825 19.249 20.186 18.008 16.366z"></path></svg>VI</a>
     <button class="nav-pdf" type="button" onclick="window.print()">IN / PDF</button>
   </div>
 </nav>

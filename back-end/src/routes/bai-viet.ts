@@ -14,7 +14,9 @@ const router = Router();
 /** Trường gọn cho danh sách — không gửi cả thân bài cho trang liệt kê. */
 const GON = "slug tieuDe moTa anhBia ngayDang dichVu updatedAt";
 
-const daDang = () => ({ trangThai: "dang" as const, ngayDang: { $ne: null, $lte: new Date() } });
+// Xuất ra cho routes/ton-tai.ts: nginx hỏi "bài này có thật không" phải tra ĐÚNG
+// điều kiện này, không thì trang mở được mà nginx báo 404 (hoặc ngược lại).
+export const daDang = () => ({ trangThai: "dang" as const, ngayDang: { $ne: null, $lte: new Date() } });
 
 /** GET /api/bai-viet — bài đã đăng, mới nhất trước. */
 router.get("/", async (_req, res, next) => {
