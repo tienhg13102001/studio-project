@@ -191,7 +191,7 @@ const en = {
     heroTagline:
       "Talking head, motion graphics, memes and trend-based video, for any industry.",
     startProject: "Get a Quote",
-    xemBangGia: "See our public price list",
+    xemBangGiaCuoi: "See wedding prices",
     viewWork: "View Work",
     faqTitle: "Frequently Asked Questions",
     showcaseTitle: "Video Showcase",

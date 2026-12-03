@@ -26,6 +26,8 @@ import BaiVietLienQuan from "#components/organisms/BaiVietLienQuan";
 import TestimonialSection from "#components/organisms/TestimonialSection";
 
 const PROJECT_PARAM = "project";
+/** Mảng cưới — duy nhất có bảng giá công khai riêng (/bang-gia-psc/). Đường dẫn dịch vụ sinh một lần, không đổi. */
+const SLUG_DICH_VU_CUOI = "quay-phim-chup-anh-cuoi";
 
 /** Maps a populated API project into the shape ProjectDetail expects. */
 function toProjectDisplay(f: ApiProject, lang: Lang): ProjectDisplay {
@@ -444,8 +446,20 @@ const ServicePage: React.FC = () => {
               </a>
             </Button>
           </div>
-          {/* Từng có link "Xem bảng giá công khai" ở đây (24/11–03/12/2026). Gỡ vì
-              Hoàn ẩn bảng giá sản xuất khỏi web, chỉ gửi link riêng — xem NavLinks.tsx. */}
+          {/* Từng có link "Xem bảng giá công khai" (bảng giá SẢN XUẤT) ở đây cho mọi
+              mảng (24/11–03/12/2026). Gỡ vì Hoàn ẩn bảng giá sản xuất khỏi web, chỉ gửi
+              link riêng — xem NavLinks.tsx. Bảng giá cưới thì vẫn công khai, nên riêng
+              mảng cưới có link sang /bang-gia-psc/ (bản Anh /en/bang-gia-psc/, đợt U).
+              Thẻ <a> thường vì đó là web tĩnh ngoài React. Khối link cho bot trong
+              scripts/prerender-meta.mjs có đúng link này — sửa một chỗ thì sửa cả hai. */}
+          {service.slug === SLUG_DICH_VU_CUOI && (
+            <a
+              href={dd("/bang-gia-psc/")}
+              className={`text-muted-foreground hover:text-primary mt-5 inline-block text-sm underline underline-offset-4 transition-colors ${reveal("delay-500")}`}
+            >
+              {t.service.xemBangGiaCuoi}
+            </a>
+          )}
         </div>
       </section>
 

@@ -216,6 +216,9 @@ function nhanDuongDan(key: string): string {
     "/bang-gia-psc": "Bảng giá cưới",
     "/bang-gia-psc/bao-gia": "Bảng giá cưới · trang tính giá",
     "/bang-gia-psc/xac-nhan": "Bảng giá cưới · trang cảm ơn",
+    "/en/bang-gia-psc": "Bảng giá cưới (tiếng Anh)",
+    "/en/bang-gia-psc/bao-gia": "Bảng giá cưới (tiếng Anh) · trang tính giá",
+    "/en/bang-gia-psc/xac-nhan": "Bảng giá cưới (tiếng Anh) · trang cảm ơn",
     khac: "Trang khác",
   };
   if (co[key]) return co[key];

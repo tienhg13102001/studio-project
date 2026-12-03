@@ -41,6 +41,9 @@ const a = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
  * link giữ tiền tố /en — danh sách dịch vụ/dự án truyền vào đã mang sẵn đường
  * dẫn đúng ngôn ngữ.
  */
+/** Mảng cưới — duy nhất có bảng giá công khai riêng (/bang-gia-psc/). */
+const SLUG_DICH_VU_CUOI = "quay-phim-chup-anh-cuoi";
+
 const CHU = {
   vi: {
     tien: "",
@@ -57,6 +60,7 @@ const CHU = {
     loiKhach: "Khách hàng nói gì",
     baiViet: "Bài viết",
     nhanBaiLienQuan: "Bài viết liên quan",
+    giaCuoi: "Xem bảng giá cưới",
   },
   en: {
     tien: "/en",
@@ -74,6 +78,7 @@ const CHU = {
     // Bài viết chỉ có tiếng Việt: link giữ nguyên, không thêm /en.
     baiViet: "Blog",
     nhanBaiLienQuan: "Related articles",
+    giaCuoi: "See wedding prices",
   },
 };
 
@@ -142,6 +147,13 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
     // Portal) — cùng danh sách khối "Bài viết liên quan" của giao diện hiện ra.
     const bai = baiLienQuan.map((b) => `<li>${a(`/bai-viet/${b.slug}`, b.tieuDe)}</li>`).join("");
     if (bai) phan.push(`<nav aria-label="${C.nhanBaiLienQuan}"><ul>${bai}</ul></nav>`);
+
+    // Riêng mảng cưới: link "Xem bảng giá cưới" mà giao diện hiện dưới hai nút đầu
+    // trang (ServicePage.tsx, SLUG_DICH_VU_CUOI — đợt U, 03/12/2026). Bản Anh trỏ
+    // /en/bang-gia-psc/. Sửa một chỗ thì sửa cả hai.
+    if (duongDanHienTai === C.tien + "/service/" + SLUG_DICH_VU_CUOI) {
+      phan.push(`<p>${a(C.tien + "/bang-gia-psc/", C.giaCuoi)}</p>`);
+    }
   }
 
   // Trang dự án: đường quay lên mảng cha và về portfolio, để Google hiểu thứ bậc

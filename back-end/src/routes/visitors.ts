@@ -107,6 +107,10 @@ function parsePath(raw?: unknown): string | null {
       "/bang-gia-psc",
       "/bang-gia-psc/bao-gia",
       "/bang-gia-psc/xac-nhan",
+      // Bản tiếng Anh (đợt U, 03/12/2026): khối đếm trong HTML gửi đúng đường đang mở.
+      "/en/bang-gia-psc",
+      "/en/bang-gia-psc/bao-gia",
+      "/en/bang-gia-psc/xac-nhan",
     ].includes(p)
   )
     return p;

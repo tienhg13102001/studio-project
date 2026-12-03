@@ -206,7 +206,7 @@ const vi = {
     heroTagline:
       "Talking head, motion graphics, meme và video bắt trend, làm cho mọi ngành hàng.",
     startProject: "Nhận báo giá",
-    xemBangGia: "Xem bảng giá công khai",
+    xemBangGiaCuoi: "Xem bảng giá cưới",
     viewWork: "Xem dự án",
     faqTitle: "Câu hỏi thường gặp",
     showcaseTitle: "Thư viện video",

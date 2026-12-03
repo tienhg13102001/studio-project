@@ -54,7 +54,7 @@
 
     h += '<div class="actions">' +
       '<a class="btn btn-primary" href="' + esc(C.zalo) + '" target="_blank" rel="noopener">' + BZ.icon('chat') + '<span>' + t('c.call') + ' ' + esc(C.phone) + '</span></a>' +
-      '<a class="btn btn-secondary" href="' + esc(C.portfolioUrl) + '" target="_blank" rel="noopener">' + t('c.products') + '</a></div>' +
+      '<a class="btn btn-secondary" href="' + esc(BZ.portfolioUrl()) + '" data-portfolio target="_blank" rel="noopener">' + t('c.products') + '</a></div>' +
       '<p style="margin-top:18px"><a class="link" href="bao-gia.html">' + t('c.again') + '</a></p>';
     el.innerHTML = h;
   }

@@ -80,7 +80,10 @@
   }
 
   function links() {
-    document.getElementById('products-link').setAttribute('href', BZ.CONFIG.portfolioUrl);
+    // data-portfolio: đổi VI/EN thì BZ.applyI18n tự đổi link sang bản cùng ngôn ngữ.
+    var sp = document.getElementById('products-link');
+    sp.setAttribute('href', BZ.portfolioUrl());
+    sp.setAttribute('data-portfolio', '');
     document.getElementById('zalo-link').setAttribute('href', BZ.CONFIG.zalo);
   }
 

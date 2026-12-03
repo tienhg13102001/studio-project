@@ -1172,10 +1172,12 @@ try {
   warnings++;
 }
 
-// Bảng giá cưới: điền chữ thật + hỏi–đáp máy đọc vào HTML (xem dien-chu-bang-gia-psc.mjs).
+// Bảng giá cưới: điền chữ thật + hỏi–đáp máy đọc vào HTML, và dựng bản tiếng Anh
+// /en/bang-gia-psc/ (xem dien-chu-bang-gia-psc.mjs).
 try {
-  const { dien, faq } = dienChuBangGiaPsc(DIST);
-  console.log(`✓ dist/bang-gia-psc/index.html — điền ${dien} chỗ chữ/giá, ${faq} cặp hỏi–đáp máy đọc`);
+  const { dien, faq, en } = dienChuBangGiaPsc(DIST);
+  console.log(`✓ dist/bang-gia-psc/ — điền ${dien} chỗ chữ/giá, ${faq} cặp hỏi–đáp máy đọc`);
+  console.log(`✓ dist/en/bang-gia-psc/ — ${en.trang} trang tiếng Anh, điền ${en.dien} chỗ chữ/giá, ${en.faq} cặp hỏi–đáp`);
 } catch (e) {
   console.warn(`  ! Bỏ qua điền chữ /bang-gia-psc/: ${e.message}`);
   warnings++;

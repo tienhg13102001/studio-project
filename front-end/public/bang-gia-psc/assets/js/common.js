@@ -8,6 +8,30 @@
 
   BZ.lang = function () { return lang; };
 
+  // Trang "Sản phẩm" trên web chính cũng có bản tiếng Anh (/en/service/...): khách đang
+  // xem EN thì đưa sang bản EN, không thả họ vào trang tiếng Việt.
+  BZ.portfolioUrl = function () {
+    return lang === 'en' ? C.portfolioUrl.replace('beezvn.com/service/', 'beezvn.com/en/service/') : C.portfolioUrl;
+  };
+
+  // Từ 03/12/2026 mỗi ngôn ngữ có địa chỉ riêng: /bang-gia-psc/... (Việt) và
+  // /en/bang-gia-psc/... (Anh, dựng lúc build — xem scripts/dien-chu-bang-gia-psc.mjs).
+  // Đổi VI/EN vẫn đổi chữ ngay tại chỗ (giữ nguyên gói đang chọn dở), chỉ thay địa chỉ
+  // trên thanh trình duyệt cho khớp ngôn ngữ. Nhờ vậy link chép ra gửi người khác mở
+  // đúng ngôn ngữ, và các link tương đối (bao-gia.html, xac-nhan.html) đi tiếp đúng bản.
+  // Mở file trực tiếp trên máy (file://) thì đường không khớp mẫu → không làm gì.
+  function dongBoDuong() {
+    try {
+      var m = /^(\/en)?(\/bang-gia-psc\/.*)$/.exec(location.pathname);
+      if (!m || !window.history || !history.replaceState) return;
+      var q = new URLSearchParams(location.search);
+      q.delete('lang');
+      var s = q.toString();
+      var moi = (lang === 'en' ? '/en' : '') + m[2] + (s ? '?' + s : '') + location.hash;
+      if (moi !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', moi);
+    } catch (e) {}
+  }
+
   // Luật xuống dòng: không để từ nối ngắn (của, và, cho, tối đa...) đứng cuối dòng; không để đứt giữa số và đơn vị ("2 phút", "250 ảnh", "≤ 4 giờ"), giữa "+" và "×" với hai vế của nó.
   // Hai từ cuối mỗi câu cũng đi liền nhau. Dùng khoảng trắng không ngắt (U+00A0).
   var NB = '\u00A0';
@@ -97,7 +121,7 @@
       '<a class="logo" href="index.html" aria-label="Bee Z Wedding Film">' + LOGO + '<span class="logo-t" data-i18n="brand.tag">Wedding Film</span></a>' +
       '<nav class="nav" aria-label="Menu">' +
       '<a href="bao-gia.html"' + (onBuilder ? ' aria-current="page"' : '') + ' data-i18n="nav.pricing"></a>' +
-      '<a href="' + BZ.esc(C.portfolioUrl) + '" target="_blank" rel="noopener" data-i18n="nav.products"></a>' +
+      '<a href="' + BZ.esc(BZ.portfolioUrl()) + '" data-portfolio target="_blank" rel="noopener" data-i18n="nav.products"></a>' +
       '<a href="#lien-he" data-i18n="nav.contact"></a></nav>' +
       '<div class="hdr-r">' +
       '<div class="lang" role="group" aria-label="Language"><button type="button" data-lang="vi">VI</button><button type="button" data-lang="en">EN</button></div>' +
@@ -147,6 +171,9 @@
     Array.prototype.forEach.call(root.querySelectorAll('[data-money]'), function (el) {
       el.textContent = BZ.fmt(Number(el.getAttribute('data-money')));
     });
+    Array.prototype.forEach.call(root.querySelectorAll('[data-portfolio]'), function (el) {
+      el.setAttribute('href', BZ.portfolioUrl());
+    });
     Array.prototype.forEach.call(document.querySelectorAll('.lang button'), function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
     });
@@ -159,6 +186,7 @@
     lang = l === 'en' ? 'en' : 'vi';
     try { localStorage.setItem('bz-lang', lang); } catch (e) {}
     BZ.applyI18n(document);
+    dongBoDuong();
     document.dispatchEvent(new CustomEvent('bz:lang', { detail: lang }));
   };
 
@@ -172,7 +200,11 @@
       var q = BZ.param('lang');
       var saved = null;
       try { saved = localStorage.getItem('bz-lang'); } catch (e) {}
-      lang = q === 'en' || q === 'vi' ? q : saved === 'en' ? 'en' : 'vi';
+      // Thứ tự: ?lang= (link cũ đã gửi khách vẫn đúng) → ngôn ngữ của chính địa chỉ đang mở
+      // (data-lang-trang trên <html>) → lựa chọn lần trước → tiếng Việt. Địa chỉ đứng trước
+      // lựa chọn lần trước: Google và người được gửi link luôn thấy đúng ngôn ngữ của link.
+      var trang = document.documentElement.getAttribute('data-lang-trang');
+      lang = q === 'en' || q === 'vi' ? q : trang === 'en' || trang === 'vi' ? trang : saved === 'en' ? 'en' : 'vi';
       var h = document.getElementById('site-header');
       var f = document.getElementById('site-footer');
       if (h) h.innerHTML = headerHtml();
@@ -181,6 +213,7 @@
         b.addEventListener('click', function () { BZ.setLang(b.getAttribute('data-lang')); });
       });
       BZ.applyI18n(document);
+      dongBoDuong();
       if (onReady) onReady();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);

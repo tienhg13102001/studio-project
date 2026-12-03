@@ -28,7 +28,8 @@ const SITE = "https://www.beezvn.com";
 /**
  * `cap`: trang có bản tiếng Anh (đợt J, 25/11/2026) — khai thêm cặp
  * xhtml:link hreflang vi/en/x-default, khớp thẻ trong HTML (Seo.tsx và
- * scripts/prerender-meta.mjs). Bài viết, /bang-gia-psc chỉ có tiếng Việt: không có cap.
+ * scripts/prerender-meta.mjs). Bài viết chỉ có tiếng Việt: không có cap. /bang-gia-psc/ có
+ * bản Anh /en/bang-gia-psc/ từ đợt U (03/12/2026) — cặp hreflang khớp thẻ trong chính HTML.
  * /bang-gia và /en/bang-gia đã gỡ khỏi sitemap 03/12/2026 (ẩn khỏi web, chỉ gửi link riêng).
  */
 type Entry = { loc: string; changefreq: string; priority: string; lastmod?: string; cap?: { vi: string; en: string } };
@@ -36,7 +37,11 @@ type Entry = { loc: string; changefreq: string; priority: string; lastmod?: stri
 /** Đường Việt → đường Anh. */
 const sangEn = (p: string) => (p === "/" ? "/en" : `/en${p}`);
 /** Những trang tĩnh có bản Anh. */
-const TINH_CO_BAN_ANH = new Set(["/", "/service", "/portfolio", "/team", "/contact", "/chinh-sach-bao-mat"]);
+const TINH_CO_BAN_ANH = new Set([
+  "/", "/service", "/portfolio", "/team", "/contact", "/chinh-sach-bao-mat",
+  // Bảng giá cưới: bản Anh dựng lúc build (scripts/dien-chu-bang-gia-psc.mjs), đợt U 03/12/2026.
+  "/bang-gia-psc/", "/bang-gia-psc/bao-gia.html",
+]);
 
 /**
  * Nhân đôi một mục thành hai bản Việt + Anh, cả hai mang cùng cặp `cap`.
