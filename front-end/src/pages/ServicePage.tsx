@@ -12,7 +12,7 @@ import { apiFetch, resolveAssetUrl, srcSetAnh } from "#lib/api";
 import CountUp from "#components/molecules/CountUp";
 import HighlightIcon from "#components/HighlightIcon";
 import { useLanguage, useTranslation, type Lang } from "#i18n";
-import { localized, localizedOrFallback } from "#lib/localized";
+import { chuThuongGiuVietTat, localized, localizedOrFallback } from "#lib/localized";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "#lib/structuredData";
 import Reveal from "#components/Reveal";
 import Seo from "#components/Seo";
@@ -283,7 +283,12 @@ const ServicePage: React.FC = () => {
 
   const stats =
     service.stats.length > 0
-      ? service.stats.map((s) => ({ value: s.value, label: localized(s.label, lang) }))
+      ? service.stats.map((s) => ({
+          // Số nhập trong Portal không có ô tiếng Anh: bản Anh từng hiện "1 tỷ+"
+          // (đợt V, mục B8). Đổi đơn vị tiếng Việt sang ký hiệu quốc tế.
+          value: lang === "en" ? s.value.replace(/\s*tỷ/gi, "B").replace(/\s*triệu/gi, "M").replace(/\s*nghìn/gi, "K") : s.value,
+          label: localized(s.label, lang),
+        }))
       : t.service.stats;
 
   // Chỉ khai báo hỏi-đáp khi dịch vụ này thực sự có FAQ (hàm trả null nếu rỗng).
@@ -377,7 +382,7 @@ const ServicePage: React.FC = () => {
 
         <div className="relative mx-auto max-w-4xl">
           <span
-            className={`border-primary/30 bg-primary/10 text-primary mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium tracking-wide ${reveal("delay-0")}`}
+            className={`border-primary/30 bg-primary/10 text-primary mb-6 inline-flex items-center gap-2 rounded-md border px-4 py-1.5 text-xs font-medium tracking-wide ${reveal("delay-0")}`}
           >
             <LightningIcon size={14} weight="fill" />
             {t.service.experienceBadge}
@@ -430,7 +435,7 @@ const ServicePage: React.FC = () => {
           >
             <Button
               onClick={() => navigate(dd("/contact"))}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 h-auto gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 h-auto min-h-11 gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
             >
               <RocketLaunchIcon size={18} weight="fill" />
               {t.service.startProject}
@@ -438,9 +443,18 @@ const ServicePage: React.FC = () => {
             <Button
               variant="outline"
               asChild
-              className="h-auto gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+              className="h-auto min-h-11 gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
             >
-              <a href="#showcase">
+              {/* Cuộn xuống lưới nhưng KHÔNG để lại mốc "#showcase" trong lịch sử
+                  (đợt V, mục B5): trước đây mở một dự án rồi Quay lại thì bị kéo
+                  về đầu lưới (lệch ~1.300px), rời trang phải bấm Quay lại 2 lần. */}
+              <a
+                href="#showcase"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById("showcase")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
                 <PlayIcon size={16} weight="fill" />
                 {t.service.viewWork}
               </a>
@@ -455,7 +469,7 @@ const ServicePage: React.FC = () => {
           {service.slug === SLUG_DICH_VU_CUOI && (
             <a
               href={dd("/bang-gia-psc/")}
-              className={`text-muted-foreground hover:text-primary mt-5 inline-block text-sm underline underline-offset-4 transition-colors ${reveal("delay-500")}`}
+              className={`text-muted-foreground hover:text-primary mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-4 transition-colors ${reveal("delay-500")}`}
             >
               {t.service.xemBangGiaCuoi}
             </a>
@@ -475,19 +489,23 @@ const ServicePage: React.FC = () => {
                       "{ten}",
                       // Viết thường để vào giữa câu, nhưng GIỮ chữ viết tắt
                       // ("Sản Xuất TVC" → "sản xuất TVC", không thành "tvc").
-                      title
-                        .split(" ")
-                        .map((w) => (w.length > 1 && w === w.toLocaleUpperCase(lang) ? w : w.toLocaleLowerCase(lang)))
-                        .join(" "),
+                      chuThuongGiuVietTat(title, lang),
                     )
                   : t.service.showcaseSubtitle}
               </p>
             </div>
           </Reveal>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {/* Hàng cuối căn giữa (đợt V, mục B11): lưới cũ dồn thẻ lẻ sang trái —
+              trang cưới 9 thẻ = 5+4 trống 250px bên phải, điện thoại có thẻ đứng
+              một mình. Thẻ giữ nguyên kích thước (bề ngang tính theo số cột). */}
+          <div className="flex flex-wrap justify-center gap-4">
             {projects.map((f, i) => (
-              <Reveal key={f.id} delay={i * 60}>
+              <Reveal
+                key={f.id}
+                delay={i * 60}
+                className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/5)]"
+              >
                 <button
                   type="button"
                   onClick={() => openProject(f)}
@@ -517,7 +535,7 @@ const ServicePage: React.FC = () => {
                       dự án nào cũng được đánh dấu nổi bật, nhãn trên mọi thẻ thì
                       không còn nghĩa là "nổi bật" nữa. */}
                   {f.prominent && projects.filter((p) => p.prominent).indexOf(f) < 4 && (
-                    <span className="bg-primary text-primary-foreground absolute top-3 left-3 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold">
+                    <span className="bg-primary text-primary-foreground absolute top-3 left-3 flex items-center gap-1 rounded-sm px-2.5 py-1 text-[11px] font-semibold">
                       <StarIcon size={11} weight="fill" />
                       {t.service.featuredBadge}
                     </span>
@@ -632,7 +650,7 @@ const ServicePage: React.FC = () => {
       <BaiVietLienQuan slugDichVu={service.slug ?? ""} />
 
       {/* ── CTA ──────────────────────────────────────────────────────────── */}
-      <CTASection title={service.slug ? t.service.ctaTitleBySlug[service.slug] : undefined} />
+      <CTASection slug={service.slug ?? undefined} />
 
       {selectedProject && (
         <ProjectDetail project={toProjectDisplay(selectedProject, lang)} onClose={closeProject} />

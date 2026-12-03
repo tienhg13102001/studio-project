@@ -26,7 +26,11 @@ const MainLayout: React.FC<Props> = () => {
     // `site` khoanh vùng phần dành cho khách: font tiêu đề serif, cỡ chữ lớn hơn
     // và bảng màu tối cố định chỉ áp trong đây — portal và hai công cụ báo giá/
     // hợp đồng giữ nguyên như cũ.
-    <div className="site relative min-h-screen">
+    // `overflow-x-clip` (đợt V, mục C2): hiệu ứng trượt vào từ trái/phải
+    // (Reveal) đặt sẵn phần tử lệch 40px, làm /contact và /team rộng 406px trên
+    // màn 390px và đẩy thanh "Chat Zalo · Gọi điện" ra ngoài. `clip` thay vì
+    // `hidden` vì nó không tạo vùng cuộn riêng — thanh dính (sticky) vẫn chạy.
+    <div className="site relative min-h-screen overflow-x-clip">
       <ScrollToTop />
       <Navbar />
       {/*

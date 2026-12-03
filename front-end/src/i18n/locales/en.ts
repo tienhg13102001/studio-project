@@ -30,7 +30,8 @@ const en = {
   },
   cta: {
     contactBeez: "Get a Quote",
-    viewMyWorkss: "View My Works",
+    // Từng là "View My Works" (ngôi "tôi", mà nút lại cuộn tới khối dịch vụ) — đợt V, mục A11.
+    viewMyWorkss: "Our Services",
   },
   services: {
     sectionTitle: "What We Do",
@@ -158,6 +159,14 @@ const en = {
     messageLabel: "Message",
     messagePlaceholder: "Tell us about the project...",
     submit: "Send Message",
+    lienHeGoiY: "Fill in your email or phone number, at least one.",
+    loiTen: "Please tell us your name.",
+    loiLoiNhan: "Tell us a little about the project so we can quote accurately.",
+    loiLienHe: "Add an email or a phone number so Bee Z can get back to you.",
+    loiEmail: "That email doesn't look right, e.g. name@company.com.",
+    loiSdt: "That phone number looks too short.",
+    loiGui: "Couldn't send. Please try again, or call us on {so}.",
+    phonePlaceholder: "09xx xxx xxx",
   },
   service: {
     // Same shared number set — see vi.ts.
@@ -208,6 +217,10 @@ const en = {
       "noi-dung-dang-ngan": "Ready to start short-form?",
       "quay-phim-chup-anh-su-kien": "Have an event to cover?",
       "quay-phim-chup-anh-cuoi": "Planning your wedding?",
+    } as Record<string, string>,
+    ctaSubtitleBySlug: {
+      "quay-phim-chup-anh-su-kien": "Send the date, venue and number of cameras — get a quote the same day.",
+      "quay-phim-chup-anh-cuoi": "Send your wedding date and venue — Bee Z Wedding Film will call back to confirm availability.",
     } as Record<string, string>,
     highlights: [
       {

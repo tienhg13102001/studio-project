@@ -14,11 +14,62 @@ import { Marked } from "marked";
 const thoat = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/**
+ * Tên neo cho tiêu đề mục: "Giá combo 2026?" → "gia-combo-2026". Dùng cho mục
+ * lục đầu bài (đợt V, mục C11) và để gửi link thẳng tới một mục ("#cau-hoi-thuong-gap").
+ */
+export function tenNeo(chu: string): string {
+  return (
+    chu
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "muc"
+  );
+}
+
+/** Neo đã dùng trong lượt dựng hiện tại — hai mục trùng tên thì mục sau thêm "-2". */
+let neoDaDung = new Map<string, number>();
+function neoMoi(chu: string): string {
+  const goc = tenNeo(chu);
+  const n = (neoDaDung.get(goc) ?? 0) + 1;
+  neoDaDung.set(goc, n);
+  return n === 1 ? goc : `${goc}-${n}`;
+}
+
+/** Chữ trơn của một ô tiêu đề bảng (bỏ **, `, link) để làm nhãn cho thẻ trên điện thoại. */
+const chuONhan = (s: string) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim();
+
 const md = new Marked({
   gfm: true,
   renderer: {
     html({ text }) {
       return thoat(text);
+    },
+    // Mục lớn (##) có id để mục lục và link "#…" nhảy tới được.
+    heading({ tokens, depth, text }) {
+      const chu = this.parser.parseInline(tokens);
+      return depth === 2 ? `<h2 id="${neoMoi(chuONhan(text))}">${chu}</h2>\n` : `<h${depth}>${chu}</h${depth}>\n`;
+    },
+    // Mỗi ô mang tên cột (data-label): trên điện thoại bảng thành thẻ "nhãn — giá
+    // trị" (đợt V, mục C1 — Hoàn chọn kiểu thẻ), khách thấy đủ cột giá không phải
+    // kéo ngang. Máy tính vẫn là bảng như cũ. CSS ở index.css (.bai-viet table).
+    table({ header, rows }) {
+      const nhan = header.map((o) => chuONhan(o.text));
+      const canh = (a: string | null) => (a ? ` style="text-align:${a}"` : "");
+      const dau = header.map((o) => `<th${canh(o.align)}>${this.parser.parseInline(o.tokens)}</th>`).join("");
+      const than = rows
+        .map(
+          (hang) =>
+            `<tr>${hang
+              .map((o, i) => `<td data-label="${thoat(nhan[i] ?? "")}"${canh(o.align)}>${this.parser.parseInline(o.tokens)}</td>`)
+              .join("")}</tr>`,
+        )
+        .join("");
+      return `<table><thead><tr>${dau}</tr></thead>${than ? `<tbody>${than}</tbody>` : ""}</table>\n`;
     },
     link({ href, title, tokens }) {
       const chu = this.parser.parseInline(tokens);
@@ -32,10 +83,52 @@ const md = new Marked({
   },
 });
 
+/**
+ * Số di động viết trong bài ("0967 33 55 77", "0967.33.55.77") thành link bấm gọi
+ * (đợt V, mục C10): trước đây là chữ trơn, khách đọc trên điện thoại phải chép
+ * tay. Chỉ đổi chữ NẰM NGOÀI thẻ <a> và ngoài thuộc tính của thẻ. Số đứng cuối câu
+ * ("…55 77.") vẫn nhận; không nhận khúc giữa một dãy số dài (giá "1.500.000").
+ */
+const SO_DI_DONG = /(?<!\d|\d[.,])0[35789]\d(?:[ .]?\d){7}(?!\d|[.,]\d)/g;
+function soThanhLinkGoi(html: string): string {
+  return html
+    .split(/(<a\b[\s\S]*?<\/a>|<[^>]+>)/)
+    .map((manh, i) =>
+      i % 2 === 1
+        ? manh
+        : manh.replace(SO_DI_DONG, (so) => `<a href="tel:${so.replace(/\D/g, "")}">${so}</a>`),
+    )
+    .join("");
+}
+
 export function markdownSangHtml(noiDung: string): string {
+  neoDaDung = new Map();
   // Bỏ chú thích <!-- ... --> (bản nháp ghi nguồn số liệu bằng chú thích):
   // để nguyên thì bộ chặn HTML thô ở trên biến chúng thành chữ hiện lên trang.
-  return md.parse(noiDung.replace(/<!--[\s\S]*?-->/g, ""), { async: false }) as string;
+  return soThanhLinkGoi(md.parse(noiDung.replace(/<!--[\s\S]*?-->/g, ""), { async: false }) as string);
+}
+
+/**
+ * Mục lục "Trong bài này" (đợt V, mục C11): các mục ## của bài, cùng tên neo với
+ * id mà `markdownSangHtml` gắn vào tiêu đề. Bài dài 11–15 màn hình điện thoại
+ * nên khách cần lối nhảy thẳng tới bảng giá hay phần hỏi–đáp.
+ */
+export function mucLuc(noiDung: string): { id: string; chu: string }[] {
+  const daDung = new Map<string, number>();
+  const ra: { id: string; chu: string }[] = [];
+  let trongKhoiMa = false;
+  for (const d of noiDung.replace(/<!--[\s\S]*?-->/g, "").replace(/\r\n/g, "\n").split("\n")) {
+    if (/^\s*```/.test(d)) trongKhoiMa = !trongKhoiMa;
+    if (trongKhoiMa) continue;
+    const m = /^##\s+(.+?)\s*#*\s*$/.exec(d);
+    if (!m) continue;
+    const chu = chuONhan(m[1]);
+    const goc = tenNeo(chu);
+    const n = (daDung.get(goc) ?? 0) + 1;
+    daDung.set(goc, n);
+    ra.push({ id: n === 1 ? goc : `${goc}-${n}`, chu });
+  }
+  return ra;
 }
 
 /** Bỏ ký hiệu Markdown, còn chữ trơn để đưa vào dữ liệu máy đọc. */

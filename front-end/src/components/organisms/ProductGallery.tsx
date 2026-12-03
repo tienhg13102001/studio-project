@@ -3,6 +3,7 @@ import SectionHeader from "#components/molecules/SectionHeader";
 import { useProjectPhotos } from "#hooks/useProjectPhotos";
 import { useLanguage, useTranslation } from "#i18n";
 import { localized } from "#lib/localized";
+import { srcSetAnh } from "#lib/api";
 import { cn } from "#lib/utils";
 import { XIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FC } from "react";
@@ -79,8 +80,13 @@ const GalleryImage: FC<{
         Đây là ảnh dự án thật, không phải hoạ tiết trang trí — nên `alt=""` (vốn
         có nghĩa "ảnh này không mang thông tin") là khai sai.
       */}
+      {/* Bản thu nhỏ đúng cỡ ô (đợt V, mục T1): ô chỉ 100–230px mà trước đây tải
+          ảnh gốc 1.280–1.920px — 937 KB, bản thu nhỏ 273 KB. Khung phóng to vẫn
+          mở ảnh gốc (`onOpen(src)`). */}
       <img
         src={src}
+        srcSet={srcSetAnh(src)}
+        sizes={typeof style.width === "number" ? `${Math.ceil(style.width)}px` : "(min-width: 768px) 240px, 45vw"}
         alt={`${groupLabel} — Bee Z Production`}
         loading="lazy"
         decoding="async"
@@ -183,7 +189,9 @@ const ProductGallery: FC = () => {
         {/* Tabs lọc theo tag (chỉ hiện khi có nhiều hơn 1 nhóm). */}
         {groups.length > 1 && (
           <Reveal>
-            <div className="mb-8 flex flex-wrap justify-center gap-2">
+            {/* Điện thoại: lưới 2 cột, nút cao 44px bo 8px (đợt V, mục A6 — trước 4
+                viên thuốc mỗi cái một dòng, lệch nhau, chiếm ~160px). */}
+            <div className="mb-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center">
               {groups.map((g) => {
                 const isActive = g.tag === active.tag;
                 const label = localized(g.title, lang) || g.tag;
@@ -193,7 +201,7 @@ const ProductGallery: FC = () => {
                     type="button"
                     onClick={() => setActiveTag(g.tag)}
                     className={cn(
-                      "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
+                      "min-h-11 rounded-md border px-4 py-1.5 text-sm font-medium transition-colors sm:min-h-10",
                       isActive
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",

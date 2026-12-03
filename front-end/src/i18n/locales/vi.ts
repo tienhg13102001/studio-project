@@ -173,6 +173,16 @@ const vi = {
     messageLabel: "Tin nhắn",
     messagePlaceholder: "Kể qua về dự án...",
     submit: "Gửi tin nhắn",
+    // Kiểm form trước khi gửi (đợt V, mục C3). Máy chủ nhận "email HOẶC số
+    // điện thoại", nên form nói đúng như vậy thay vì đánh dấu * riêng ô email.
+    lienHeGoiY: "Điền email hoặc số điện thoại, ít nhất một ô.",
+    loiTen: "Cho Bee Z biết tên bạn.",
+    loiLoiNhan: "Kể qua về dự án để Bee Z báo giá sát hơn.",
+    loiLienHe: "Điền email hoặc số điện thoại để Bee Z liên hệ lại.",
+    loiEmail: "Email chưa đúng dạng, ví dụ ten@congty.com.",
+    loiSdt: "Số điện thoại chưa đủ số.",
+    loiGui: "Chưa gửi được. Bạn thử lại, hoặc gọi thẳng {so}.",
+    phonePlaceholder: "09xx xxx xxx",
   },
   service: {
     // Bộ số Hoàn chốt 19/08/2026, dùng CHUNG cho cả web: 9 năm · 800+ dự án
@@ -226,6 +236,12 @@ const vi = {
       "noi-dung-dang-ngan": "Bắt đầu làm nội dung ngắn?",
       "quay-phim-chup-anh-su-kien": "Sắp có sự kiện cần ghi hình?",
       "quay-phim-chup-anh-cuoi": "Sắp tổ chức đám cưới?",
+    } as Record<string, string>,
+    // Câu dưới lời kêu gọi, riêng từng mảng (đợt V, mục C6). Khớp lời hứa trong
+    // bài: sự kiện báo giá trong ngày; cưới thì gọi lại xác nhận lịch.
+    ctaSubtitleBySlug: {
+      "quay-phim-chup-anh-su-kien": "Gửi ngày giờ, địa điểm, số máy — nhận báo giá trong ngày.",
+      "quay-phim-chup-anh-cuoi": "Gửi ngày cưới và địa điểm, Bee Z Wedding Film gọi lại xác nhận lịch.",
     } as Record<string, string>,
     highlights: [
       {

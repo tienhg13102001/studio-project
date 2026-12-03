@@ -25,8 +25,11 @@ type LanguageContextType = {
 type RouterLike = {
   state: { location: { pathname: string; search: string; hash: string } };
   subscribe: (fn: (s: { location: { pathname: string } }) => void) => () => void;
-  navigate: (to: string) => unknown;
+  navigate: (to: string, opts?: { state?: unknown }) => unknown;
 };
+
+/** Trạng thái gắn vào lần chuyển trang do bấm VI/EN — ScrollToTop đọc để giữ chỗ đang đọc. */
+export type TrangThaiDoiNgonNgu = { giuCuon: number };
 
 const LanguageContext = createContext<LanguageContextType>({
   lang: "vi",
@@ -48,7 +51,12 @@ export const LanguageProvider = ({ router, children }: { router: RouterLike; chi
       // Trang chỉ có tiếng Việt (bài viết) mà bấm EN → về trang chủ tiếng Anh,
       // không để khách đứng ở một địa chỉ /en không tồn tại.
       const dich = moi === "en" ? (coBanTiengAnh(goc) ? theoNgonNgu(goc, "en") + search + hash : "/en") : goc + search + hash;
-      router.navigate(dich);
+      // Đang đọc giữa trang mà bấm đổi ngôn ngữ thì ở nguyên chỗ (đợt V, mục
+      // A13) — trước đây bị đưa về đầu trang vì đường dẫn đổi (/x ↔ /en/x).
+      // Trang bài viết bấm EN thì sang trang chủ Anh: trang khác, về đầu là đúng.
+      const cungTrang = boTienToEn(dich.split(/[?#]/)[0]) === goc;
+      const state: TrangThaiDoiNgonNgu | undefined = cungTrang ? { giuCuon: window.scrollY } : undefined;
+      router.navigate(dich, state ? { state } : undefined);
     },
     [lang, router],
   );

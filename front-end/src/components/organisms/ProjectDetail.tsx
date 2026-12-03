@@ -324,7 +324,7 @@ const ProjectDetail: FC<Props> = ({ project, onClose }) => {
                   {project.members.map((m) => (
                     <span
                       key={m}
-                      className="bg-foreground/10 text-foreground/80 rounded-full px-3 py-1 text-xs"
+                      className="bg-foreground/10 text-foreground/80 rounded-sm px-3 py-1 text-xs"
                     >
                       {m}
                     </span>
@@ -464,7 +464,7 @@ const ProjectDetail: FC<Props> = ({ project, onClose }) => {
                 {project.members.map((m) => (
                   <span
                     key={m}
-                    className="bg-foreground/10 text-foreground/80 rounded-full px-3 py-1 text-xs"
+                    className="bg-foreground/10 text-foreground/80 rounded-sm px-3 py-1 text-xs"
                   >
                     {m}
                   </span>
@@ -544,7 +544,7 @@ const ProjectDetail: FC<Props> = ({ project, onClose }) => {
                     ></div>
 
                     {/* Số thứ tự - giữ trắng vì luôn trên ảnh */}
-                    <div className="absolute top-4 right-4 rounded-full bg-black/50 px-3 py-1 text-sm font-medium tracking-widest text-white backdrop-blur-sm">
+                    <div className="absolute top-4 right-4 rounded-md bg-black/50 px-3 py-1 text-sm font-medium tracking-widest text-white backdrop-blur-sm">
                       {index + 1} / {totalImages}
                     </div>
 

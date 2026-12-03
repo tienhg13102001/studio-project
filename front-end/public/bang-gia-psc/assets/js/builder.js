@@ -539,6 +539,13 @@
   });
 
   /* ---------- Sự kiện chung ---------- */
+  // Đọc số cột THẬT của lưới thẻ combo thay vì một mốc px: máy tính bảng dọc (721–1023px) cũng xếp thẻ một cột
+  // mà trước đây chạm thân thẻ không chọn được; đổi bố cục trong CSS thì hành vi tự theo.
+  function cardsOneColumn(card) {
+    var cols = window.getComputedStyle(card.parentNode).gridTemplateColumns;
+    return !!cols && cols !== 'none' && cols.trim().split(/\s+/).length === 1;
+  }
+
   // Điện thoại: bấm dấu để mở hoặc gấp phần sản phẩm của combo, điều khoản và mô tả dịch vụ thêm (máy tính luôn hiện đủ).
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-more]');
@@ -588,7 +595,7 @@
       return;
     }
     var card = e.target.closest ? e.target.closest('.combo[data-card-tier]') : null;
-    if (card && !e.target.closest('button, a, summary') && window.matchMedia('(max-width: 720px)').matches) { // điện thoại: chạm cả thẻ để chọn combo
+    if (card && !e.target.closest('button, a, summary') && cardsOneColumn(card)) { // thẻ xếp một cột (điện thoại, máy tính bảng dọc): chạm cả thẻ để chọn combo
       state.mode = 'combo'; state.tier = card.getAttribute('data-card-tier'); want.tier = state.tier; renderAll();
       return;
     }
@@ -645,13 +652,33 @@
   }
 
   /* ---------- Thanh bước: sáng bước đang xem ---------- */
+  // Bước đang xem = bước có phần đầu đã qua đường giữa màn hình. Trước đây dùng mốc cố định 190px:
+  // bước 05 là bước cuối, trang hết chỗ cuộn nên đầu bước 05 hiếm khi lên tới mốc đó, khách đang điền
+  // form vẫn thấy sáng "04 Ước tính". Mốc theo khung nhìn vẫn chỉ tăng dần khi cuộn xuống (không nhảy lùi).
+  var pinned = null, pinY = null, pinTimer = 0;
+  function settlePin() { // đợi cuộn mượt tới nơi (180ms không còn sự kiện cuộn) rồi mới ghi chỗ dừng
+    clearTimeout(pinTimer);
+    pinTimer = setTimeout(function () { pinY = window.scrollY; }, 180);
+  }
   function updateStepper() {
     var ids = ['s1', 's2', 's3', 's4', 's5'];
+    var line = window.innerHeight / 2;
     var cur = 's1';
     ids.forEach(function (id) {
       var el = document.getElementById(id);
-      if (el && el.getBoundingClientRect().top <= 190) cur = id;
+      if (el && el.getBoundingClientRect().top <= line) cur = id;
     });
+    // Con trỏ đang ở một ô của form và form còn trên màn: khách đang ở bước 05, dù đầu bước chưa qua giữa màn
+    // (bàn phím mở làm khung nhìn thấp, ô đang gõ thường nằm sát mép dưới).
+    var f5 = document.getElementById('s5').getBoundingClientRect();
+    if (formFocus && f5.top < window.innerHeight && f5.bottom > 0) cur = 's5';
+    // Khách vừa bấm một bước (thanh bước, nút "Tiếp tục"): giữ sáng đúng bước đó, kể cả khi bước ngắn hơn nửa
+    // màn (bước 01 ở máy tính bảng) làm bước sau đã qua giữa màn. Tới nơi rồi mà khách tự cuộn đi thì thôi giữ.
+    if (pinned) {
+      if (pinY === null) settlePin();
+      else if (Math.abs(window.scrollY - pinY) > 8) pinned = null;
+      if (pinned) cur = pinned;
+    }
     Array.prototype.forEach.call(document.querySelectorAll('#stepper a'), function (a) {
       var on = a.getAttribute('data-step') === cur;
       a.classList.toggle('on', on);
@@ -663,8 +690,31 @@
     // Điện thoại: khi form gửi đã hiện thì ẩn thanh tổng tiền dưới cùng (form có nút gửi riêng, thanh sẽ che mất nút).
     var f = document.getElementById('s5');
     if (f) document.body.classList.toggle('in-form', f.getBoundingClientRect().top < window.innerHeight * 0.6);
+    syncTyping();
   }
   window.addEventListener('scroll', updateStepper, { passive: true });
+  window.addEventListener('resize', updateStepper, { passive: true }); // bàn phím mở / đóng làm khung nhìn đổi cao
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#s"]') : null;
+    var id = a ? a.getAttribute('href').slice(1) : '';
+    if (!/^s[1-5]$/.test(id)) return;
+    pinned = id; pinY = null; settlePin(); updateStepper();
+  });
+
+  // Khách đang gõ trong form: thanh tổng tiền lặn xuống (mọi khổ còn thanh, dưới 1260px — CSS body.typing).
+  // Trong trình duyệt của Zalo / Messenger bàn phím thu khung nhìn lại, thanh dính đáy nằm ngay trên bàn phím
+  // và che đúng ô đang gõ. Cuộn ngược lên tới bước 01–03 thì thanh hiện lại, kể cả khi ô vẫn giữ con trỏ
+  // (Android tắt bàn phím bằng nút Back mà không bỏ con trỏ khỏi ô).
+  var formFocus = false;
+  function syncTyping() {
+    document.body.classList.toggle('typing', formFocus && (curStep === 's4' || curStep === 's5'));
+  }
+  form.addEventListener('focusin', function (e) {
+    if (e.target.matches && e.target.matches('input, textarea, select')) { formFocus = true; updateStepper(); }
+  });
+  form.addEventListener('focusout', function (e) {
+    if (!e.relatedTarget || !form.contains(e.relatedTarget)) { formFocus = false; updateStepper(); }
+  });
 
   /* ---------- Khởi động ---------- */
   BZ.init(function () {

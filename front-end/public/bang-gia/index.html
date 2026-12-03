@@ -914,6 +914,41 @@ h1,h2,h3{font-weight:800}
   font-family:var(--sans);font-size:9.5px;font-weight:700;letter-spacing:.24em;
   color:var(--dim);margin-top:5px;
 }
+
+/* ---------- BẢNG TVC TRÊN ĐIỆN THOẠI: cột tên hạng mục đứng yên (04/12/2026) ----------
+   Bảng rộng hơn khung nên phải vuốt ngang; trước đây vuốt là cột "Kịch bản / Máy quay…" trôi mất, nhìn ô
+   "Có / —" không biết của dòng nào. Cột tên dính mép trái trên nền KÍNH MỜ: chữ các cột trôi qua phía sau
+   nhoè đi, không có mảng nền đặc đè lên hoa văn. Cột tên hẹp lại cho dữ liệu đủ chỗ; vuốt hết cỡ thì cột
+   Cinematic hiện trọn. Nhãn nhóm (Tiền kỳ…) cũng đứng yên ở mép trái. Từ 768px bảng vừa khung, không cần. */
+@media screen and (max-width:767px){
+  .tvc{min-width:580px}
+  .tvc thead th:first-child{width:124px}
+  .tvc thead th:first-child,.tvc tbody th[scope=row]{
+    position:sticky;left:0;z-index:2;
+    background:rgba(8,14,22,.62);
+    -webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%);
+    box-shadow:inset -1px 0 0 var(--line);
+  }
+  .tvc tr.band th>span{position:sticky;left:12px;display:inline-block}
+}
+
+/* ---------- VÙNG CHẠM 44px CHO NGÓN TAY (04/12/2026) ----------
+   Nút gọi, đổi ngôn ngữ, IN/PDF trên thanh trên cao 36px; 6 nút mạng xã hội ở chân trang cao 37px. Khung
+   bấm nới lên 44px bằng viền TRONG SUỐT trên/dưới, nét viền nhìn thấy vẽ bằng bóng trong (inset) ở mép
+   nền — mắt vẫn thấy đúng cỡ nút cũ, thanh trên giữ nguyên cao 59px. Chỉ màn hình (bản in giữ như cũ). */
+@media screen and (max-width:999px){
+  .nav-in{padding-top:7px;padding-bottom:7px}
+  .nav-call,.nav-lang,.nav-pdf,.socials a{
+    min-height:44px;border:4px solid transparent;border-left-width:1px;border-right-width:1px;
+    background-clip:padding-box;
+  }
+  .nav-call{box-shadow:inset 0 0 0 1px var(--gold-line)}
+  .nav-lang,.nav-pdf,.socials a{box-shadow:inset 0 0 0 1px var(--line)}
+  .nav-lang:hover,.nav-pdf:hover{border-color:transparent;box-shadow:inset 0 0 0 1px var(--dim)}
+  .socials a:hover{border-color:transparent;box-shadow:inset 0 0 0 1px var(--gold-line)}
+  .socials{row-gap:0}
+  .socials a{display:inline-flex;align-items:center;padding-top:0;padding-bottom:0}
+}
 </style>
 
 <div id="canvas" aria-hidden="true"></div>
@@ -931,7 +966,7 @@ h1,h2,h3{font-weight:800}
       <a href="#goi">Gói thêm</a>
       <a href="#dieukhoan">Điều khoản</a>
     </div>
-    <a class="nav-call" href="tel:+84967335577">0967 33 55 77</a>
+    <a class="nav-call" href="tel:0967335577">0967 33 55 77</a>
     <!-- Nút đổi ngôn ngữ, giống nút ở thanh trên của web chính (Navbar.tsx): hiện
          ngôn ngữ ĐANG xem, bấm để sang bản kia. Bản Anh do scripts/dich-bang-gia-en.mjs
          thay cả thẻ này (cờ Anh, "EN", trỏ về /bang-gia). Hoàn chọn 03/12/2026. -->
@@ -1444,20 +1479,20 @@ h1,h2,h3{font-weight:800}
               <th scope="col">Cinematic<span class="col-h" style="margin-top:4px">Từ <span class="v" data-vnd="200000000">200.000.000</span></span></th>
             </tr></thead>
             <tbody>
-              <tr class="band"><th colspan="4">Tiền kỳ</th></tr>
+              <tr class="band"><th colspan="4"><span>Tiền kỳ</span></th></tr>
               <tr><th scope="row">Kịch bản</th><td>Theo brief</td><td class="plus">Concept riêng + storyboard</td><td class="plus">Concept lớn, nhiều bối cảnh</td></tr>
               <tr><th scope="row">Tuyển chọn diễn viên</th><td class="dash">—</td><td class="plus">Có</td><td class="plus">Nhiều vai</td></tr>
               <tr><th scope="row">Đạo cụ &amp; dàn dựng</th><td>Cơ bản</td><td class="plus">Thiết kế bối cảnh</td><td class="plus">Dàn dựng quy mô</td></tr>
               <tr><th scope="row">Bối cảnh</th><td>01 bối cảnh</td><td class="plus">01–02 bối cảnh</td><td class="plus">Nhiều bối cảnh, có thể nhiều tỉnh</td></tr>
 
-              <tr class="band"><th colspan="4">Ekip &amp; thiết bị</th></tr>
+              <tr class="band"><th colspan="4"><span>Ekip &amp; thiết bị</span></th></tr>
               <tr><th scope="row">Quy mô ekip</th><td>5 người</td><td class="plus">12 người</td><td class="plus">Ekip đầy đủ</td></tr>
               <tr><th scope="row">Quản lý sản xuất</th><td>Producer kiêm</td><td class="plus">Producer riêng</td><td class="plus">Producer + trợ lý sản xuất</td></tr>
                             <tr><th scope="row">Máy quay</th><td>1 set điện ảnh</td><td class="plus">2 set</td><td class="plus">2 set + thiết bị chuyên dụng</td></tr>
                             <tr><th scope="row">Quay trên cao</th><td class="dash">—</td><td class="plus">Flycam</td><td class="plus">Flycam + FPV</td></tr>
               <tr><th scope="row">Thu tiếng hiện trường</th><td class="dash">—</td><td class="dash">—</td><td class="plus">Kỹ thuật viên âm thanh tại hiện trường</td></tr>
               
-              <tr class="band"><th colspan="4">Hậu kỳ &amp; bàn giao</th></tr>
+              <tr class="band"><th colspan="4"><span>Hậu kỳ &amp; bàn giao</span></th></tr>
                             <tr><th scope="row">Xử lý màu</th><td>Chỉnh màu cơ bản</td><td class="plus">Color grading</td><td class="plus">Color grading — colorist riêng</td></tr>
               <tr><th scope="row">Kỹ xảo</th><td class="dash">—</td><td class="dash">—</td><td class="plus">VFX</td></tr>
               <tr><th scope="row">Bản bàn giao</th><td>01 phim 30–45 giây</td><td class="plus">01 phim 45–60 giây + ảnh hậu trường</td><td class="plus">01 phim 60–90 giây + trọn bộ ảnh hậu trường</td></tr>
@@ -1613,7 +1648,7 @@ h1,h2,h3{font-weight:800}
         </div>
       </div>
       <div class="f-c">
-        <div><span class="k">Hotline</span><a href="tel:+84967335577">0967 33 55 77</a></div>
+        <div><span class="k">Hotline</span><a href="tel:0967335577">0967 33 55 77</a></div>
         <div><span class="k">Zalo</span><a href="https://zalo.me/0967335577" target="_blank" rel="noopener">zalo.me/0967335577</a></div>
         <div><span class="k">Email</span><a href="mailto:BeeZ.fw@gmail.com">BeeZ.fw@gmail.com</a></div>
         <div><span class="k">Địa chỉ</span>54 ngõ 250 Khương Trung, Khương Đình, Hà Nội</div>
@@ -1627,7 +1662,7 @@ h1,h2,h3{font-weight:800}
   <a class="primary" href="https://zalo.me/0967335577" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
     Chat Zalo</a>
-  <a class="ghost-btn" href="tel:+84967335577" aria-label="Gọi 0967 33 55 77">
+  <a class="ghost-btn" href="tel:0967335577" aria-label="Gọi 0967 33 55 77">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
     Gọi điện</a>
   <button class="plain" type="button" onclick="window.print()">PDF</button>

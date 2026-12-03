@@ -4,7 +4,7 @@ import { useLanguage, useTranslation } from "#i18n";
 import Reveal from "#components/Reveal";
 import { useTeamContent } from "#hooks/useTeamContent";
 import { usePortfolio } from "#hooks/usePortfolio";
-import { resolveAssetUrl } from "#lib/api";
+import { resolveAssetUrl, srcSetAnh } from "#lib/api";
 
 /**
  * Ảnh dùng khi phần Portfolio trong portal chưa có gì. Trước đây dải ảnh này
@@ -33,9 +33,11 @@ const WhoWeAre: React.FC = () => {
       ? portfolio.slice(0, MAX_STRIP_IMAGES).map((p) => resolveAssetUrl(p.image))
       : FALLBACK_IMAGES;
 
-  const aboutBadge = data?.aboutBadge?.[lang] || t.team.aboutBadge;
-  const aboutHeading = data?.aboutHeading?.[lang] || t.team.aboutHeading;
-  const aboutDescription = data?.aboutDescription?.[lang] || t.team.aboutDescription;
+  // `.trim()` (đợt V, mục C9): tiêu đề trong Portal có dấu cách đầu dòng làm
+  // "Chúng tôi là ai?" thụt 14px so với dòng dưới.
+  const aboutBadge = data?.aboutBadge?.[lang]?.trim() || t.team.aboutBadge;
+  const aboutHeading = data?.aboutHeading?.[lang]?.trim() || t.team.aboutHeading;
+  const aboutDescription = data?.aboutDescription?.[lang]?.trim() || t.team.aboutDescription;
   const aboutImageSrc = data?.aboutImage ? resolveAssetUrl(data.aboutImage) : "/user1.webp";
 
   return (
@@ -48,6 +50,8 @@ const WhoWeAre: React.FC = () => {
             <div className="overflow-hidden rounded-2xl shadow-2xl aspect-5/6">
               <img
                 src={aboutImageSrc}
+                srcSet={srcSetAnh(aboutImageSrc)}
+                sizes="(min-width: 768px) 45vw, 100vw"
                 alt="Đội ngũ Bee Z Production tại phim trường"
                 loading="lazy"
                 decoding="async"
@@ -65,7 +69,7 @@ const WhoWeAre: React.FC = () => {
         {/* Right — text */}
         <Reveal direction="left" delay={120}>
           <div className="flex flex-col gap-6">
-            <span className="inline-flex w-fit items-center rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
+            <span className="inline-flex w-fit items-center rounded-sm border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
               {aboutBadge}
             </span>
             <h2 className="text-foreground text-4xl font-bold leading-tight md:text-5xl">
@@ -97,8 +101,12 @@ const WhoWeAre: React.FC = () => {
           <MarqueeRow direction="right">
             {[...galleryImages, ...galleryImages].map((src, i) => (
               <div key={i} className="shrink-0 h-48 w-72 overflow-hidden rounded-xl shadow-md">
+                {/* Bản thu nhỏ đúng cỡ ô 288×192 (đợt V, mục T1 — trước tải 9 ảnh
+                    gốc ~940 KB). */}
                 <img
                   src={src}
+                  srcSet={srcSetAnh(src)}
+                  sizes="288px"
                   alt={`Hậu trường sản xuất của Bee Z Production ${i + 1}`}
                   loading="lazy"
                   decoding="async"

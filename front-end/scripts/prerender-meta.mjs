@@ -117,11 +117,50 @@ let warnings = 0;
  * Markdown → HTML cho bài viết. GIỐNG HỆT src/lib/baiViet.ts (chặn HTML thô,
  * bỏ link javascript:, bỏ chú thích <!-- -->). Sửa một chỗ thì sửa cả hai.
  */
+// Đợt V (04/12/2026): mục ## có id (mục lục, link "#…"), ô bảng mang tên cột
+// (data-label, để điện thoại xếp thành thẻ), số di động thành link gọi.
+const tenNeo = (chu) =>
+  chu
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "muc";
+let neoDaDung = new Map();
+const neoMoi = (chu) => {
+  const goc = tenNeo(chu);
+  const n = (neoDaDung.get(goc) ?? 0) + 1;
+  neoDaDung.set(goc, n);
+  return n === 1 ? goc : `${goc}-${n}`;
+};
+const chuONhan = (s) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim();
+const SO_DI_DONG = /(?<!\d|\d[.,])0[35789]\d(?:[ .]?\d){7}(?!\d|[.,]\d)/g;
+const soThanhLinkGoi = (html) =>
+  html
+    .split(/(<a\b[\s\S]*?<\/a>|<[^>]+>)/)
+    .map((manh, i) => (i % 2 === 1 ? manh : manh.replace(SO_DI_DONG, (so) => `<a href="tel:${so.replace(/\D/g, "")}">${so}</a>`)))
+    .join("");
+
 const md = new Marked({
   gfm: true,
   renderer: {
     html({ text }) {
       return esc(text);
+    },
+    heading({ tokens, depth, text }) {
+      const chu = this.parser.parseInline(tokens);
+      return depth === 2 ? `<h2 id="${neoMoi(chuONhan(text))}">${chu}</h2>\n` : `<h${depth}>${chu}</h${depth}>\n`;
+    },
+    table({ header, rows }) {
+      const nhan = header.map((o) => chuONhan(o.text));
+      const canh = (a) => (a ? ` style="text-align:${a}"` : "");
+      const dau = header.map((o) => `<th${canh(o.align)}>${this.parser.parseInline(o.tokens)}</th>`).join("");
+      const than = rows
+        .map((hang) => `<tr>${hang.map((o, i) => `<td data-label="${esc(nhan[i] ?? "")}"${canh(o.align)}>${this.parser.parseInline(o.tokens)}</td>`).join("")}</tr>`)
+        .join("");
+      return `<table><thead><tr>${dau}</tr></thead>${than ? `<tbody>${than}</tbody>` : ""}</table>\n`;
     },
     link({ href, title, tokens }) {
       const chu = this.parser.parseInline(tokens);
@@ -131,7 +170,10 @@ const md = new Marked({
     },
   },
 });
-const markdownSangHtml = (s) => md.parse(String(s ?? "").replace(/<!--[\s\S]*?-->/g, ""), { async: false });
+const markdownSangHtml = (s) => {
+  neoDaDung = new Map();
+  return soThanhLinkGoi(md.parse(String(s ?? "").replace(/<!--[\s\S]*?-->/g, ""), { async: false }));
+};
 
 /**
  * Thay giá trị của một thẻ meta.

@@ -557,6 +557,64 @@
   background: color-mix(in oklab, var(--color-foreground) 6%, transparent);
   font-weight: 650;
 }
+/*
+  Điện thoại: mỗi hàng bảng thành một THẺ (đợt V, mục C1 — Hoàn chọn kiểu thẻ
+  04/12/2026). Bảng 5 cột (Lịch · Gói · Ekip · Giá combo · Nếu đặt lẻ) rộng 641px
+  trong khung 342px: cột giá nằm hẳn ngoài màn và không có gì báo kéo ngang được,
+  trong khi khách mở bài "giá bao nhiêu" để xem đúng con số đó. Ô đầu hàng làm
+  tên thẻ; các ô sau in tên cột (data-label do lib/baiViet.ts gắn) bên trái, giá
+  trị bên phải. Máy tính giữ bảng như cũ.
+*/
+@media (max-width: 639px) {
+  .bai-viet table {
+    display: block;
+    overflow: visible;
+  }
+  .bai-viet thead {
+    display: none;
+  }
+  .bai-viet tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .bai-viet tr {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--color-foreground) 3%, transparent);
+  }
+  .bai-viet td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    border: 0;
+    padding: 3px 0;
+    text-align: right;
+  }
+  .bai-viet td::before {
+    content: attr(data-label);
+    flex: 0 1 auto;
+    max-width: 55%;
+    text-align: left;
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+  }
+  .bai-viet td:first-child {
+    justify-content: flex-start;
+    padding-bottom: 6px;
+    text-align: left;
+    font-weight: 650;
+    color: var(--color-foreground);
+  }
+  .bai-viet td:first-child::before,
+  .bai-viet td[data-label=""]::before {
+    content: none;
+  }
+}
 .bai-viet hr {
   border-color: var(--color-border);
   margin: 2.5em 0;

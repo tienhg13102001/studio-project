@@ -3,6 +3,7 @@ import { useLanguage } from "#i18n";
 import { cn } from "#lib/utils";
 import { FacebookLogoIcon, InstagramLogoIcon, PhoneIcon, TiktokLogoIcon } from "@phosphor-icons/react";
 import LogoZalo from "../../assets/icons/LogoZalo";
+import { lienKetGoi } from "#lib/soDienThoai";
 
 type Props = {
   /** sm = 36px, md = 40px circles */
@@ -21,7 +22,7 @@ const SocialLinks = ({ size = "md", showPhone = true, className }: Props) => {
   const items = [
     showPhone && data?.phone && {
       key: "phone",
-      href: `tel:${data.phone}`,
+      href: lienKetGoi(data.phone),
       external: false,
       label: "Phone",
       bg: "bg-primary",

@@ -34,6 +34,8 @@ export type ApiFaqItem = {
 
 export type ApiServiceTag = {
   id:          string;
+  /** Tên đường dẫn của dịch vụ (máy chủ có trả về; dữ liệu rất cũ có thể thiếu). */
+  slug?:       string;
   tag:         string;
   title:       LocalizedString;
   description: LocalizedString;
@@ -185,6 +187,8 @@ export type ApiTestimonial = {
   /** Rỗng = nhận xét ẩn danh, không hiện dòng tên. */
   authorName:  string;
   authorTitle: string;
+  /** Chức danh bản tiếng Anh; rỗng/thiếu = dùng `authorTitle`. */
+  authorTitleEn?: string;
   service:     string | null;
   featured:    boolean;
   order:       number;

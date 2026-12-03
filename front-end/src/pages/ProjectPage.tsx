@@ -1,13 +1,15 @@
 import Seo from "#components/Seo";
 import Reveal from "#components/Reveal";
 import CaseStudyBlock from "#components/molecules/CaseStudyBlock";
+import KhungXemAnh from "#components/molecules/KhungXemAnh";
 import MediaPlayer from "#components/molecules/MediaPlayer";
 import CTASection from "#components/organisms/CTASection";
 import { useLanguage, useTranslation } from "#i18n";
 import { apiFetch, resolveAssetUrl, srcSetAnh } from "#lib/api";
 import type { ApiProject, ApiService } from "#lib/apiTypes";
 import { mapCaseStudy } from "#hooks/useProjects";
-import { localized } from "#lib/localized";
+import { kichThuocVideo } from "#lib/kichThuocVideo";
+import { chuThuongGiuVietTat, localized } from "#lib/localized";
 import { ngayDangVideo, nhanMang } from "#lib/seoTrangTinh";
 import { SITE_URL, breadcrumbSchema } from "#lib/structuredData";
 import { duongDanDichVu, duongDanDuAn } from "#lib/urls";
@@ -45,6 +47,10 @@ const ProjectPage = () => {
   const t = useTranslation();
   const [service, setService] = useState<ApiService | null>(null);
   const [khongCo, setKhongCo] = useState(false);
+  // Khổ thật của video (B1). undefined = đang đọc, null = không đọc được → khung
+  // theo ô dọc/ngang trong Portal như cũ.
+  const [khoVideo, setKhoVideo] = useState<{ src: string; kho: { w: number; h: number } | null } | null>(null);
+  const [anhDangXem, setAnhDangXem] = useState<number | null>(null);
 
   useEffect(() => {
     if (!projectSlug) return;
@@ -63,11 +69,32 @@ const ProjectPage = () => {
   }, [projectSlug]);
 
   const duAn: ApiProject | undefined = service?.projects.find((p) => p.slug === projectSlug);
+  const video = duAn?.video ? resolveAssetUrl(duAn.video) : undefined;
+
+  // Đọc khổ thật của video từ 16 KB đầu tệp (lib/kichThuocVideo.ts). Chờ tối đa
+  // 1,2 giây rồi thôi — để trang không phải dựng khung theo Portal rồi nhảy sang
+  // khung đúng (bố cục giật), mà cũng không treo nếu mạng chậm.
+  useEffect(() => {
+    if (!video) return;
+    let huy = false;
+    const xong = (kho: { w: number; h: number } | null) => {
+      if (!huy) setKhoVideo((cu) => (cu?.src === video ? cu : { src: video, kho }));
+    };
+    const hen = window.setTimeout(() => xong(null), 1200);
+    void kichThuocVideo(video).then((kho) => {
+      window.clearTimeout(hen);
+      xong(kho);
+    });
+    return () => {
+      huy = true;
+      window.clearTimeout(hen);
+    };
+  }, [video]);
 
   // Không có dự án này (đổi tên, đã xoá): trang "Không tìm thấy" có noindex.
   if (khongCo || (service && !duAn)) return <NotFoundPage />;
 
-  if (!service || !duAn) {
+  if (!service || !duAn || (video && khoVideo?.src !== video)) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="border-primary h-10 w-10 animate-spin rounded-full border-4 border-t-transparent" />
@@ -79,7 +106,6 @@ const ProjectPage = () => {
   const nhan = nhanMang(service.slug, lang);
   const phuDe = localized(duAn.subtitle, lang).trim();
   const anhBia = resolveAssetUrl(duAn.thumbnailImage);
-  const video = duAn.video ? resolveAssetUrl(duAn.video) : undefined;
   const caseStudy = mapCaseStudy(duAn.caseStudy, lang);
   const duongDan = duongDanDuAn(duAn, service);
   const ngayQuay = formatNgay(duAn.shootDate, lang);
@@ -91,7 +117,14 @@ const ProjectPage = () => {
   ).slice(0, 160);
   const ngayDang = ngayDangVideo(video);
   const cungMang = service.projects.filter((p) => p.id !== duAn.id && p.slug).slice(0, 6);
-  const doc = duAn.layout === "vertical";
+  // Khung theo khổ THẬT của video (đợt V, mục B1): 9 dự án khai "dọc" trong Portal
+  // nhưng video ngang (Genfest, Hải & Hằng…), Sync Fest thì ngược lại. Không sửa
+  // ô Portal vì nó còn xếp thẻ vào dải dọc/ngang ở trang chủ. Chưa có video hoặc
+  // không đọc được khổ thì vẫn theo ô Portal.
+  const kho = video ? khoVideo?.kho ?? null : null;
+  const doc = kho ? kho.h > kho.w : duAn.layout === "vertical";
+  const tiLe = kho ? kho.w / kho.h : doc ? 9 / 16 : 16 / 9;
+  const anhDuAn = (duAn.photos ?? []).map((p) => resolveAssetUrl(p));
 
   const jsonLd: Record<string, unknown>[] = [
     {
@@ -138,10 +171,12 @@ const ProjectPage = () => {
       />
 
       <article className="mx-auto max-w-6xl px-6 pt-28 pb-16">
+        {/* Link đường dẫn cao 44px để dễ chạm (đợt V, mục B10); đệm dọc bù bằng
+            lề âm nên chữ không xê dịch. */}
         <nav aria-label={en ? "Breadcrumb" : "Đường dẫn"} className="text-muted-foreground mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          <Link to={dd("/")} className="hover:text-primary transition-colors">{en ? "Home" : "Trang chủ"}</Link>
+          <Link to={dd("/")} className="hover:text-primary -my-3 inline-flex min-h-11 items-center transition-colors">{en ? "Home" : "Trang chủ"}</Link>
           <span aria-hidden="true">/</span>
-          <Link to={dd(duongDanDichVu(service))} className="hover:text-primary transition-colors">{tenMang}</Link>
+          <Link to={dd(duongDanDichVu(service))} className="hover:text-primary -my-3 inline-flex min-h-11 items-center transition-colors">{tenMang}</Link>
           <span aria-hidden="true">/</span>
           <span className="text-foreground line-clamp-1">{duAn.title.trim()}</span>
         </nav>
@@ -162,12 +197,15 @@ const ProjectPage = () => {
           )}
         </header>
 
-        {/* Video (hoặc ảnh bìa nếu dự án chưa có video). Dự án quay dọc thì khung
-            dọc, giới hạn chiều cao để không phải cuộn mới xem hết. */}
+        {/* Video (hoặc ảnh bìa nếu dự án chưa có video). Video dọc thì khung dọc,
+            giới hạn chiều cao để không phải cuộn mới xem hết. Tỉ lệ khung = tỉ lệ
+            video (xem `kho` ở trên). */}
         <div
-          className={`bg-card border-border overflow-hidden rounded-2xl border ${
-            doc ? "mx-auto aspect-9/16 max-h-[80vh] w-full max-w-[min(100%,calc(80vh*9/16))]" : "aspect-video w-full"
-          }`}
+          className={`bg-card border-border overflow-hidden rounded-2xl border ${doc ? "mx-auto max-h-[80vh] w-full" : "w-full"}`}
+          style={{
+            aspectRatio: String(tiLe),
+            ...(doc ? { maxWidth: `min(100%, calc(80vh * ${tiLe.toFixed(4)}))` } : {}),
+          }}
         >
           {video ? (
             <MediaPlayer src={video} poster={anhBia} alt={duAn.title.trim()} className="h-full w-full" videoClassName="object-contain" />
@@ -197,7 +235,7 @@ const ProjectPage = () => {
             <div className="flex flex-col gap-2">
               <Link
                 to={dd("/contact")}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6 py-3 text-center text-sm font-semibold transition-colors"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 flex min-h-11 items-center justify-center rounded-xl px-6 py-3 text-center text-sm font-semibold transition-colors"
               >
                 {t.service.startProject}
               </Link>
@@ -209,20 +247,32 @@ const ProjectPage = () => {
         {duAn.photos && duAn.photos.length > 0 && (
           <section className="mt-16">
             <h2 className="text-foreground mb-6 text-xl font-bold">{t.project.productImages}</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-              {duAn.photos.map((p, i) => (
-                <img
-                  key={p}
-                  src={resolveAssetUrl(p)}
-                  srcSet={srcSetAnh(resolveAssetUrl(p))}
-                  sizes="(min-width: 768px) 33vw, 50vw"
-                  alt={`${duAn.title.trim()} — ${en ? "photo" : "ảnh"} ${i + 1}`}
-                  loading="lazy"
-                  decoding="async"
-                  className="border-border aspect-4/3 w-full rounded-xl border object-cover"
-                />
+            {/* Đợt V, mục B3: xếp theo cột, mỗi ảnh giữ đúng tỉ lệ gốc (trước bị
+                ép 4:3 — 5/8 ảnh cưới là ảnh dọc, mỗi ảnh mất nửa, có ảnh mất đầu
+                người). Bấm ảnh mở khung phóng to; khung mở ảnh gốc, lưới dùng
+                bản thu nhỏ đúng cỡ ô. */}
+            <div className="columns-2 gap-3 md:columns-3">
+              {anhDuAn.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setAnhDangXem(i)}
+                  aria-label={en ? `View photo ${i + 1}` : `Phóng to ảnh ${i + 1}`}
+                  className="group border-border focus-visible:ring-primary mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-xl border focus-visible:ring-2 focus-visible:outline-none"
+                >
+                  <img
+                    src={src}
+                    srcSet={srcSetAnh(src)}
+                    sizes="(min-width: 1152px) 360px, (min-width: 768px) 30vw, 46vw"
+                    alt={`${duAn.title.trim()} — ${en ? "photo" : "ảnh"} ${i + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </button>
               ))}
             </div>
+            <KhungXemAnh anh={anhDuAn} viTri={anhDangXem} doiViTri={setAnhDangXem} ten={duAn.title.trim()} en={en} />
           </section>
         )}
 
@@ -230,9 +280,9 @@ const ProjectPage = () => {
           <section className="mt-16">
             <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-foreground text-xl font-bold">
-                {en ? `More ${tenMang} projects` : `Dự án ${tenMang.toLocaleLowerCase(lang)} khác`}
+                {en ? `More ${tenMang} projects` : `Dự án ${chuThuongGiuVietTat(tenMang, lang)} khác`}
               </h2>
-              <Link to={dd(duongDanDichVu(service))} className="text-primary text-sm hover:underline">{en ? "View all" : "Xem tất cả"}</Link>
+              <Link to={dd(duongDanDichVu(service))} className="text-primary -my-3 inline-flex min-h-11 items-center text-sm hover:underline">{en ? "View all" : "Xem tất cả"}</Link>
             </div>
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {cungMang.map((p, i) => (
@@ -263,7 +313,7 @@ const ProjectPage = () => {
         )}
       </article>
 
-      <CTASection title={service.slug ? t.service.ctaTitleBySlug[service.slug] : undefined} />
+      <CTASection slug={service.slug ?? undefined} />
     </div>
   );
 };

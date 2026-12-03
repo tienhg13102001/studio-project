@@ -24,6 +24,12 @@ export interface ITestimonial extends Document {
   /** Chức danh + nơi làm việc, ví dụ "Giám đốc Marketing, OWEN". */
   authorTitle?: string;
   /**
+   * Chức danh bản tiếng Anh (đợt V, mục A11, 04/12/2026). Trước đây chỉ có một ô
+   * chữ nên trang /en hiện "Hòa Quang Event, tổ chức sự kiện". Để trống thì bản
+   * Anh dùng ô tiếng Việt như cũ — bản ghi cũ không cần sửa gì.
+   */
+  authorTitleEn?: string;
+  /**
    * Mảng dịch vụ mà nhận xét này thuộc về — dùng để hiện đúng nhận xét trên
    * đúng trang dịch vụ. Để trống thì nhận xét chỉ xuất hiện ở trang chủ (nếu
    * được bật nổi bật).
@@ -41,6 +47,7 @@ const testimonialSchema = new Schema<ITestimonial>(
     quote: { type: localizedString, required: true },
     authorName: { type: String, trim: true, default: "" },
     authorTitle: { type: String, trim: true, default: "" },
+    authorTitleEn: { type: String, trim: true, default: "" },
     // `default: null` chứ không bỏ trống: thiếu nó thì bản ghi không có trường
     // `service` nào cả, và truy vấn lọc theo dịch vụ ở giao diện phải xử lý
     // thêm một trường hợp "không tồn tại" bên cạnh "bằng null".

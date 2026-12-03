@@ -130,7 +130,7 @@ const ProcessSection = () => {
                   </div>
                   <h3 className="text-foreground mt-3 text-2xl font-semibold md:text-3xl">{step.title}</h3>
                   <p className="text-muted-foreground mt-3 max-w-xl leading-relaxed md:text-lg">{step.desc}</p>
-                  <span className="border-primary/25 text-primary mt-4 inline-block w-fit rounded-full border px-3 py-1 text-xs font-medium">
+                  <span className="border-primary/25 text-primary mt-4 inline-block w-fit rounded-sm border px-3 py-1 text-xs font-medium">
                     {step.when}
                   </span>
                 </div>

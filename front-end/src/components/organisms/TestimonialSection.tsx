@@ -73,7 +73,8 @@ function TestimonialCard({
 }) {
   const loi = localizedOrFallback(item.quote, lang);
   const ten = item.authorName?.trim() ?? "";
-  const chucDanh = item.authorTitle?.trim() ?? "";
+  // Bản Anh dùng ô chức danh tiếng Anh nếu đã nhập (đợt V, mục A11).
+  const chucDanh = ((lang === "en" && item.authorTitleEn?.trim()) || item.authorTitle?.trim()) ?? "";
 
   return (
     // `h-full` để ba thẻ trong một hàng cao bằng nhau dù lời dài ngắn khác nhau.

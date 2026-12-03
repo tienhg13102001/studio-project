@@ -43,7 +43,7 @@ const MeetOurTeam: React.FC = () => {
       {/* Section header */}
       <Reveal>
         <div className="mb-12 flex flex-col items-center text-center gap-3">
-          <span className="inline-flex items-center rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
+          <span className="inline-flex items-center rounded-sm border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
             {t.team.meetBadge}
           </span>
           <h2 className="text-foreground text-4xl font-bold md:text-5xl">
@@ -105,7 +105,7 @@ const MeetOurTeam: React.FC = () => {
                   {featured.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground"
+                      className="rounded-sm border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground"
                     >
                       {skill}
                     </span>
@@ -160,7 +160,7 @@ const MeetOurTeam: React.FC = () => {
                     {user.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs text-foreground"
+                        className="rounded-sm border border-border bg-muted px-2.5 py-0.5 text-xs text-foreground"
                       >
                         {skill}
                       </span>

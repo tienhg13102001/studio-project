@@ -50,6 +50,7 @@ type Form = {
   quoteEn: string;
   authorName: string;
   authorTitle: string;
+  authorTitleEn: string;
   service: string;
   featured: boolean;
   active: boolean;
@@ -61,6 +62,7 @@ function toForm(t: ApiTestimonial): Form {
     quoteEn: t.quote?.en ?? "",
     authorName: t.authorName ?? "",
     authorTitle: t.authorTitle ?? "",
+    authorTitleEn: t.authorTitleEn ?? "",
     service: t.service ?? KHONG_GAN,
     featured: t.featured,
     active: t.active,
@@ -72,6 +74,7 @@ const formTrong = (): Form => ({
   quoteEn: "",
   authorName: "",
   authorTitle: "",
+  authorTitleEn: "",
   service: KHONG_GAN,
   featured: false,
   active: true,
@@ -139,6 +142,7 @@ export default function TestimonialsTab({ data, loading, onRefetch }: Props) {
         quote: { vi: form.quoteVi, en: form.quoteEn },
         authorName: form.authorName,
         authorTitle: form.authorTitle,
+        authorTitleEn: form.authorTitleEn,
         service: form.service === KHONG_GAN ? null : form.service,
         featured: form.featured,
         active: form.active,
@@ -351,6 +355,17 @@ export default function TestimonialsTab({ data, loading, onRefetch }: Props) {
                   onChange={(e) => set("authorTitle", e.target.value)}
                   placeholder="Giám đốc Marketing, OWEN"
                 />
+              </div>
+              <div className="sm:col-start-2">
+                <Label>Chức danh (tiếng Anh)</Label>
+                <Input
+                  value={form.authorTitleEn}
+                  onChange={(e) => set("authorTitleEn", e.target.value)}
+                  placeholder="Marketing Director, OWEN"
+                />
+                <p className="text-foreground/40 mt-1 text-xs">
+                  Hiện ở bản tiếng Anh của web. Để trống thì dùng ô tiếng Việt.
+                </p>
               </div>
             </div>
 

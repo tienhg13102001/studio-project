@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "react-router-dom";
 import LogoYellow from "../../assets/icons/LogoYellow";
+import { hienSoDienThoai, lienKetGoi } from "#lib/soDienThoai";
 
 const NAV_ITEMS = [
   { key: "home", to: "/" },
@@ -22,6 +23,10 @@ const NAV_ITEMS = [
   { key: "team", to: "/team" },
   { key: "contact", to: "/contact" },
 ] as const;
+
+// Link chân trang: cao 44px trên điện thoại, như cũ trên máy tính.
+const LINK_NHANH =
+  "text-muted-foreground hover:text-primary flex min-h-11 items-center text-sm transition-colors md:inline md:min-h-0";
 
 const Footer: React.FC = () => {
   const t = useTranslation();
@@ -57,20 +62,22 @@ const Footer: React.FC = () => {
           <h3 className="text-foreground mb-4 text-sm font-semibold tracking-wider uppercase">
             {t.footer.quickLinks}
           </h3>
-          <ul className="space-y-2">
+          {/* Điện thoại: 2 cột, mỗi link cao 44px (đợt V, mục A8 — trước 7 link cao
+              18px cách nhau 8px). Máy tính giữ một cột như cũ. */}
+          <ul className="grid grid-cols-2 gap-x-4 md:block md:space-y-2">
             {NAV_ITEMS.map((item) => (
               <li key={item.key}>
                 {"ngoaiReact" in item && item.ngoaiReact ? (
                   <a
                     href={dd(item.to)}
-                    className="text-muted-foreground hover:text-primary text-sm transition-colors"
+                    className={LINK_NHANH}
                   >
                     {t.nav[item.key]}
                   </a>
                 ) : (
                   <Link
                     to={dd(item.to)}
-                    className="text-muted-foreground hover:text-primary text-sm transition-colors"
+                    className={LINK_NHANH}
                   >
                     {t.nav[item.key]}
                   </Link>
@@ -83,7 +90,7 @@ const Footer: React.FC = () => {
               <li>
                 <Link
                   to="/bai-viet"
-                  className="text-muted-foreground hover:text-primary text-sm transition-colors"
+                  className={LINK_NHANH}
                 >
                   {t.nav.blog}
                 </Link>
@@ -95,7 +102,7 @@ const Footer: React.FC = () => {
                 href="/ho-so-nang-luc-beez-production.pdf"
                 target="_blank"
                 rel="noopener"
-                className="text-muted-foreground hover:text-primary text-sm transition-colors"
+                className={LINK_NHANH}
               >
                 {t.footer.profile}
               </a>
@@ -113,10 +120,10 @@ const Footer: React.FC = () => {
               <li className="flex items-start gap-2">
                 <PhoneIcon size={16} className="text-primary mt-0.5 shrink-0" />
                 <a
-                  href={`tel:${contact.phone.replace(/\s/g, "")}`}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  href={lienKetGoi(contact.phone)}
+                  className="text-muted-foreground hover:text-foreground -my-3 inline-flex min-h-11 items-center transition-colors md:my-0 md:inline md:min-h-0"
                 >
-                  {contact.phone}
+                  {hienSoDienThoai(contact.phone)}
                 </a>
               </li>
             )}
@@ -125,7 +132,7 @@ const Footer: React.FC = () => {
                 <EnvelopeSimpleIcon size={16} className="text-primary mt-0.5 shrink-0" />
                 <a
                   href={`mailto:${contact.email}`}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-muted-foreground hover:text-foreground -my-3 inline-flex min-h-11 items-center transition-colors md:my-0 md:inline md:min-h-0"
                 >
                   {contact.email}
                 </a>
@@ -183,10 +190,10 @@ const Footer: React.FC = () => {
             <p>{t.footer.legal}</p>
           </div>
           <div className="text-muted-foreground flex items-center gap-4 text-xs">
-            <Link to={dd("/chinh-sach-bao-mat")} className="hover:text-foreground transition-colors">
+            <Link to={dd("/chinh-sach-bao-mat")} className="hover:text-foreground inline-flex min-h-11 items-center transition-colors md:min-h-0">
               {t.footer.privacy}
             </Link>
-            <Link to="/portal" rel="nofollow" className="hover:text-foreground transition-colors">
+            <Link to="/portal" rel="nofollow" className="hover:text-foreground inline-flex min-h-11 items-center transition-colors md:min-h-0">
               {t.footer.internal}
             </Link>
           </div>

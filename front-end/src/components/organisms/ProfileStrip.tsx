@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CaretLeftIcon, CaretRightIcon, DownloadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useTranslation } from "#i18n";
 import { resolveAssetUrl } from "#lib/api";
@@ -32,6 +32,7 @@ type Props = {
 const ProfileStrip = ({ items, dangTai = false }: Props) => {
   const t = useTranslation();
   const [dangDoc, setDangDoc] = useState<number | null>(null);
+  const cham = useRef<{ x: number; y: number } | null>(null);
 
   const dong = useCallback(() => setDangDoc(null), []);
   const chuyen = useCallback(
@@ -96,7 +97,7 @@ const ProfileStrip = ({ items, dangTai = false }: Props) => {
         <a
           href="/ho-so-nang-luc-beez-production.pdf"
           download
-          className="border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 focus-visible:outline-primary inline-flex w-fit shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 focus-visible:outline-primary inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <DownloadSimpleIcon size={17} />
           {t.portfolio.downloadProfile}
@@ -151,7 +152,9 @@ const ProfileStrip = ({ items, dangTai = false }: Props) => {
       {/* ── Khung đọc ──────────────────────────────────────────────────────── */}
       {dangDoc !== null && items[dangDoc] && (
         <div
-          className="bg-background/95 animate-in fade-in fixed inset-0 z-[70] flex flex-col duration-200"
+          // Kính mờ thật (đợt V, mục B7): nền 95% không mờ để lộ bóng chữ "Chat
+          // Zalo / Gọi điện" của thanh đáy ngay dưới nút lật trang.
+          className="bg-background/75 animate-in fade-in fixed inset-0 z-[70] flex flex-col backdrop-blur-xl backdrop-saturate-150 duration-200"
           role="dialog"
           aria-modal="true"
           aria-label={`${t.portfolio.profilePage} ${dangDoc + 1}`}
@@ -164,14 +167,29 @@ const ProfileStrip = ({ items, dangTai = false }: Props) => {
               type="button"
               onClick={dong}
               aria-label={t.portfolio.closeReader}
-              className="bg-foreground/10 text-foreground hover:bg-foreground/20 flex h-9 w-9 items-center justify-center rounded-full transition-colors"
+              className="bg-foreground/10 text-foreground hover:bg-foreground/20 flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
             >
               <XIcon size={18} />
             </button>
           </div>
 
-          {/* Cuộn dọc được: trang cao gấp rưỡi màn hình thì vẫn đọc hết. */}
-          <div className="flex-1 overflow-auto px-4 pb-4">
+          {/* Cuộn dọc được: trang cao gấp rưỡi màn hình thì vẫn đọc hết. Vuốt ngang
+              một ngón để lật trang (đợt V, mục B7); véo hai ngón vẫn là phóng to,
+              và đang phóng to thì vuốt là để xem quanh ảnh, không lật trang. */}
+          <div
+            className="flex-1 overflow-auto px-4 pb-4"
+            onTouchStart={(e) => {
+              cham.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            }}
+            onTouchEnd={(e) => {
+              const dau = cham.current;
+              cham.current = null;
+              if (!dau || e.changedTouches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1.05) return;
+              const dx = e.changedTouches[0].clientX - dau.x;
+              const dy = e.changedTouches[0].clientY - dau.y;
+              if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) chuyen(dx < 0 ? 1 : -1);
+            }}
+          >
             <img
               src={resolveAssetUrl(items[dangDoc].image)}
               alt={items[dangDoc].title || `${t.portfolio.profilePage} ${dangDoc + 1}`}
@@ -184,7 +202,7 @@ const ProfileStrip = ({ items, dangTai = false }: Props) => {
               type="button"
               onClick={() => chuyen(-1)}
               aria-label={t.portfolio.prevPage}
-              className="bg-foreground/10 text-foreground hover:bg-foreground/20 flex h-10 w-10 items-center justify-center rounded-full transition-colors"
+              className="bg-foreground/10 text-foreground hover:bg-foreground/20 flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
             >
               <CaretLeftIcon size={18} />
             </button>
@@ -192,7 +210,7 @@ const ProfileStrip = ({ items, dangTai = false }: Props) => {
               type="button"
               onClick={() => chuyen(1)}
               aria-label={t.portfolio.nextPage}
-              className="bg-foreground/10 text-foreground hover:bg-foreground/20 flex h-10 w-10 items-center justify-center rounded-full transition-colors"
+              className="bg-foreground/10 text-foreground hover:bg-foreground/20 flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
             >
               <CaretRightIcon size={18} />
             </button>

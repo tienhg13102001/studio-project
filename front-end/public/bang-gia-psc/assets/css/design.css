@@ -705,3 +705,15 @@ button.link { padding-left: 0; padding-right: 0; }
   .logo .sep { height: 16px; }
 }
 @media (max-width: 380px) { .logo .sep { display: none; } .logo { gap: 6px; } }
+
+/* =====================================================================
+ * Thẳng hàng ở máy tính bảng / máy tính (04/12/2026, Hoàn chọn trong phiếu soát giao diện)
+ * ===================================================================== */
+/* Ba thẻ lịch quay chụp cùng hàng cao bằng nhau nhưng mô tả dài ngắn khác nhau, dòng giá "Từ …" lệch nhau
+   44px (bản Anh 66px). Ghim dòng giá xuống đáy thẻ như thẻ lịch ở trang đầu. Điện thoại xếp một cột nên không cần. */
+@media (min-width: 721px) {
+  .opt .f { margin-top: auto; padding-top: 6px; }
+}
+/* Form hai cột: ô "Ngày cưới" có thêm ô tích "Chưa chốt ngày" nên cao hơn; lưới trong ô bên cạnh ("Địa điểm")
+   giãn các hàng cho bằng, đẩy ô nhập xuống 25px. Xếp các hàng từ trên xuống để hai ô nhập cùng một hàng. */
+.field { align-content: start; }

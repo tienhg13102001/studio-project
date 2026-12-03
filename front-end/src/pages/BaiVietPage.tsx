@@ -1,14 +1,14 @@
 import Seo from "#components/Seo";
+import BaiVietLienQuan from "#components/organisms/BaiVietLienQuan";
 import CTASection from "#components/organisms/CTASection";
-import { useTranslation } from "#i18n";
 import { apiFetch, resolveAssetUrl, srcSetAnh } from "#lib/api";
 import type { ApiBaiViet } from "#lib/apiTypes";
-import { hoiDapTuMarkdown, markdownSangHtml, ngayViet, phutDoc } from "#lib/baiViet";
+import { hoiDapTuMarkdown, markdownSangHtml, mucLuc, ngayViet, phutDoc } from "#lib/baiViet";
 import { nhanMang } from "#lib/seoTrangTinh";
 import { SITE_URL, breadcrumbSchema, faqSchema } from "#lib/structuredData";
 import { ArrowRightIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState, type MouseEvent } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import NotFoundPage from "./NotFoundPage";
 
 /**
@@ -19,7 +19,7 @@ import NotFoundPage from "./NotFoundPage";
  */
 const BaiVietPage = () => {
   const { slug } = useParams<{ slug: string }>();
-  const t = useTranslation();
+  const navigate = useNavigate();
   // Kết quả gắn kèm slug nó thuộc về: đổi sang bài khác thì kết quả cũ tự
   // không khớp nữa, khỏi phải xoá trạng thái trong effect.
   const [kq, setKq] = useState<{ slug: string; bai: ApiBaiViet | null } | null>(null);
@@ -37,6 +37,27 @@ const BaiVietPage = () => {
   const bai = khop?.bai ?? null;
   const khongCo = !!khop && !khop.bai;
   const html = bai?.noiDung ? markdownSangHtml(bai.noiDung) : "";
+  const muc = bai?.noiDung ? mucLuc(bai.noiDung) : [];
+
+  /**
+   * Link trong thân bài trỏ tới trang khác của web thì chuyển ngay trong web
+   * (đợt V, mục C10). Thân bài là HTML dựng từ Markdown nên không dùng <Link>
+   * được; trước đây mỗi lần bấm là tải lại cả trang (đo 514ms so với 332ms).
+   * Trang tĩnh ngoài React (bảng giá, tệp PDF…) vẫn để trình duyệt tự mở.
+   */
+  const bamLinkTrongBai = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as HTMLElement).closest("a");
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+    const url = new URL(a.href, window.location.href);
+    if (!/^(www\.)?beezvn\.com$/i.test(url.hostname) && url.origin !== window.location.origin) return;
+    const duong = url.pathname;
+    if (/^\/(en\/)?bang-gia/.test(duong) || /^\/(api|portal)\b/.test(duong) || /\.[a-z0-9]{2,5}$/i.test(duong)) return;
+    // Link "#mục" trong cùng bài: để trình duyệt tự cuộn như thường.
+    if (duong === window.location.pathname && url.hash) return;
+    e.preventDefault();
+    navigate(duong + url.search + url.hash);
+  };
 
   if (khongCo) return <NotFoundPage />;
   if (!bai) {
@@ -119,8 +140,29 @@ const BaiVietPage = () => {
           />
         )}
 
+        {/* Mục lục (đợt V, mục C11): đứng yên dưới ảnh bìa, không dính theo khi
+            cuộn — bài 11–15 màn hình điện thoại cần lối nhảy thẳng tới bảng giá,
+            hỏi–đáp. Bài ít hơn 3 mục thì không cần. */}
+        {muc.length >= 3 && (
+          <nav aria-label="Trong bài này" className="border-border mb-10 border-l-2 pl-5">
+            <p className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">Trong bài này</p>
+            <ol className="flex flex-col">
+              {muc.map((m) => (
+                <li key={m.id}>
+                  <a
+                    href={`#${m.id}`}
+                    className="text-foreground/80 hover:text-primary block py-1.5 text-[15px] leading-snug transition-colors"
+                  >
+                    {m.chu}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
         {/* Thân bài: HTML sinh từ Markdown, HTML thô đã bị chặn (lib/baiViet.ts). */}
-        <div className="bai-viet" dangerouslySetInnerHTML={{ __html: html }} />
+        <div className="bai-viet" onClick={bamLinkTrongBai} dangerouslySetInnerHTML={{ __html: html }} />
 
         {bai.dichVu && (
           <Link
@@ -138,7 +180,11 @@ const BaiVietPage = () => {
         )}
       </article>
 
-      <CTASection title={bai.dichVu ? t.service.ctaTitleBySlug[bai.dichVu] : undefined} />
+      {/* Bài cùng mảng trước lời mời liên hệ (đợt V, mục C11) — khối có sẵn ở
+          trang dịch vụ, ở đây bỏ chính bài đang đọc. */}
+      {bai.dichVu && <BaiVietLienQuan slugDichVu={bai.dichVu} boQua={bai.slug} toiDa={4} />}
+
+      <CTASection slug={bai.dichVu ?? undefined} />
     </div>
   );
 };

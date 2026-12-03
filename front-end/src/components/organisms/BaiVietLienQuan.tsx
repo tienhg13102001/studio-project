@@ -20,10 +20,20 @@ import { ngayViet } from "#lib/baiViet";
  * CHỈ BẢN VIỆT: bài viết chỉ có tiếng Việt. Khối dựng sẵn cho bot trong
  * scripts/lien-ket-noi-bo.mjs liệt kê đúng cùng danh sách này.
  */
-const BaiVietLienQuan = ({ slugDichVu }: { slugDichVu: string }) => {
+type Props = {
+  slugDichVu: string;
+  /** Bỏ bài này khỏi danh sách — dùng ở cuối một bài viết (đợt V, mục C11). */
+  boQua?: string;
+  /** Số bài tối đa. */
+  toiDa?: number;
+};
+
+const BaiVietLienQuan = ({ slugDichVu, boQua, toiDa }: Props) => {
   const { lang } = useLanguage();
   const { data } = useBaiViet();
-  const ds = (data ?? []).filter((b) => b.dichVu && b.dichVu === slugDichVu);
+  const ds = (data ?? [])
+    .filter((b) => b.dichVu && b.dichVu === slugDichVu && b.slug !== boQua)
+    .slice(0, toiDa ?? Infinity);
   if (lang !== "vi" || !slugDichVu || ds.length === 0) return null;
 
   return (
@@ -33,7 +43,9 @@ const BaiVietLienQuan = ({ slugDichVu }: { slugDichVu: string }) => {
           <h2 className="text-foreground text-2xl font-bold md:text-3xl">Bài viết liên quan</h2>
           <Link
             to="/bai-viet"
-            className="text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 text-sm transition-colors"
+            // Vùng chạm cao 44px mà chữ không xê dịch (đợt V, mục B10): đệm trong bù
+            // bằng lề âm.
+            className="text-muted-foreground hover:text-primary -my-3 inline-flex min-h-11 items-center gap-1.5 py-3 text-sm transition-colors"
           >
             Tất cả bài viết
             <ArrowRightIcon size={14} />

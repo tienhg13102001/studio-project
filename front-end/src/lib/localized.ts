@@ -35,3 +35,16 @@ export function localizedOrFallback(
   const thu = [value[lang], value.vi, value.en];
   return thu.find((s) => typeof s === "string" && s.trim() !== "")?.trim() ?? "";
 }
+
+/**
+ * Viết thường để đặt giữa câu nhưng GIỮ chữ viết tắt: "Sản Xuất TVC" → "sản xuất
+ * TVC", "Đồ Ăn & Thức Uống F&B" → "đồ ăn & thức uống F&B" (không thành "tvc",
+ * "f&b"). Từ một chữ cái viết hoa vẫn hạ thường. Dùng ở tiêu đề "Một số dự án …"
+ * trang dịch vụ và "Dự án … khác" trang dự án (đợt V, mục B9).
+ */
+export function chuThuongGiuVietTat(chu: string, lang: Lang): string {
+  return chu
+    .split(" ")
+    .map((w) => (w.length > 1 && w === w.toLocaleUpperCase(lang) && /\p{L}/u.test(w) ? w : w.toLocaleLowerCase(lang)))
+    .join(" ");
+}

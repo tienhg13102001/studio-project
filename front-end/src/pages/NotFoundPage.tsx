@@ -75,7 +75,7 @@ const NotFoundPage = () => {
 
         <button
           onClick={() => navigate(dd("/"))}
-          className="bg-primary text-primary-foreground mt-6 rounded-full px-8 py-3 text-sm font-semibold tracking-wide transition-all hover:-translate-y-0.5 hover:brightness-110"
+          className="bg-primary text-primary-foreground mt-6 inline-flex min-h-11 items-center rounded-xl px-8 py-3 text-sm font-semibold tracking-wide transition-all hover:-translate-y-0.5 hover:brightness-110"
         >
           {en ? "Back to home" : "Về trang chủ"}
         </button>

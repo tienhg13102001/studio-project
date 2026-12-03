@@ -85,6 +85,7 @@ router.post("/", async (req, res, next) => {
       quote,
       authorName: docChuoi(b["authorName"]) ?? "",
       authorTitle: docChuoi(b["authorTitle"]) ?? "",
+      authorTitleEn: docChuoi(b["authorTitleEn"]) ?? "",
       service: docDichVu(b["service"]) ?? null,
       featured: b["featured"] === true,
       order: typeof b["order"] === "number" ? b["order"] : 0,
@@ -124,6 +125,8 @@ router.put("/:id", async (req, res, next) => {
     if (ten !== undefined) capNhat["authorName"] = ten;
     const chucDanh = docChuoi(b["authorTitle"]);
     if (chucDanh !== undefined) capNhat["authorTitle"] = chucDanh;
+    const chucDanhEn = docChuoi(b["authorTitleEn"]);
+    if (chucDanhEn !== undefined) capNhat["authorTitleEn"] = chucDanhEn;
     if ("service" in b) capNhat["service"] = docDichVu(b["service"]) ?? null;
     if (typeof b["featured"] === "boolean") capNhat["featured"] = b["featured"];
     if (typeof b["active"] === "boolean") capNhat["active"] = b["active"];

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Props = {
   src?: string;
@@ -14,6 +14,33 @@ const mimeFromSrc = (url?: string) => {
 };
 
 const DEFAULT_POSTER = "/bg-main.webp";
+
+/**
+ * Bản video DỌC cho điện thoại cầm đứng (đợt V, mục A2, 04/12/2026).
+ *
+ * VÌ SAO: video nền 1080×608, 56,5 giây, 15 MB. Màn dọc chỉ thấy ~26% bề ngang
+ * khung hình, vậy mà 15 giây đầu đã tải ~13 MB; 4G chậm tải 8 MB video vẫn đứng
+ * ở giây 0. Bản này cắt đúng phần giữa đang hiện (9:16, 360×640) từ giây 20–37,5
+ * của chính video đó, lặp vòng, 2,06 MB. Nét như cũ (cùng điểm ảnh gốc), nhẹ
+ * hơn 7 lần.
+ *
+ * Tệp tĩnh trong public/ — ĐỔI video nền trong Portal thì bản dọc KHÔNG tự đổi
+ * theo: phải cắt lại bằng ffmpeg (lệnh trong bàn giao đợt V).
+ */
+const VIDEO_DOC = "/video/nen-trang-chu-doc.mp4";
+
+/** Điện thoại / máy tính bảng đang cầm đứng. */
+function useManDoc(): boolean {
+  const [doc, setDoc] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px) and (orientation: portrait)");
+    const doi = () => setDoc(mq.matches);
+    doi();
+    mq.addEventListener("change", doi);
+    return () => mq.removeEventListener("change", doi);
+  }, []);
+  return doc;
+}
 
 /**
  * Quyết định có tải video nền hay không.
@@ -46,13 +73,33 @@ function useShouldPlayVideo(): boolean {
 
 const VideoBackground = ({ src, poster }: Props) => {
   const shouldPlay = useShouldPlayVideo();
+  const manDoc = useManDoc();
   const posterSrc = poster || DEFAULT_POSTER;
+  const nguon = src ? (manDoc ? VIDEO_DOC : src) : undefined;
+  const khung = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Cuộn qua màn đầu thì dừng video, quay lại thì chạy tiếp — không tốn pin, CPU
+  // cho thứ khách không còn nhìn thấy.
+  useEffect(() => {
+    const el = khung.current;
+    if (!el || !nguon) return;
+    const ob = new IntersectionObserver(([e]) => {
+      const v = videoRef.current;
+      if (!v) return;
+      if (e.isIntersecting) void v.play().catch(() => undefined);
+      else v.pause();
+    });
+    ob.observe(el);
+    return () => ob.disconnect();
+  }, [nguon, shouldPlay]);
 
   return (
-    <div className="absolute inset-0 -z-10 h-full w-full overflow-hidden">
-      {shouldPlay && src ? (
+    <div ref={khung} className="absolute inset-0 -z-10 h-full w-full overflow-hidden">
+      {shouldPlay && nguon ? (
         <video
-          key={src}
+          ref={videoRef}
+          key={nguon}
           autoPlay
           loop
           muted
@@ -62,7 +109,7 @@ const VideoBackground = ({ src, poster }: Props) => {
           preload="metadata"
           className="absolute top-0 left-0 h-full w-full object-cover"
         >
-          <source src={src} type={mimeFromSrc(src)} />
+          <source src={nguon} type={mimeFromSrc(nguon)} />
           Trình duyệt của bạn không hỗ trợ thẻ video.
         </video>
       ) : (

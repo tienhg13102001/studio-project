@@ -279,7 +279,7 @@ export const CHAN_TRANG_EN =
   "<footer>" +
   "<p>Bee Z Production · CÔNG TY TNHH TRUYỀN THÔNG BEE Z PRODUCTION · Tax code 0110989139</p>" +
   "<p>Address: No. 54, Lane 250 Khuong Trung, Khuong Dinh, Hanoi, Vietnam</p>" +
-  "<p>Phone / Zalo: +84 967 33 55 77 · Email: BeeZ.fw@gmail.com</p>" +
+  "<p>Phone / Zalo: 0967 33 55 77 · Email: BeeZ.fw@gmail.com</p>" +
   "<p>Working hours: Mon – Fri 9:00–18:00 · Sat 10:00–16:00 · Sun closed</p>" +
   "</footer>";
 

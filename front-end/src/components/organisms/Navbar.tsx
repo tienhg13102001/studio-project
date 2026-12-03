@@ -9,6 +9,7 @@ import { useLanguage, useTranslation } from "#i18n";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import UKFlag from "../../assets/icons/UKFlag";
 import VietNamFlag from "../../assets/icons/VietNamFlag";
+import { lienKetGoi } from "#lib/soDienThoai";
 
 type Props = {};
 
@@ -78,7 +79,7 @@ const Navbar: React.FC<Props> = () => {
               hiện từ desktop; bản mobile nằm trong menu trượt. */}
           {landing?.phone && (
             <a
-              href={`tel:${landing.phone}`}
+              href={lienKetGoi(landing.phone)}
               className="text-foreground hover:text-primary focus-visible:ring-primary mr-1 ml-4 hidden items-center gap-1.5 rounded-md px-1 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none lg:inline-flex"
             >
               <PhoneIcon size={16} weight="fill" className="text-primary" />

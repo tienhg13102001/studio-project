@@ -10,6 +10,7 @@ import { useLanding } from "#hooks/useLanding";
 import UKFlag from "../../assets/icons/UKFlag";
 import VietNamFlag from "../../assets/icons/VietNamFlag";
 import { duongDanDichVu } from "#lib/urls";
+import { lienKetGoi } from "#lib/soDienThoai";
 
 type NavKey = keyof Translations["nav"];
 
@@ -84,8 +85,10 @@ const MobileMenu: React.FC<Props> = ({ open, onClose }) => {
         {/* Header */}
         <div className="border-border flex items-center justify-between border-b px-6 py-4">
           <span className="text-foreground text-base font-semibold">Menu</span>
-          <Button variant="outline" size="icon" onClick={onClose}>
-            <XIcon size={18} />
+          {/* Nút, link trong menu cao 44–48px cho dễ chạm (đợt V, mục A8 — nút đóng
+              trước 32×32px, nút báo giá cao 32px). */}
+          <Button variant="outline" size="icon" onClick={onClose} aria-label="Đóng menu" className="h-11 w-11">
+            <XIcon size={20} />
           </Button>
         </div>
 
@@ -166,15 +169,15 @@ const MobileMenu: React.FC<Props> = ({ open, onClose }) => {
           {/* Hotline: trên mobile navbar không đủ chỗ nên đặt ở đây, ngay cạnh CTA. */}
           {landing?.phone && (
             <a
-              href={`tel:${landing.phone}`}
-              className="border-border hover:bg-muted focus-visible:ring-primary flex items-center justify-center gap-2 rounded-lg border py-2.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              href={lienKetGoi(landing.phone)}
+              className="border-border hover:bg-muted focus-visible:ring-primary flex min-h-11 items-center justify-center gap-2 rounded-lg border py-2.5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               <PhoneIcon size={16} weight="fill" className="text-primary" />
               {landing.phone}
             </a>
           )}
           <Button
-            className="w-full"
+            className="h-11 w-full"
             onClick={() => {
               onClose();
               navigate(dd("/contact"));
@@ -186,7 +189,7 @@ const MobileMenu: React.FC<Props> = ({ open, onClose }) => {
               khối code cứng chữ trắng nên chữ trắng trên nền trắng). Nút vẫn
               còn trong portal — nơi dùng token màu chuẩn nên hiển thị đúng. */}
           <div className="flex items-center">
-            <Button variant="outline" onClick={() => setLang(lang === "en" ? "vi" : "en")}>
+            <Button variant="outline" className="h-11" onClick={() => setLang(lang === "en" ? "vi" : "en")}>
               {lang === "en" ? (
                 <>
                   <UKFlag /> EN

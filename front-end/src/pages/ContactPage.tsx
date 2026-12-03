@@ -30,6 +30,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import LogoZalo from "../assets/icons/LogoZalo";
+import { hienSoDienThoai, lienKetGoi } from "#lib/soDienThoai";
 
 type FormState = {
   name: string;
@@ -57,22 +58,53 @@ const ContactPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Lỗi từng ô, chỉ hiện sau lần bấm gửi đầu tiên (đợt V, mục C3).
+  const [daBamGui, setDaBamGui] = useState(false);
 
   const set =
     (field: keyof FormState) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
+  /**
+   * Kiểm ngay trên máy khách trước khi gửi (đợt V, mục C3). Trước đây bấm gửi
+   * khi bỏ trống cả 5 ô thì form vẫn gửi, máy chủ từ chối bằng một dòng tiếng
+   * Anh; gõ email "abc" kèm tên và lời nhắn thì form báo "Đã gửi" mà Bee Z không
+   * có cách nào liên lạc lại — mất khách thật.
+   */
+  const emailRong = !form.email.trim();
+  const sdtRong = !form.phone.trim();
+  const loi: Partial<Record<"name" | "message" | "email" | "phone", string>> = {};
+  if (!form.name.trim()) loi.name = t.contact.loiTen;
+  if (!form.message.trim()) loi.message = t.contact.loiLoiNhan;
+  if (emailRong && sdtRong) loi.email = t.contact.loiLienHe;
+  if (!emailRong && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) loi.email = t.contact.loiEmail;
+  if (!sdtRong && form.phone.replace(/\D/g, "").length < 9) loi.phone = t.contact.loiSdt;
+  const loiHien = daBamGui ? loi : {};
+  const o = (sai: boolean) =>
+    `bg-background/60 text-foreground placeholder:text-muted-foreground h-11 text-base md:h-9 md:text-sm ${
+      sai ? "border-destructive focus:border-destructive" : "border-border focus:border-primary"
+    }`;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setDaBamGui(true);
+    const dau = (["name", "email", "phone", "message"] as const).find((k) => loi[k]);
+    if (dau) {
+      // Đưa con trỏ vào ô sai đầu tiên — trên điện thoại khách thấy ngay ô cần sửa.
+      document.getElementById(`lh-${dau}`)?.focus();
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     try {
       await apiPost("/api/contact/inquiry", form);
       setSent(true);
       setForm(EMPTY_FORM);
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Submission failed");
+      setDaBamGui(false);
+    } catch {
+      // Không in nguyên văn lỗi máy chủ (tiếng Anh, kỹ thuật) cho khách.
+      setSubmitError(t.contact.loiGui.replace("{so}", hienSoDienThoai(contact?.phone) || "0967 33 55 77"));
     } finally {
       setSubmitting(false);
     }
@@ -136,34 +168,33 @@ const ContactPage: React.FC = () => {
                   {
                     icon: <PhoneIcon size={18} weight="duotone" />,
                     label: t.contact.phoneLabel,
-                    value: contact.phone,
-                    href: `tel:${contact.phone.replace(/\s/g, "")}`,
+                    value: hienSoDienThoai(contact.phone),
+                    href: lienKetGoi(contact.phone),
                   },
                   {
                     icon: <MapPinIcon size={18} weight="duotone" />,
                     label: t.contact.locationLabel,
                     value: localized(contact.address, lang),
-                    href: undefined,
+                    // Địa chỉ mở Google Maps để chỉ đường (đợt V, mục C5).
+                    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(localized(contact.address, "vi"))}`,
                   },
                 ].map(({ icon, label, value, href }) => (
-                  <div key={label} className="flex items-start gap-3">
-                    <div className="bg-muted text-muted-foreground mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+                  // Cả hàng (icon + chữ) là một vùng bấm cao tối thiểu 44px (đợt V,
+                  // mục C5 — trước chỉ dòng chữ cao 18px bấm được).
+                  <a
+                    key={label}
+                    href={href}
+                    {...(href.startsWith("https:") ? { target: "_blank", rel: "noopener" } : {})}
+                    className="group -mx-2 flex min-h-11 items-start gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-foreground/5"
+                  >
+                    <div className="bg-muted text-muted-foreground group-hover:text-primary mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors">
                       {icon}
                     </div>
                     <div>
                       <p className="text-muted-foreground text-xs">{label}</p>
-                      {href ? (
-                        <a
-                          href={href}
-                          className="text-foreground hover:text-primary text-sm font-medium transition-colors"
-                        >
-                          {value}
-                        </a>
-                      ) : (
-                        <p className="text-foreground text-sm font-medium">{value}</p>
-                      )}
+                      <p className="text-foreground group-hover:text-primary text-sm font-medium transition-colors">{value}</p>
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
 
@@ -204,7 +235,9 @@ const ContactPage: React.FC = () => {
                             href={contact.socials[key]}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="border-border text-muted-foreground hover:text-foreground hover:border-primary flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors"
+                            // Bo 14px, cao 44px, chữ 14px (đợt V, mục P1 — trước là viên
+                            // thuốc cao 30px chữ 12px).
+                            className="border-border text-muted-foreground hover:text-foreground hover:border-primary flex min-h-11 items-center gap-2 rounded-xl border px-3.5 text-sm transition-colors"
                           >
                             {icon}
                             {label}
@@ -239,61 +272,89 @@ const ContactPage: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+                  {/* Nhãn 14px gắn với ô (bấm chữ là vào ô), lỗi tiếng Việt 14px
+                      ngay dưới từng ô, viền đỏ — đợt V, mục C3 + C4. */}
                   <div>
-                    <Label className="text-foreground mb-1 text-xs">
+                    <Label htmlFor="lh-name" className="text-foreground mb-1.5 text-sm">
                       {t.contact.nameLabel} <span className="text-primary">*</span>
                     </Label>
                     {/* Ô nhập chữ 16px, cao 44px trên điện thoại (24/11/2026): chữ nhỏ
                         hơn 16px thì iPhone tự phóng to cả trang khi chạm vào ô. */}
                     <Input
+                      id="lh-name"
                       type="text"
-                      required
+                      autoComplete="name"
                       placeholder={t.contact.namePlaceholder}
                       value={form.name}
                       onChange={set("name")}
-                      className="border-border bg-background/60 text-foreground placeholder:text-muted-foreground focus:border-primary h-11 text-base md:h-9 md:text-sm"
+                      aria-invalid={!!loiHien.name}
+                      aria-describedby={loiHien.name ? "lh-name-loi" : undefined}
+                      className={o(!!loiHien.name)}
                     />
+                    {loiHien.name && <p id="lh-name-loi" className="text-destructive mt-1.5 text-sm">{loiHien.name}</p>}
+                  </div>
+
+                  <div className="flex flex-col gap-4">
+                    <div>
+                      <Label htmlFor="lh-email" className="text-foreground mb-1.5 text-sm">
+                        Email
+                      </Label>
+                      <Input
+                        id="lh-email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        placeholder="email@example.com"
+                        value={form.email}
+                        onChange={set("email")}
+                        aria-invalid={!!loiHien.email}
+                        aria-describedby={loiHien.email ? "lh-email-loi" : "lh-lien-he-goi-y"}
+                        className={o(!!loiHien.email)}
+                      />
+                      {loiHien.email && <p id="lh-email-loi" className="text-destructive mt-1.5 text-sm">{loiHien.email}</p>}
+                    </div>
+
+                    <div>
+                      <Label htmlFor="lh-phone" className="text-foreground mb-1.5 text-sm">
+                        {t.contact.phoneFieldLabel}
+                      </Label>
+                      <Input
+                        id="lh-phone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder={t.contact.phonePlaceholder}
+                        value={form.phone}
+                        onChange={set("phone")}
+                        aria-invalid={!!loiHien.phone}
+                        aria-describedby={loiHien.phone ? "lh-phone-loi" : "lh-lien-he-goi-y"}
+                        className={o(!!loiHien.phone)}
+                      />
+                      {loiHien.phone && <p id="lh-phone-loi" className="text-destructive mt-1.5 text-sm">{loiHien.phone}</p>}
+                      <p id="lh-lien-he-goi-y" className="text-muted-foreground mt-1.5 text-sm">
+                        <span className="text-primary">*</span> {t.contact.lienHeGoiY}
+                      </p>
+                    </div>
                   </div>
 
                   <div>
-                    <Label className="text-foreground mb-1 text-xs">
-                      Email <span className="text-primary">*</span>
-                    </Label>
-                    <Input
-                      type="email"
-                      required
-                      placeholder="email@example.com"
-                      value={form.email}
-                      onChange={set("email")}
-                      className="border-border bg-background/60 text-foreground placeholder:text-muted-foreground focus:border-primary h-11 text-base md:h-9 md:text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <Label className="text-foreground mb-1 text-xs">
-                      {t.contact.phoneFieldLabel}
-                    </Label>
-                    <Input
-                      type="tel"
-                      placeholder="+84 xxx xxx xxx"
-                      value={form.phone}
-                      onChange={set("phone")}
-                      className="border-border bg-background/60 text-foreground placeholder:text-muted-foreground focus:border-primary h-11 text-base md:h-9 md:text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <Label className="text-foreground mb-1 text-xs">{t.contact.serviceLabel}</Label>
+                    <Label htmlFor="lh-service" className="text-foreground mb-1.5 text-sm">{t.contact.serviceLabel}</Label>
                     <Select
                       value={form.service}
                       onValueChange={(v) => setForm((prev) => ({ ...prev, service: v }))}
                     >
-                      <SelectTrigger className="border-border bg-background/60 text-foreground focus:border-primary focus:ring-primary h-11 w-full rounded-lg border px-4 py-2.5 text-base transition-colors focus:ring-1 focus:outline-none md:h-auto md:text-sm">
+                      {/* Cùng cao, cùng màu chữ gợi ý với các ô khác (đợt V, mục C4):
+                          trước cao 42px khi ô khác 36px, chữ "Chọn dịch vụ" trắng như
+                          đã chọn sẵn. */}
+                      <SelectTrigger
+                        id="lh-service"
+                        className="border-border bg-background/60 text-foreground focus:border-primary focus:ring-primary data-[placeholder]:text-muted-foreground h-11 w-full rounded-md border px-3 py-0 text-base transition-colors focus:ring-1 focus:outline-none md:h-9 md:text-sm"
+                      >
                         <SelectValue placeholder={t.contact.servicePlaceholder} />
                       </SelectTrigger>
                       <SelectContent>
                         {(services ?? []).map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
+                          <SelectItem key={s.id} value={s.id} className="min-h-11 md:min-h-8">
                             {s.title}
                           </SelectItem>
                         ))}
@@ -302,17 +363,20 @@ const ContactPage: React.FC = () => {
                   </div>
 
                   <div>
-                    <Label className="text-foreground mb-1 text-xs">
+                    <Label htmlFor="lh-message" className="text-foreground mb-1.5 text-sm">
                       {t.contact.messageLabel} <span className="text-primary">*</span>
                     </Label>
                     <Textarea
-                      required
+                      id="lh-message"
                       rows={4}
                       placeholder={t.contact.messagePlaceholder}
                       value={form.message}
                       onChange={set("message")}
-                      className="border-border bg-background/60 text-foreground placeholder:text-muted-foreground focus:border-primary min-h-25 text-base md:text-sm"
+                      aria-invalid={!!loiHien.message}
+                      aria-describedby={loiHien.message ? "lh-message-loi" : undefined}
+                      className={`bg-background/60 text-foreground placeholder:text-muted-foreground min-h-25 text-base md:text-sm ${loiHien.message ? "border-destructive focus:border-destructive" : "border-border focus:border-primary"}`}
                     />
+                    {loiHien.message && <p id="lh-message-loi" className="text-destructive mt-1.5 text-sm">{loiHien.message}</p>}
                   </div>
 
                   {/*
@@ -335,12 +399,16 @@ const ContactPage: React.FC = () => {
                     />
                   </div>
 
-                  {submitError && <p className="text-destructive text-xs">{submitError}</p>}
+                  {submitError && (
+                    <p role="alert" className="text-destructive text-sm">
+                      {submitError}
+                    </p>
+                  )}
 
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-auto items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold transition-colors disabled:opacity-60"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-auto min-h-11 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-colors disabled:opacity-60"
                   >
                     {submitting ? (
                       <SpinnerIcon size={16} className="animate-spin" />

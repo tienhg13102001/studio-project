@@ -145,8 +145,10 @@ a.nudge svg { width: 18px; height: 18px; flex: none; color: var(--gold-text); }
   .cta2 .actions { flex-direction: column; align-items: stretch; }
   .cta2 .actions .btn { width: 100%; }
 
-  /* Chân trang */
-  .site-footer { padding: 36px 0 100px; }
+  /* Chân trang. Chỉ trang tính giá (body.has-bar) có thanh tổng tiền dính đáy nên chỉ ở đó mới chừa 100px
+     bên dưới; trang đầu và trang cảm ơn không có thanh, chừa vậy thành khoảng trống thừa 108px. */
+  .site-footer { padding: 36px 0; }
+  body.has-bar .site-footer { padding-bottom: 100px; }
   .ftr { grid-template-columns: 1fr; gap: 24px; }
 
   /* Thanh bước: chỉ bước đang xem hiện chữ, các bước khác chỉ hiện số */
@@ -296,6 +298,11 @@ a.nudge svg { width: 18px; height: 18px; flex: none; color: var(--gold-text); }
   .fig:nth-child(odd) { border-left: 0; padding-left: 0; }
   .faq3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .combos { grid-template-columns: 1fr; }
+  /* Thanh bước: chữ giãn rộng làm "01 LỊCH QUAY CHỤP" xuống hai dòng, thanh cao 72px thay vì 59px.
+     Giãn chữ nhẹ lại, mỗi bước một dòng (cột 1fr tự nhường thêm chỗ cho bước dài, không tràn). */
+  .stepper a { white-space: nowrap; letter-spacing: .04em; gap: 6px; padding-inline: 4px; }
+  /* Thẻ combo xếp một cột: chạm vào đâu trên thẻ cũng là chọn (builder.js đọc số cột của lưới) */
+  .combos:not(.two) .combo { cursor: pointer; }
 }
 
 /* Khi các thẻ combo xếp một cột (dưới 1260px) không cần chừa chỗ tiêu ngữ */
@@ -408,4 +415,40 @@ a.nudge svg { width: 18px; height: 18px; flex: none; color: var(--gold-text); }
   .bar .l { width: 0; min-width: 100%; }
   .bar .btn { margin-left: auto; }
   .combo .ppl { flex-wrap: wrap; }
+}
+
+/* Khách đang gõ trong form (builder.js gắn body.typing): thanh tổng tiền lặn xuống ở mọi khổ còn thanh.
+   Trong Zalo / Messenger bàn phím thu khung nhìn, thanh dính đáy nằm ngay trên bàn phím và che ô đang gõ
+   (đo 03/12: 390px che ô Tên + SĐT, 768px che cả 5 ô). Cuộn lên bước 01–03 là builder.js gỡ lớp, thanh hiện lại. */
+@media (max-width: 1259px) {
+  .bar { transition: transform .2s ease; }
+  body.typing .bar { transform: translateY(110%); }
+}
+
+/* Máy tính bảng có thanh tổng tiền: chân trang chừa đủ chỗ để thanh (cao tới ~95px) không đè dòng liên hệ cuối
+   (trước đây phần đệm 48px của design.css đè mất phần chừa của style.css, thanh che dòng cuối 36px). */
+@media (min-width: 721px) and (max-width: 1259px) {
+  body.has-bar .site-footer { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+}
+
+/* Máy tính bảng (721–1023px, hoặc màn cảm ứng to hơn) cũng chạm bằng ngón tay: vùng chạm tối thiểu 44px
+   như luật điện thoại. Chỗ nào nới được bằng phần đệm + lề âm thì giữ nguyên bố cục nhìn thấy. */
+@media (min-width: 721px) and (max-width: 1023px), (min-width: 721px) and (pointer: coarse) {
+  .lang button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  /* Hai chữ VI và "| EN" dồn vào nhau như cũ, phần nới thêm nằm ở phía ngoài mỗi nút */
+  .lang button[data-lang="vi"] { justify-content: flex-end; }
+  .lang button[data-lang="en"] { justify-content: flex-start; }
+  .icon-btn { width: 44px; height: 44px; }
+  .hdr-cta { min-height: 44px; }
+  .nav a { padding-block: 11px; background-position: 0 calc(100% - 5px); }
+  .site-footer a { display: inline-block; padding-block: 11px; }
+  .combo .ask { min-height: 44px; margin: -1px 0 -11px; }
+  .terms .more-btn { padding-block: 10px; margin-block: -10px; }
+  .trust-link { padding-block: 11px; }
+  /* Liên kết chữ: khung bấm nới 11px trên dưới (lề âm bù lại nên dòng chữ không xê dịch); gạch chân chuyển
+     từ viền dưới sang text-decoration để vẫn nằm sát chữ như cũ chứ không trôi xuống theo phần đệm. */
+  .lead-link, .link { display: inline-block; padding-block: 11px; margin-block: -11px; border-bottom: 0;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+  .lead-link { text-decoration-color: var(--action-line); }
+  .link { text-decoration-color: var(--gold-700); }
 }

@@ -6,15 +6,22 @@ import { ArrowRightIcon, ChartLineUpIcon } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
 type Props = {
-  /** Câu kêu gọi riêng của trang; bỏ trống thì dùng câu chung. */
+  /** Câu kêu gọi riêng của trang; bỏ trống thì lấy theo mảng (`slug`), rồi câu chung. */
   title?: string;
   subtitle?: string;
+  /** Slug mảng dịch vụ của trang (dịch vụ, dự án, bài viết) — chọn câu theo mảng. */
+  slug?: string;
 };
 
-const CTASection = ({ title, subtitle }: Props) => {
+const CTASection = ({ title: tieuDe, subtitle: phuDe, slug }: Props) => {
   const t = useTranslation();
   const navigate = useNavigate();
   const { dd } = useLanguage();
+  const title = tieuDe || (slug ? t.service.ctaTitleBySlug[slug] : undefined);
+  // Câu dưới theo mảng (đợt V, mục C6): bài sự kiện hứa "báo giá trong ngày" mà
+  // khối này in "2–3 ngày làm việc" ngay bên dưới; bài cưới nhận chữ "brief" lạ
+  // với cô dâu chú rể. Mảng chưa khai thì dùng câu chung.
+  const subtitle = phuDe || (slug ? t.service.ctaSubtitleBySlug[slug] : undefined);
   return (
     <section className="relative overflow-hidden px-6 py-24 text-center">
       <div className="from-primary/10 via-background pointer-events-none absolute inset-0 bg-linear-to-t to-transparent" />
@@ -26,7 +33,7 @@ const CTASection = ({ title, subtitle }: Props) => {
           <p className="text-muted-foreground mt-3 text-base">{subtitle || t.service.ctaSubtitle}</p>
           <Button
             onClick={() => navigate(dd("/contact"))}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 mt-8 h-auto gap-2 rounded-full px-8 py-3 text-sm font-semibold"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 mt-8 h-auto min-h-11 gap-2 rounded-xl px-8 py-3 text-sm font-semibold"
           >
             <ChartLineUpIcon size={18} weight="bold" />
             {t.service.ctaButton}

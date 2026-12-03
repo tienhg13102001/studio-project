@@ -1,3 +1,4 @@
+import { useLanguage } from "#i18n";
 import { cn } from "#lib/utils";
 import {
   ArrowClockwiseIcon,
@@ -50,6 +51,10 @@ const MediaPlayer: FC<Props> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hideTimer = useRef<number | null>(null);
+  // Kiểu con trỏ của cú chạm/bấm gần nhất — chạm ngón tay và bấm chuột xử lý khác nhau.
+  const loaiCham = useRef<string>("mouse");
+  const { lang } = useLanguage();
+  const en = lang === "en";
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
@@ -132,9 +137,35 @@ const MediaPlayer: FC<Props> = ({
   const toggleFullscreen = () => {
     const el = containerRef.current;
     if (!el) return;
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void el.requestFullscreen?.();
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else if (el.requestFullscreen && document.fullscreenEnabled !== false) {
+      void el.requestFullscreen().catch(() => moToanManHinhVideo());
+    } else {
+      // iPhone không cho phóng to cả khối (chỉ có toàn màn hình của chính thẻ
+      // video) — đợt V, mục B2.
+      moToanManHinhVideo();
+    }
     showControls();
+  };
+
+  const moToanManHinhVideo = () => {
+    const v = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    v?.webkitEnterFullscreen?.();
+  };
+
+  /**
+   * Chạm vào khung video (đợt V, mục B2). Trên điện thoại thanh điều khiển tự ẩn
+   * khi đang phát; trước đây chạm một lần để gọi thanh lại thì video DỪNG luôn.
+   * Giờ: thanh đang ẩn → chạm chỉ hiện thanh; thanh đang hiện → chạm mới phát/dừng.
+   * Chuột thì như cũ (bấm là phát/dừng — thanh đã hiện sẵn khi rê chuột).
+   */
+  const bamKhung = () => {
+    if (loaiCham.current !== "mouse" && isPlaying && !controlsVisible) {
+      showControls();
+      return;
+    }
+    togglePlayPause();
   };
 
   const VolumeIcon = muted || volume === 0 ? SpeakerSlashIcon : volume < 0.5 ? SpeakerLowIcon : SpeakerHighIcon;
@@ -151,8 +182,15 @@ const MediaPlayer: FC<Props> = ({
         isFullscreen &&
           "flex max-h-none! max-w-none! items-center justify-center rounded-none",
       )}
-      onClick={togglePlayPause}
-      onMouseMove={showControls}
+      onPointerDown={(e) => {
+        loaiCham.current = e.pointerType;
+      }}
+      onClick={bamKhung}
+      onMouseMove={() => {
+        // Trình duyệt điện thoại bắn thêm "mousemove" giả sau mỗi cú chạm — bỏ qua,
+        // không thì thanh luôn hiện trước khi `bamKhung` kịp xét.
+        if (loaiCham.current === "mouse") showControls();
+      }}
       onMouseLeave={() => isPlaying && setControlsVisible(false)}
     >
       {/* Poster shown before first play */}
@@ -170,6 +208,11 @@ const MediaPlayer: FC<Props> = ({
         playsInline
         autoPlay={autoPlay}
         muted={autoPlay}
+        // Có ảnh bìa thì chưa tải video tới khi khách bấm phát (đợt V, mục T1):
+        // trước đây mở trang dự án là tải sẵn 1–3 MB video (Fresh Garden 2,1 MB =
+        // 60–67% cả trang), kể cả `preload="metadata"` cũng tải ngần ấy (đo
+        // 04/12/2026). Không có ảnh bìa thì vẫn tải phần đầu để hiện khung hình.
+        preload={poster && !autoPlay ? "none" : "metadata"}
         onPlay={() => {
           setIsPlaying(true);
           setHasStarted(true);
@@ -216,11 +259,14 @@ const MediaPlayer: FC<Props> = ({
       </div>
 
       {/* ── Control bar ───────────────────────────────────────────────────── */}
+      {/* Lớp nền mờ của thanh KHÔNG nuốt chạm (đợt V, mục B2): trước đây cả lớp —
+          46% chiều cao video 16:9 — chặn mọi cú chạm, chạm vào khoảng 3/4 chiều
+          cao là trúng thanh tua và phim nhảy. Giờ chỉ thanh tua và hàng nút nhận
+          chạm; phần nền mờ phía trên để cú chạm rơi xuống khung video. */}
       <div
-        onClick={(e) => e.stopPropagation()}
         className={cn(
-          "absolute right-0 bottom-0 left-0 z-10 flex flex-col gap-2 bg-linear-to-t from-black/80 via-black/40 to-transparent px-3 pt-8 pb-3 transition-opacity duration-300",
-          controlsVisible ? "opacity-100" : "pointer-events-none opacity-0",
+          "pointer-events-none absolute right-0 bottom-0 left-0 z-10 flex flex-col gap-2 bg-linear-to-t from-black/80 via-black/40 to-transparent px-3 pt-8 pb-3 transition-opacity duration-300",
+          controlsVisible ? "opacity-100 [&>*]:pointer-events-auto" : "opacity-0",
           // Consumer offset (e.g. above a bottom sheet) — never in fullscreen.
           !isFullscreen && controlsClassName,
         )}
@@ -233,20 +279,22 @@ const MediaPlayer: FC<Props> = ({
           step="any"
           value={currentTime}
           onChange={handleSeek}
-          aria-label="Seek"
+          onClick={(e) => e.stopPropagation()}
+          aria-label={en ? "Seek" : "Tua video"}
           style={{
             background: `linear-gradient(to right, var(--primary) ${progress}%, rgba(255,255,255,0.25) ${progress}%)`,
           }}
           className="accent-primary h-1 w-full cursor-pointer appearance-none rounded-full outline-none [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white"
         />
 
-        <div className="flex items-center gap-2 text-white">
+        {/* Nút 44px trên màn cảm ứng (đợt V, mục B2; trước 32px), 32px với chuột. */}
+        <div className="pointer-coarse:gap-1 flex items-center gap-2 text-white" onClick={(e) => e.stopPropagation()}>
           {/* Skip back */}
           <button
             type="button"
             onClick={() => seekBy(-10)}
-            aria-label="Tua lại 10 giây"
-            className="hover:text-primary flex h-8 w-8 items-center justify-center transition-colors"
+            aria-label={en ? "Back 10 seconds" : "Tua lại 10 giây"}
+            className="hover:text-primary pointer-coarse:h-11 pointer-coarse:w-11 flex h-8 w-8 shrink-0 items-center justify-center transition-colors"
           >
             <ArrowCounterClockwiseIcon size={20} />
           </button>
@@ -255,8 +303,8 @@ const MediaPlayer: FC<Props> = ({
           <button
             type="button"
             onClick={togglePlayPause}
-            aria-label={isPlaying ? "Tạm dừng" : "Phát"}
-            className="hover:text-primary flex h-8 w-8 items-center justify-center transition-colors"
+            aria-label={isPlaying ? (en ? "Pause" : "Tạm dừng") : en ? "Play" : "Phát"}
+            className="hover:text-primary pointer-coarse:h-11 pointer-coarse:w-11 flex h-8 w-8 shrink-0 items-center justify-center transition-colors"
           >
             {isPlaying ? (
               <PauseIcon size={22} weight="fill" />
@@ -269,8 +317,8 @@ const MediaPlayer: FC<Props> = ({
           <button
             type="button"
             onClick={() => seekBy(10)}
-            aria-label="Tua tới 10 giây"
-            className="hover:text-primary flex h-8 w-8 items-center justify-center transition-colors"
+            aria-label={en ? "Forward 10 seconds" : "Tua tới 10 giây"}
+            className="hover:text-primary pointer-coarse:h-11 pointer-coarse:w-11 flex h-8 w-8 shrink-0 items-center justify-center transition-colors"
           >
             <ArrowClockwiseIcon size={20} />
           </button>
@@ -280,8 +328,8 @@ const MediaPlayer: FC<Props> = ({
             <button
               type="button"
               onClick={toggleMute}
-              aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
-              className="hover:text-primary flex h-8 w-8 items-center justify-center transition-colors"
+              aria-label={muted ? (en ? "Unmute" : "Bật âm thanh") : en ? "Mute" : "Tắt âm thanh"}
+              className="hover:text-primary pointer-coarse:h-11 pointer-coarse:w-11 flex h-8 w-8 shrink-0 items-center justify-center transition-colors"
             >
               <VolumeIcon size={20} weight="fill" />
             </button>
@@ -292,7 +340,7 @@ const MediaPlayer: FC<Props> = ({
               step={0.05}
               value={muted ? 0 : volume}
               onChange={handleVolume}
-              aria-label="Âm lượng"
+              aria-label={en ? "Volume" : "Âm lượng"}
               style={{
                 background: `linear-gradient(to right, var(--primary) ${(muted ? 0 : volume) * 100}%, rgba(255,255,255,0.25) ${(muted ? 0 : volume) * 100}%)`,
               }}
@@ -301,7 +349,7 @@ const MediaPlayer: FC<Props> = ({
           </div>
 
           {/* Time */}
-          <span className="ml-1 text-xs font-medium tabular-nums text-white/90">
+          <span className="ml-1 shrink-0 text-xs font-medium whitespace-nowrap tabular-nums text-white/90">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
 
@@ -311,8 +359,8 @@ const MediaPlayer: FC<Props> = ({
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
-            className="hover:text-primary flex h-8 w-8 items-center justify-center transition-colors"
+            aria-label={isFullscreen ? (en ? "Exit full screen" : "Thoát toàn màn hình") : en ? "Full screen" : "Toàn màn hình"}
+            className="hover:text-primary pointer-coarse:h-11 pointer-coarse:w-11 flex h-8 w-8 shrink-0 items-center justify-center transition-colors"
           >
             {isFullscreen ? <ArrowsInIcon size={20} /> : <ArrowsOutIcon size={20} />}
           </button>

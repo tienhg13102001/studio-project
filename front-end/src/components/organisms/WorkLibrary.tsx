@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { PlayIcon } from "@phosphor-icons/react";
 import { useLanguage, useTranslation } from "#i18n";
@@ -32,7 +33,12 @@ type Props = {
 const WorkLibrary = ({ projects }: Props) => {
   const t = useTranslation();
   const { lang, dd } = useLanguage();
-  const [locTheo, setLocTheo] = useState<string>("*");
+  // Mảng đang lọc nằm TRÊN ĐỊA CHỈ (?mang=quay-phim-chup-anh-cuoi) — đợt V, mục
+  // B6: trước đây lọc "Cưới", mở một dự án rồi Quay lại thì bộ lọc về "Tất cả"
+  // (73 thẻ), vị trí cuộn giữ nhưng giờ là thẻ khác. Gửi link lọc cho khách
+  // cũng mở đúng mảng. Đổi bộ lọc thì THAY địa chỉ, không thêm mốc lịch sử.
+  const [thamSo, datThamSo] = useSearchParams();
+  const maMang = thamSo.get("mang");
   // Thẻ đang được rê chuột — để phát đoạn video xem trước (mục G8).
   const [dangRe, setDangRe] = useState<string | null>(null);
 
@@ -50,6 +56,24 @@ const WorkLibrary = ({ projects }: Props) => {
     }
     return [...m.entries()].map(([id, ten]) => ({ id, ten }));
   }, [projects, lang]);
+
+  // ?mang= nhận slug (link đọc được) hoặc mã dịch vụ; không khớp mảng nào thì "Tất cả".
+  const slugTheoMa = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of projects) {
+      const dv = p.service;
+      if (dv && typeof dv === "object" && !m.has(dv.id)) m.set(dv.id, dv.slug || dv.id);
+    }
+    return m;
+  }, [projects]);
+  const locTheo =
+    (maMang && [...slugTheoMa.entries()].find(([id, slug]) => slug === maMang || id === maMang)?.[0]) || "*";
+  const setLocTheo = (id: string) => {
+    const moi = new URLSearchParams(thamSo);
+    if (id === "*") moi.delete("mang");
+    else moi.set("mang", slugTheoMa.get(id) ?? id);
+    datThamSo(moi, { replace: true, preventScrollReset: true });
+  };
 
   const hienThi = useMemo(() => {
     if (locTheo === "*") return projects;
@@ -93,7 +117,9 @@ const WorkLibrary = ({ projects }: Props) => {
               type="button"
               onClick={() => setLocTheo(m.id)}
               aria-pressed={dangChon}
-              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
+              // Bo 14px như thanh đáy, cao 44px (đợt V, mục P1/B10 — trước là
+              // viên thuốc cao 34px).
+              className={`min-h-11 shrink-0 rounded-xl border px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                 dangChon
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"

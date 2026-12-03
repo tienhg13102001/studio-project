@@ -79,6 +79,17 @@ const NavLinks: React.FC<Props> = ({ scrolled }) => {
           className="relative"
           onMouseEnter={() => (item.hasDropdown ? handleMouseEnter(item.key) : undefined)}
           onMouseLeave={item.hasDropdown ? handleMouseLeave : undefined}
+          // Bàn phím (Tab) mở được menu xổ và đi tiếp vào từng dịch vụ (đợt V, mục
+          // A10); Tab ra khỏi cả khối hoặc bấm Esc thì đóng.
+          onFocus={item.hasDropdown ? () => handleMouseEnter(item.key) : undefined}
+          onBlur={
+            item.hasDropdown
+              ? (e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpenDropdown(null);
+                }
+              : undefined
+          }
+          onKeyDown={item.hasDropdown ? (e) => e.key === "Escape" && setOpenDropdown(null) : undefined}
         >
           {item.hasDropdown ? (
             <Link to={dd(item.to)} className={linkClass(item)}>
@@ -101,7 +112,7 @@ const NavLinks: React.FC<Props> = ({ scrolled }) => {
           {/* Services Dropdown */}
           {item.key === "services" && openDropdown === "services" && (
             <div
-              className="border-border bg-background/95 absolute top-full left-1/2 mt-3 w-140 -translate-x-1/2 rounded-xl border p-4 shadow-xl backdrop-blur-md"
+              className="border-border bg-background/95 absolute top-full left-1/2 mt-3 w-[36rem] -translate-x-1/2 rounded-xl border p-3 shadow-xl backdrop-blur-md"
               onMouseEnter={() => handleMouseEnter("services")}
               onMouseLeave={handleMouseLeave}
             >
@@ -111,17 +122,15 @@ const NavLinks: React.FC<Props> = ({ scrolled }) => {
               <div className="grid grid-cols-2 gap-2">
                 {(services ?? []).map((service) => {
                   return (
+                    // Chỉ tên dịch vụ (đợt V, mục A10): dòng mô tả bị cắt "…" giữa
+                    // câu ở cả 6/6 dịch vụ ("…cho thương hiệu —…"). Tên đã đủ rõ,
+                    // menu gọn từ 284px còn ~180px.
                     <Link
                       key={service.id}
                       to={dd(duongDanDichVu(service))}
-                      className="group hover:bg-muted flex items-start gap-3 rounded-lg p-3 transition-colors"
+                      className="hover:bg-muted focus-visible:bg-muted text-foreground block rounded-lg px-3.5 py-3 text-sm font-semibold transition-colors focus-visible:outline-none"
                     >
-                      <div className="min-w-0">
-                        <p className="text-foreground text-sm font-semibold">{service.title}</p>
-                        <p className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
-                          {service.description}
-                        </p>
-                      </div>
+                      {service.title}
                     </Link>
                   );
                 })}

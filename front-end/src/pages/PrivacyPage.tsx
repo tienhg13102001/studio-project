@@ -88,7 +88,7 @@ const NOI_DUNG: Record<"vi" | "en", { title: string; updated: string; intro: str
         h: "Who is responsible",
         p: [
           "CÔNG TY TNHH TRUYỀN THÔNG BEE Z PRODUCTION, tax code 0110989139, No. 54, Lane 250 Khuong Trung, Khuong Dinh, Hanoi, Vietnam.",
-          "For any question about your personal data, email BeeZ.fw@gmail.com or call +84 967 33 55 77.",
+          "For any question about your personal data, email BeeZ.fw@gmail.com or call 0967 33 55 77.",
         ],
       },
       {
