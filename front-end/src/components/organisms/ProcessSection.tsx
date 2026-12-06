@@ -31,8 +31,10 @@ import { useEffect, useRef, useState } from "react";
 const ANH_BUOC: { slug: string; anh: number }[] = [
   { slug: "chuong-trinh-nghe-thuat-ket-noi-yeu-thuong", anh: 9 }, // cúp vàng giữa sân khấu (ảnh Techcombank dính logo cắt dở ở mép)
   { slug: "concert-of-childhood-memory-to-the-light", anh: 0 }, // dàn nhạc, màn LED tròn đỏ
-  { slug: "bts-su-kien-techcombank-summit-2026", anh: 3 }, // quay phim chỉnh máy, ánh xanh
-  { slug: "bts-su-kien-techcombank-summit-2026", anh: 7 }, // đang quay, nhìn ra sân khấu
+  // Trang hậu trường Techcombank đã gộp vào trang chính (06/12/2026): 12 ảnh hậu
+  // trường nối sau 18 ảnh sự kiện, nên ảnh 3 và 7 cũ giờ là 21 và 25.
+  { slug: "techcombank-investment-summit-2026", anh: 21 }, // quay phim chỉnh máy, ánh xanh
+  { slug: "techcombank-investment-summit-2026", anh: 25 }, // đang quay, nhìn ra sân khấu
   { slug: "chuong-trinh-nghe-thuat-ket-noi-yeu-thuong", anh: 11 }, // ca sĩ áo dài trắng
 ];
 

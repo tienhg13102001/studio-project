@@ -170,7 +170,7 @@ const en = {
   },
   service: {
     // Same shared number set — see vi.ts.
-    experienceBadge: "9 Years Multi-Platform Experience",
+    experienceBadge: "Filming since 2019, across platforms",
     // Gold line under the service name in the H1. Generic fallback, used only
     // when a service tag has no entry in `heroAccentByTag`.
     heroAccent: "Video Production",

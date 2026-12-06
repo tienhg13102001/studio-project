@@ -96,6 +96,15 @@ const Footer: React.FC = () => {
                 </Link>
               </li>
             )}
+            {/* Trang Về Bee Z (đợt Y, 06/12/2026) — chỉ bản Việt. Khối link bot trong
+                scripts/lien-ket-noi-bo.mjs có đúng link này. */}
+            {lang === "vi" && (
+              <li>
+                <Link to="/ve-bee-z" className={LINK_NHANH}>
+                  Về Bee Z
+                </Link>
+              </li>
+            )}
             <li>
               {/* Tệp tĩnh trong public/ — thẻ <a> thường, mở tab mới. */}
               <a

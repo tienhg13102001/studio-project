@@ -421,6 +421,35 @@ function duLieuCoCauTruc(route) {
     }
   }
 
+  // Trang Về Bee Z (đợt Y, 06/12/2026) — y hệt VeBeeZPage.tsx.
+  if (route.loai === "ve-bee-z") {
+    khoi.push({
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: route.tenThat,
+      url,
+      inLanguage: "vi",
+      mainEntity: { "@id": `${SITE}/#organization` },
+    });
+    khoi.push({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE + "/" },
+        { "@type": "ListItem", position: 2, name: route.tenThat, item: url },
+      ],
+    });
+    khoi.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: route.hoiDap.map((x) => ({
+        "@type": "Question",
+        name: x.question,
+        acceptedAnswer: { "@type": "Answer", text: x.answer },
+      })),
+    });
+  }
+
   if (route.loai === "tinh") {
     khoi.push({
       "@context": "https://schema.org",
@@ -1207,6 +1236,37 @@ for (const route of routeSuKien) {
   console.log(`✓ dist${route.path}/index.html — "${renderPage(route, dsDichVu, dsDuAn)}"`);
 }
 
+/*
+ * TRANG VỀ BEE Z (/ve-bee-z) — đợt Y, 06/12/2026. Chữ từ src/data/ve-bee-z.json,
+ * cùng tệp VeBeeZPage.tsx đọc. Chỉ tiếng Việt.
+ */
+const VE_BEE_Z = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "src/data/ve-bee-z.json"), "utf8"));
+const routeVeBeeZ = {
+  path: "/ve-bee-z",
+  title: VE_BEE_Z.tieuDeSeo,
+  khongThemDuoi: true,
+  description: VE_BEE_Z.moTaSeo,
+  loai: "ve-bee-z",
+  tenThat: VE_BEE_Z.h1,
+  hoiDap: VE_BEE_Z.hoiDap.map((x) => ({ question: x.q, answer: x.a })),
+  noiDungDayDu:
+    khoiTrang({
+      h1: `${VE_BEE_Z.h1}, ${VE_BEE_Z.dongVang}`,
+      doan: [VE_BEE_Z.moDau],
+      muc: [
+        { h: "Thông tin doanh nghiệp", p: VE_BEE_Z.thongTin.map((x) => `${x.k}: ${x.v}.`).join("\n\n") },
+        ...VE_BEE_Z.muc.map((m) => ({ h: m.h, p: [...(m.p ?? []), ...(m.y ?? []).map((y) => `${y.t} ${y.d}`)].join("\n\n") })),
+        {
+          h: "Khách hàng đã làm",
+          p: `${VE_BEE_Z.khach.thuongHieu.join(", ")}.\n\nAgency và đơn vị tổ chức đã thuê Bee Z: ${VE_BEE_Z.khach.doiTac.join(", ")}.`,
+        },
+      ],
+      hoiDap: VE_BEE_Z.hoiDap,
+      lang: "vi",
+    }) + `<nav aria-label="Xem thêm"><ul><li><a href="/team">Đội ngũ</a></li><li><a href="/portfolio">Portfolio</a></li><li><a href="/contact">Liên hệ</a></li></ul></nav>`,
+};
+console.log(`✓ dist/ve-bee-z/index.html — "${renderPage(routeVeBeeZ, dsDichVu, dsDuAn)}"`);
+
 try {
   for (const route of details) {
     if (route.lang === "en") renderPage(route, dsDichVuEn, dsDuAnEn);
@@ -1324,7 +1384,7 @@ try {
   warnings++;
 }
 
-console.log(`\nĐã sinh ${ROUTES.length + ROUTES_EN.length + 1 + routeBaiViet.length + routeSuKien.length + details.length} trang có thẻ mô tả riêng.`);
+console.log(`\nĐã sinh ${ROUTES.length + ROUTES_EN.length + 1 + routeBaiViet.length + routeSuKien.length + 1 + details.length} trang có thẻ mô tả riêng.`);
 if (warnings > 0) {
   // Dòng này KHÔNG được đoán nguyên nhân. Trước đây nó khẳng định luôn "mẫu HTML
   // đã đổi", mà giờ cảnh báo còn đến từ chỗ khác (API chạy cũ hơn) — đoán sai

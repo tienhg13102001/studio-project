@@ -190,7 +190,8 @@ const vi = {
     // ngay trên khối thống kê ghi "10+ năm" — hai con số đá nhau cách nhau
     // chưa tới một màn hình. Đổi ở đây thì phải đổi cả `stats` của dịch vụ
     // trong Portal → Dịch vụ.
-    experienceBadge: "9 năm kinh nghiệm đa nền tảng",
+    // Hoàn quay phim từ 2019 (phiếu điền 06/12/2026); "9 năm" cũ vênh với năm 2023 lập Bee Z.
+    experienceBadge: "Quay phim từ 2019, đa nền tảng",
     // Dòng vàng dưới tên dịch vụ trong H1. Câu chung, chỉ dùng khi mảng nào đó
     // chưa có câu riêng ở `heroAccentByTag`.
     heroAccent: "Sản xuất video",

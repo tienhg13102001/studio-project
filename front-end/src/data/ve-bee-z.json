@@ -1,0 +1,77 @@
+{
+  "_ghi_chu": "Trang Về Bee Z (/ve-bee-z, đợt Y 06/12/2026 — phiếu K mục E7 + phiếu X ghi chú X5 'viết thêm thông tin về tao và Bee Z'). NGUỒN DUY NHẤT cho trang React (VeBeeZPage.tsx) và bản dựng sẵn cho bot (scripts/prerender-meta.mjs). Số liệu: Hoàn điền phiếu tick/beez-dien-0612 (2023, công ty 2024, 6 người + 15–30 cộng tác, quay phim từ 2019, FX6 + 4 FX3A + dải ống GM, RED/ARRI thuê theo dự án, 'ghi hết' khách); còn lại lấy từ trang Đội ngũ, hồ sơ năng lực PDF, hỏi–đáp Portal, dự án trên web. Đổi số trên Portal thì sửa cả ở đây.",
+  "tieuDeSeo": "Về Bee Z Production: production house tại Hà Nội | Bee Z",
+  "moTaSeo": "Bee Z Production bắt đầu từ 2023, lập công ty năm 2024, do Nguyễn Hoàn sáng lập. Ekip 6 người tại Hà Nội làm TVC, sự kiện, sản phẩm, lookbook và phim cưới.",
+  "h1": "Về Bee Z Production",
+  "dongVang": "production house tại Hà Nội",
+  "moDau": "Bee Z Production là production house tại Hà Nội, sản xuất TVC, quay phim và chụp ảnh sự kiện, ảnh và video sản phẩm, lookbook thời trang, nội dung mạng xã hội và phim cưới. Bee Z bắt đầu từ năm 2023, lập công ty năm 2024, do Nguyễn Hoàn sáng lập.",
+  "thongTin": [
+    { "k": "Tên giao dịch", "v": "Bee Z Production" },
+    { "k": "Tên pháp lý", "v": "Công ty TNHH Truyền thông Bee Z Production" },
+    { "k": "Mã số thuế", "v": "0110989139" },
+    { "k": "Bắt đầu hoạt động", "v": "2023 · lập công ty năm 2024" },
+    { "k": "Người sáng lập", "v": "Nguyễn Hoàn" },
+    { "k": "Ekip", "v": "6 người cố định; sự kiện lớn gọi thêm 15–30 người" },
+    { "k": "Địa chỉ", "v": "Số 54, Ngõ 250 Khương Trung, Khương Đình, Hà Nội" },
+    { "k": "Khu vực làm việc", "v": "Hà Nội, TP.HCM và các tỉnh (không có văn phòng ở TP.HCM)" },
+    { "k": "Điện thoại, Zalo", "v": "0967 33 55 77" },
+    { "k": "Email", "v": "BeeZ.fw@gmail.com" },
+    { "k": "Phim cưới", "v": "Nhãn riêng Bee Z Wedding Film" }
+  ],
+  "muc": [
+    {
+      "h": "Người sáng lập",
+      "p": [
+        "Nguyễn Hoàn bắt đầu làm nghề quay phim từ năm 2019. Năm 2023 Hoàn lập Bee Z Production, năm 2024 đăng ký thành công ty. Hiện Hoàn là Founder kiêm Giám đốc, trực tiếp giữ hướng hình ảnh và câu chuyện của các dự án: đạo diễn hình ảnh, kể chuyện thương hiệu, sản xuất phim quảng cáo.",
+        "Hoàn viết về nghề: “Chúng tôi không vẽ bằng cọ, chúng tôi điêu khắc câu chuyện của bạn bằng ánh sáng và những khung hình.”"
+      ]
+    },
+    {
+      "h": "Ekip",
+      "p": [
+        "Bee Z có 6 người làm cố định, trong đó có người sáng lập Nguyễn Hoàn; Mai Thuý Hằng, Giám đốc Vận hành, điều phối từ tiền kỳ, hậu cần hiện trường tới định hướng nội dung số; và hai editor Trần Phan Anh, Nguyễn Duy Anh. Với sự kiện lớn, Bee Z gọi thêm 15–30 người."
+      ]
+    },
+    {
+      "h": "Bee Z làm gì",
+      "y": [
+        { "t": "Sản xuất TVC.", "d": "Phim quảng cáo truyền hình và trực tuyến, video branding doanh nghiệp, trọn gói từ ý tưởng tới hậu kỳ." },
+        { "t": "Quay phim, chụp ảnh sự kiện.", "d": "Hội nghị, lễ kỷ niệm, ra mắt sản phẩm, concert, fan meeting, tiệc công ty; ghi hình nhiều máy, livestream." },
+        { "t": "Ảnh và video sản phẩm, đồ ăn.", "d": "Món ăn, đồ uống, mỹ phẩm, hàng tiêu dùng cho nhà hàng, quán và thương hiệu bán lẻ." },
+        { "t": "Lookbook, thời trang.", "d": "Lookbook bộ sưu tập, campaign thời trang, chụp studio và ngoại cảnh." },
+        { "t": "Nội dung dạng ngắn.", "d": "Video TikTok, Reels, YouTube Shorts cho thương hiệu." },
+        { "t": "Phim và ảnh cưới.", "d": "Phóng sự cưới, phim cưới, pre-wedding, dưới nhãn Bee Z Wedding Film." },
+        { "t": "Dịch vụ hỗ trợ.", "d": "Cung cấp người mẫu, KOL, talent; xây dựng kịch bản và nội dung; livestream (từ 10.000.000đ); in ấn." }
+      ]
+    },
+    {
+      "h": "Thiết bị",
+      "p": [
+        "Máy quay Sony FX6 và 4 máy Sony FX3A, cùng dải ống kính Sony G Master. TVC cần máy điện ảnh thì Bee Z thuê RED hoặc ARRI theo từng dự án. Mọi máy ghi song song hai thẻ nhớ, dữ liệu sao lưu ngay lên ổ cứng và lưu trữ đám mây."
+      ]
+    },
+    {
+      "h": "Cách Bee Z làm việc",
+      "y": [
+        { "t": "Nhận brief trong 24 giờ.", "d": "Đề xuất và báo giá trong 2–3 ngày làm việc, gồm ý tưởng, moodboard, kịch bản khung và bảng giá từng hạng mục." },
+        { "t": "Tiền kỳ 3–7 ngày.", "d": "Chốt kịch bản, casting, bối cảnh và lịch quay. Quay 1–3 ngày tuỳ gói." },
+        { "t": "Hậu kỳ.", "d": "TVC 10–14 ngày kể từ ngày quay cuối. Sự kiện: ảnh sau 48 giờ, video sau 5–7 ngày." },
+        { "t": "3 vòng sửa miễn phí.", "d": "Mỗi vòng gộp toàn bộ góp ý trong một lần gửi." },
+        { "t": "Ba mức gói.", "d": "Basic: quay chụp theo brief, dựng hậu kỳ tiêu chuẩn. Creative: xây concept và kịch bản, quay dựng nâng cao, định hướng hình ảnh. Full Package: chiến lược nội dung tổng thể, sản xuất, hậu kỳ, hỗ trợ người mẫu, bối cảnh và ekip." }
+      ]
+    }
+  ],
+  "khach": {
+    "thuongHieu": ["Techcombank", "VinFast", "V-Green", "Xanh SM (GreenSM)", "Lynk & Co", "Masterise", "VinWonders", "PNJ", "FPT Camera", "MSI", "Hoàng Hà Mobile", "Bảo Tín Mạnh Hải", "Vespa", "Parasola", "Esthe Pro Labo", "Fresh Garden", "Cheese Coffee", "Rue35", "Chợ Tình Sapa", "Naris Spa", "MeiWei", "LaBoong", "Mani Thái", "OWEN", "Cardina", "Beverly Hills Polo Club", "Pom Peche", "ZH Bike", "Xe đạp Thống Nhất", "Shinkai Impact", "Tspace", "L'Officiel", "Genfest", "Sync Fest"],
+    "doiTac": ["DreamX", "Hòa Quang Event", "Damproduction", "Kosmos Event", "HKK Vietnam"]
+  },
+  "hoiDap": [
+    { "q": "Bee Z Production là công ty gì?", "a": "Production house tại Hà Nội, sản xuất TVC, quay phim và chụp ảnh sự kiện, ảnh và video sản phẩm, lookbook, nội dung mạng xã hội và phim cưới. Tên pháp lý: Công ty TNHH Truyền thông Bee Z Production, mã số thuế 0110989139." },
+    { "q": "Ai sáng lập Bee Z Production?", "a": "Nguyễn Hoàn. Hoàn làm nghề quay phim từ năm 2019, lập Bee Z năm 2023 và hiện là Founder kiêm Giám đốc." },
+    { "q": "Bee Z Production thành lập năm nào?", "a": "Bee Z bắt đầu hoạt động năm 2023 và lập công ty năm 2024." },
+    { "q": "Bee Z có bao nhiêu người?", "a": "6 người làm cố định. Với sự kiện lớn, Bee Z gọi thêm 15–30 người." },
+    { "q": "Bee Z dùng máy quay gì?", "a": "Sony FX6 và 4 máy Sony FX3A, dải ống kính Sony G Master. TVC cần máy điện ảnh thì thuê RED hoặc ARRI theo dự án." },
+    { "q": "Bee Z có nhận làm ở TP.HCM và các tỉnh không?", "a": "Có. Bee Z nhận dự án toàn quốc; không có văn phòng ở TP.HCM nhưng làm việc thường xuyên ở đây. Địa điểm cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày." },
+    { "q": "Bee Z đã làm cho những khách hàng nào?", "a": "Trong đó có Techcombank (cùng agency DreamX), VinFast, V-Green, Xanh SM, Lynk & Co, Masterise, PNJ, FPT Camera, MSI, Hoàng Hà Mobile và nhiều thương hiệu F&B, thời trang. Danh sách dự án có ở trang Portfolio." }
+  ]
+}

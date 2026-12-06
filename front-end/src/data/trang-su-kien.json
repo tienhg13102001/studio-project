@@ -7,7 +7,7 @@
     "h1": "Quay phim, chụp ảnh hội nghị",
     "dongVang": "hội thảo, lễ kỷ niệm tại Hà Nội",
     "moDau": "Hội nghị, hội thảo và lễ kỷ niệm có chung một điều: chương trình chạy theo kịch bản và không diễn lại. Bee Z chốt vị trí máy theo kịch bản trước ngày quay, chia việc cho từng máy, ghi song song hai thẻ nhớ, và gửi ảnh ngay trong ngày khi bên truyền thông cần đăng sớm.",
-    "anhDuAn": "techcombank-summit-2026",
+    "anhDuAn": "techcombank-investment-summit-2026",
     "gia": {
       "dong": [
         { "ten": "Quay 1 máy", "gia": "5.000.000đ một buổi 4 giờ · 7.000.000đ một ngày 8 giờ" },
@@ -56,7 +56,7 @@
     ],
     "duAn": [
       "80-nam-an-ninh-nhan-dan",
-      "techcombank-summit-2026",
+      "techcombank-investment-summit-2026",
       "le-ky-niem-72-nam-ngay-bac-ho",
       "talkshow-gia-dinh-truyen-hinh",
       "lynk-co-event-shaping-the-urban-mobility",
@@ -103,7 +103,7 @@
       {
         "h": "Concert cần mấy máy quay?",
         "p": [
-          "Lễ hội và concert nhiều giờ thường cần 6–7 máy, để lúc nào cũng còn một góc khi một máy thay pin hay bị che. Sync Fest và chương trình Bông Hoa Ánh Thép chạy 6 máy, fan meeting Dương Domic chạy 7 máy.",
+          "Lễ hội và concert nhiều giờ thường cần 6–7 máy, để lúc nào cũng còn một góc khi một máy thay pin hay bị che. Sync Fest chạy 6 máy, fan meeting Dương Domic chạy 7 máy.",
           "Ngân sách gọn thì 1 máy vẫn làm được nếu nắm chắc mạch chương trình. Ở Genfest (Trung tâm Triển lãm VEC Đông Anh), máy chỉ rời sân khấu vào các quãng chuyển và về kịp trước cao trào tiếp theo. Một máy cũng không phải khớp màu giữa nhiều nguồn hình, nên phim giao được trong 3 ngày."
         ]
       },
@@ -112,7 +112,8 @@
         "y": [
           { "t": "Chia vai trước giờ diễn.", "d": "Ở Sync Fest có máy giữ toàn cảnh không rời, máy chỉ ăn cận, máy chuyên tìm phản ứng dưới khán đài. Mỗi khoảnh khắc đều có ít nhất một góc rộng và một góc gần, nên khâu dựng lúc nào cũng có đường cắt." },
           { "t": "Quay cả hai phía.", "d": "Ở fan meeting Dương Domic, 7 máy chia hai nhóm: một nhóm bám nghệ sĩ, một nhóm quay ngược xuống khán đài và ở lại với từng gương mặt, để hai đầu của cùng một khoảnh khắc đều có hình." },
-          { "t": "Thay pin theo mạch chương trình.", "d": "Ở Bông Hoa Ánh Thép, lịch thay pin và thẻ nhớ đặt theo quãng chùng của từng máy, không bao giờ để hai máy thay cùng lúc. Máy vào vị trí cho đoạn kết sớm hơn cần thiết, vì phần kết là phần khán giả nhớ nhất." },
+          { "t": "Thay pin theo mạch chương trình.", "d": "Với chương trình chạy nhiều giờ, lịch thay pin và thẻ nhớ đặt theo quãng chùng của từng máy, không bao giờ để hai máy thay cùng lúc. Máy vào vị trí cho đoạn kết sớm hơn cần thiết, vì phần kết là phần khán giả nhớ nhất." },
+          { "t": "Làm cùng truyền hình trực tiếp.", "d": "Chương trình nghệ thuật Kết nối yêu thương ở Nhà hát Hồ Gươm phát trực tiếp trên VTV. Bee Z chạy 2 máy quay và 3 máy chụp cùng lúc với máy quay của đài." },
           { "t": "Giữ im cho đêm nhạc giao hưởng.", "d": "Ở Concert of Childhood Memory, máy chốt vị trí trước và đứng yên khi dàn nhạc đang chơi. Góc hình đổi bằng tiêu cự, việc di chuyển dồn vào quãng nghỉ giữa các bản." },
           { "t": "Cân màu, đồng bộ giờ từ đầu buổi.", "d": "Sáu nguồn hình ở Sync Fest được khớp với nhau ngay từ lúc quay, nên phim ra sau 2–3 ngày thay vì gỡ từng chỗ lệch ở hậu kỳ." }
         ]
@@ -136,7 +137,7 @@
       "fan-meeting-duong-domic",
       "concert-of-childhood-memory",
       "concert-of-childhood-memory-to-the-light",
-      "bong-hoa-anh-thep"
+      "chuong-trinh-nghe-thuat-ket-noi-yeu-thuong"
     ],
     "baiViet": [
       "quay-hoi-nghi-can-may-may-quay",
