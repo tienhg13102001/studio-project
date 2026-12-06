@@ -14,6 +14,7 @@ const PrivacyPage = lazy(() => import("../pages/PrivacyPage"));
 const BaiVietListPage = lazy(() => import("../pages/BaiVietListPage"));
 const BaiVietPage = lazy(() => import("../pages/BaiVietPage"));
 const ProjectPage = lazy(() => import("../pages/ProjectPage"));
+const LoaiSuKienPage = lazy(() => import("../pages/LoaiSuKienPage"));
 const PortalPage = lazy(() => import("../pages/portal/PortalPage"));
 
 const PortalOverviewPage = lazy(() => import("../pages/portal/OverviewPage"));
@@ -73,6 +74,9 @@ export const router = createBrowserRouter([
       // /en/bai-viet… về đây).
       { path: "bai-viet", element: withSuspense(BaiVietListPage) },
       { path: "bai-viet/:slug", element: withSuspense(BaiVietPage) },
+      // Trang theo loại sự kiện (đợt X, 06/12/2026) — cũng chỉ tiếng Việt. Loại
+      // nào có trang do src/data/trang-su-kien.json quyết; loại lạ ra trang 404.
+      { path: "su-kien/:loai", element: withSuspense(LoaiSuKienPage) },
       // Trang 404 nằm TRONG khung chung để có menu và chân trang: người lạc
       // đường còn lối đi tiếp. nginx trả kèm mã 404 thật cho đường dẫn lạ.
       { path: "*", element: withSuspense(NotFoundPage) },

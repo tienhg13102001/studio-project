@@ -20,6 +20,10 @@
  * quét đầu và cho ai tắt JavaScript.
  */
 
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 const esc = (s) =>
   String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -43,6 +47,17 @@ const a = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`;
  */
 /** Mảng cưới — duy nhất có bảng giá công khai riêng (/bang-gia-psc/). */
 const SLUG_DICH_VU_CUOI = "quay-phim-chup-anh-cuoi";
+
+/**
+ * Trang theo loại sự kiện (đợt X, 06/12/2026): trang dịch vụ Sự kiện bản Việt có
+ * dòng "Xem riêng: Hội nghị · Concert, lễ hội" dưới hai nút đầu trang
+ * (ServicePage.tsx). Đọc cùng tệp dữ liệu với giao diện để link bot thấy khớp.
+ */
+const SLUG_DICH_VU_SU_KIEN = "quay-phim-chup-anh-su-kien";
+const TRANG_SU_KIEN = JSON.parse(
+  fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/data/trang-su-kien.json"), "utf8"),
+);
+const LOAI_SU_KIEN = Object.keys(TRANG_SU_KIEN).filter((k) => !k.startsWith("_"));
 
 const CHU = {
   vi: {
@@ -153,6 +168,10 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
     // /en/bang-gia-psc/. Sửa một chỗ thì sửa cả hai.
     if (duongDanHienTai === C.tien + "/service/" + SLUG_DICH_VU_CUOI) {
       phan.push(`<p>${a(C.tien + "/bang-gia-psc/", C.giaCuoi)}</p>`);
+    }
+    if (lang === "vi" && duongDanHienTai === "/service/" + SLUG_DICH_VU_SU_KIEN) {
+      const ds = LOAI_SU_KIEN.map((k) => `<li>${a("/su-kien/" + k, TRANG_SU_KIEN[k].h1 + ", " + TRANG_SU_KIEN[k].dongVang)}</li>`).join("");
+      phan.push(`<nav aria-label="Theo loại sự kiện"><h2>Theo loại sự kiện</h2><ul>${ds}</ul></nav>`);
     }
   }
 

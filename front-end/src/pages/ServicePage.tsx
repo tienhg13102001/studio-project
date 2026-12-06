@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation, useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { LOAI_SU_KIEN, SLUG_DICH_VU_SU_KIEN, TRANG_SU_KIEN } from "#lib/trangSuKien";
 import {
   ArrowLeftIcon,
   LightningIcon,
@@ -482,6 +483,23 @@ const ServicePage: React.FC = () => {
               mảng cưới có link sang /bang-gia-psc/ (bản Anh /en/bang-gia-psc/, đợt U).
               Thẻ <a> thường vì đó là web tĩnh ngoài React. Khối link cho bot trong
               scripts/prerender-meta.mjs có đúng link này — sửa một chỗ thì sửa cả hai. */}
+          {/* Mảng sự kiện: lối sang trang riêng từng loại (đợt X, 06/12/2026). Chỉ
+              bản Việt — các trang đó chưa có tiếng Anh. Khối link cho bot trong
+              scripts/lien-ket-noi-bo.mjs có đúng các link này. */}
+          {service.slug === SLUG_DICH_VU_SU_KIEN && lang === "vi" && (
+            <p className={`text-muted-foreground mt-2 flex flex-wrap items-center justify-center gap-x-4 text-sm ${reveal("delay-500")}`}>
+              <span>Xem riêng:</span>
+              {LOAI_SU_KIEN.map((k) => (
+                <Link
+                  key={k}
+                  to={`/su-kien/${k}`}
+                  className="hover:text-primary inline-flex min-h-11 items-center underline underline-offset-4 transition-colors"
+                >
+                  {TRANG_SU_KIEN[k].ten}
+                </Link>
+              ))}
+            </p>
+          )}
           {service.slug === SLUG_DICH_VU_CUOI && (
             <a
               href={dd("/bang-gia-psc/")}

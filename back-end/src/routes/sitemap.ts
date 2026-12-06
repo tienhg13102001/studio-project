@@ -76,6 +76,11 @@ const STATIC: Entry[] = [
   { loc: "/bang-gia-psc/bao-gia.html", changefreq: "monthly", priority: "0.5" },
   { loc: "/contact", changefreq: "monthly", priority: "0.7" },
   { loc: "/chinh-sach-bao-mat", changefreq: "yearly", priority: "0.3" },
+  // Trang theo loại sự kiện (đợt X, 06/12/2026): chỉ tiếng Việt nên không vào
+  // TINH_CO_BAN_ANH. Danh sách PHẢI KHỚP khoá trong front-end/src/data/trang-su-kien.json
+  // (back-end không đọc được tệp của front-end) và map $la_trang_spa trong nginx.conf.
+  { loc: "/su-kien/hoi-nghi", changefreq: "monthly", priority: "0.8" },
+  { loc: "/su-kien/concert", changefreq: "monthly", priority: "0.8" },
 ];
 
 /** Chỉ lấy phần ngày (YYYY-MM-DD) — đủ chi tiết cho sitemap. */

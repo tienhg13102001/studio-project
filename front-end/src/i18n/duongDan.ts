@@ -15,7 +15,8 @@
  */
 import type { Lang } from "./LanguageContext";
 
-const CHI_TIENG_VIET = /^\/(bai-viet|portal)(\/|$|\?|#)/;
+// su-kien: trang theo loại sự kiện (đợt X, 06/12/2026) — chỉ có tiếng Việt như bài viết.
+const CHI_TIENG_VIET = /^\/(bai-viet|portal|su-kien)(\/|$|\?|#)/;
 
 /** `/en`, `/en/…` → "en"; mọi đường khác → "vi". */
 export const ngonNguTuDuongDan = (pathname: string): Lang =>
