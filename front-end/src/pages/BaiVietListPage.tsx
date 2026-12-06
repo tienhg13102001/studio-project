@@ -1,4 +1,5 @@
 import Seo from "#components/Seo";
+import LoiTaiNoiDung from "#components/molecules/LoiTaiNoiDung";
 import CTASection from "#components/organisms/CTASection";
 import { useBaiViet } from "#hooks/useBaiViet";
 import { resolveAssetUrl, srcSetAnh } from "#lib/api";
@@ -13,9 +14,11 @@ import { Link } from "react-router-dom";
  * Bài viết trả lời những câu khách và trợ lý AI hay hỏi ("chi phí sản xuất TVC",
  * "quay hội nghị cần mấy máy"), số liệu lấy từ bảng giá và dự án thật.
  * Chưa có bài nào thì trang đặt noindex: trang trống không nên lên Google.
+ * CHỈ khi máy chủ trả lời được và danh sách rỗng thật — tải hỏng thì không
+ * (xem laKhongTimThay trong lib/api.ts, vụ 06/12/2026).
  */
 const BaiVietListPage = () => {
-  const { data, loading } = useBaiViet();
+  const { data, loading, error } = useBaiViet();
   const seo = seoTrangTinh("/bai-viet");
   const ds = data ?? [];
 
@@ -24,7 +27,7 @@ const BaiVietListPage = () => {
       <Seo
         {...seo}
         path="/bai-viet"
-        noindex={!loading && ds.length === 0}
+        noindex={data !== null && data.length === 0}
         jsonLd={[
           {
             "@context": "https://schema.org",
@@ -58,6 +61,8 @@ const BaiVietListPage = () => {
               <div key={i} className="bg-muted/40 aspect-[16/10] animate-pulse rounded-xl" />
             ))}
           </div>
+        ) : error ? (
+          <LoiTaiNoiDung trongTrang />
         ) : ds.length === 0 ? (
           <p className="text-muted-foreground border-border rounded-xl border border-dashed p-10 text-center">
             Bài viết đầu tiên sắp lên. Trong lúc chờ, xem{" "}

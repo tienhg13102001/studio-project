@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiFetch, invalidateApiCache } from "#lib/api";
+import { apiFetchThuLai, invalidateApiCache } from "#lib/api";
 import type { ApiBaiViet } from "#lib/apiTypes";
 
 /**
@@ -18,7 +18,7 @@ export function useBaiViet(toanBo = false) {
   const fetch = useCallback(() => {
     setLoading(true);
     setError(null);
-    apiFetch<ApiBaiViet[]>(duongDan)
+    apiFetchThuLai<ApiBaiViet[]>(duongDan)
       .then(setData)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : "Không tải được bài viết"))
       .finally(() => setLoading(false));

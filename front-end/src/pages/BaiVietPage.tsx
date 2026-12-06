@@ -1,7 +1,8 @@
 import Seo from "#components/Seo";
 import BaiVietLienQuan from "#components/organisms/BaiVietLienQuan";
+import LoiTaiNoiDung from "#components/molecules/LoiTaiNoiDung";
 import CTASection from "#components/organisms/CTASection";
-import { apiFetch, resolveAssetUrl, srcSetAnh } from "#lib/api";
+import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, srcSetAnh } from "#lib/api";
 import type { ApiBaiViet } from "#lib/apiTypes";
 import { hoiDapTuMarkdown, markdownSangHtml, mucLuc, ngayViet, phutDoc } from "#lib/baiViet";
 import { nhanMang } from "#lib/seoTrangTinh";
@@ -22,20 +23,21 @@ const BaiVietPage = () => {
   const navigate = useNavigate();
   // Kết quả gắn kèm slug nó thuộc về: đổi sang bài khác thì kết quả cũ tự
   // không khớp nữa, khỏi phải xoá trạng thái trong effect.
-  const [kq, setKq] = useState<{ slug: string; bai: ApiBaiViet | null } | null>(null);
+  // `hong`: "khong-co" = máy chủ trả 404 (noindex), "mang" = tải hỏng (không noindex).
+  const [kq, setKq] = useState<{ slug: string; bai: ApiBaiViet | null; hong?: "khong-co" | "mang" } | null>(null);
 
   useEffect(() => {
     if (!slug) return;
     let huy = false;
-    apiFetch<ApiBaiViet>(`/api/bai-viet/${encodeURIComponent(slug)}`)
+    apiFetchThuLai<ApiBaiViet>(`/api/bai-viet/${encodeURIComponent(slug)}`)
       .then((b) => { if (!huy) setKq({ slug, bai: b }); })
-      .catch(() => { if (!huy) setKq({ slug, bai: null }); });
+      .catch((e: unknown) => { if (!huy) setKq({ slug, bai: null, hong: laKhongTimThay(e) ? "khong-co" : "mang" }); });
     return () => { huy = true; };
   }, [slug]);
 
   const khop = kq?.slug === slug ? kq : null;
   const bai = khop?.bai ?? null;
-  const khongCo = !!khop && !khop.bai;
+  const khongCo = khop?.hong === "khong-co";
   const html = bai?.noiDung ? markdownSangHtml(bai.noiDung) : "";
   const muc = bai?.noiDung ? mucLuc(bai.noiDung) : [];
 
@@ -60,6 +62,7 @@ const BaiVietPage = () => {
   };
 
   if (khongCo) return <NotFoundPage />;
+  if (khop?.hong === "mang") return <LoiTaiNoiDung />;
   if (!bai) {
     return (
       <div className="flex min-h-screen items-center justify-center">

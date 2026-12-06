@@ -8,7 +8,8 @@ import {
   RocketLaunchIcon,
   StarIcon,
 } from "@phosphor-icons/react";
-import { apiFetch, resolveAssetUrl, srcSetAnh } from "#lib/api";
+import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, srcSetAnh } from "#lib/api";
+import LoiTaiNoiDung from "#components/molecules/LoiTaiNoiDung";
 import CountUp from "#components/molecules/CountUp";
 import HighlightIcon from "#components/HighlightIcon";
 import { useLanguage, useTranslation, type Lang } from "#i18n";
@@ -71,7 +72,10 @@ const ServicePage: React.FC = () => {
 
   const [service, setService] = useState<ApiService | null>(null);
   const [loading, setLoading] = useState(true);
+  // `error` = tải hỏng vì mạng / máy chủ (báo thử lại, KHÔNG noindex);
+  // `khongCo` = máy chủ trả 404 thật (trang "Không tìm thấy", có noindex).
   const [error, setError] = useState<string | null>(null);
+  const [khongCo, setKhongCo] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   // Mount animation for the hero — flips on after first paint so the
   // staggered fade-up transitions actually play.
@@ -122,14 +126,17 @@ const ServicePage: React.FC = () => {
   useEffect(() => {
     if (!projectSlug) return;
     let huy = false;
-    apiFetch<{ serviceSlug: string | null; serviceId: string }>(
+    apiFetchThuLai<{ serviceSlug: string | null; serviceId: string }>(
       `/api/projects/by-slug/${encodeURIComponent(projectSlug)}`,
     )
       .then((r) => {
         if (!huy) setKhoaDichVuTuDuAn(r.serviceSlug || r.serviceId);
       })
-      .catch((err: Error) => {
-        if (!huy) { setError(err.message); setLoading(false); }
+      .catch((err: unknown) => {
+        if (huy) return;
+        if (laKhongTimThay(err)) setKhongCo(true);
+        else setError(err instanceof Error ? err.message : "Không tải được");
+        setLoading(false);
       });
     return () => { huy = true; };
   }, [projectSlug]);
@@ -152,9 +159,14 @@ const ServicePage: React.FC = () => {
   useEffect(() => {
     if (!khoaDichVu) return;
     setLoading(true);
-    apiFetch<ApiService>(`/api/services/${encodeURIComponent(khoaDichVu)}`)
+    setError(null);
+    setKhongCo(false);
+    apiFetchThuLai<ApiService>(`/api/services/${encodeURIComponent(khoaDichVu)}`)
       .then(setService)
-      .catch((err: Error) => setError(err.message))
+      .catch((err: unknown) => {
+        if (laKhongTimThay(err)) setKhongCo(true);
+        else setError(err instanceof Error ? err.message : "Không tải được");
+      })
       .finally(() => setLoading(false));
   }, [khoaDichVu]);
 
@@ -193,7 +205,11 @@ const ServicePage: React.FC = () => {
     );
   }
 
-  if (error || !service) {
+  // Tải hỏng (không phải 404): KHÔNG được rơi xuống nhánh noindex bên dưới —
+  // Googlebot gặp đúng nhịp máy chủ chập là gỡ trang dịch vụ khỏi Google.
+  if (error && !khongCo) return <LoiTaiNoiDung />;
+
+  if (khongCo || !service) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
         {/*

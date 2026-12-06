@@ -2,10 +2,11 @@ import Seo from "#components/Seo";
 import Reveal from "#components/Reveal";
 import CaseStudyBlock from "#components/molecules/CaseStudyBlock";
 import KhungXemAnh from "#components/molecules/KhungXemAnh";
+import LoiTaiNoiDung from "#components/molecules/LoiTaiNoiDung";
 import MediaPlayer from "#components/molecules/MediaPlayer";
 import CTASection from "#components/organisms/CTASection";
 import { useLanguage, useTranslation } from "#i18n";
-import { apiFetch, resolveAssetUrl, srcSetAnh } from "#lib/api";
+import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, srcSetAnh } from "#lib/api";
 import type { ApiProject, ApiService } from "#lib/apiTypes";
 import { mapCaseStudy } from "#hooks/useProjects";
 import { kichThuocVideo } from "#lib/kichThuocVideo";
@@ -47,6 +48,8 @@ const ProjectPage = () => {
   const t = useTranslation();
   const [service, setService] = useState<ApiService | null>(null);
   const [khongCo, setKhongCo] = useState(false);
+  // Tải hỏng vì mạng / máy chủ (không phải 404): báo thử lại, KHÔNG noindex.
+  const [taiHong, setTaiHong] = useState(false);
   // Khổ thật của video (B1). undefined = đang đọc, null = không đọc được → khung
   // theo ô dọc/ngang trong Portal như cũ.
   const [khoVideo, setKhoVideo] = useState<{ src: string; kho: { w: number; h: number } | null } | null>(null);
@@ -57,14 +60,19 @@ const ProjectPage = () => {
     let huy = false;
     setService(null);
     setKhongCo(false);
+    setTaiHong(false);
     // Hỏi dự án thuộc mảng nào, rồi lấy cả mảng: dữ liệu dự án nằm trong đó, và
     // phần "dự án cùng mảng" cũng cần nó.
-    apiFetch<{ serviceSlug: string | null; serviceId: string }>(
+    apiFetchThuLai<{ serviceSlug: string | null; serviceId: string }>(
       `/api/projects/by-slug/${encodeURIComponent(projectSlug)}`,
     )
-      .then((r) => apiFetch<ApiService>(`/api/services/${encodeURIComponent(r.serviceSlug || r.serviceId)}`))
+      .then((r) => apiFetchThuLai<ApiService>(`/api/services/${encodeURIComponent(r.serviceSlug || r.serviceId)}`))
       .then((s) => { if (!huy) setService(s); })
-      .catch(() => { if (!huy) setKhongCo(true); });
+      .catch((e: unknown) => {
+        if (huy) return;
+        if (laKhongTimThay(e)) setKhongCo(true);
+        else setTaiHong(true);
+      });
     return () => { huy = true; };
   }, [projectSlug]);
 
@@ -93,6 +101,7 @@ const ProjectPage = () => {
 
   // Không có dự án này (đổi tên, đã xoá): trang "Không tìm thấy" có noindex.
   if (khongCo || (service && !duAn)) return <NotFoundPage />;
+  if (taiHong) return <LoiTaiNoiDung />;
 
   if (!service || !duAn || (video && khoVideo?.src !== video)) {
     return (

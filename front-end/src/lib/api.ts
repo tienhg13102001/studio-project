@@ -111,6 +111,33 @@ export async function apiFetch<T>(path: string): Promise<T> {
   return promise;
 }
 
+/**
+ * Máy chủ trả 404 thật — bài, dự án hay dịch vụ này không tồn tại.
+ *
+ * Phải tách khỏi lỗi mạng / máy chủ chập (5xx, quá 10 giây): chỉ 404 mới được
+ * đặt noindex. Trước 06/12/2026 mọi lỗi đều bị coi là "không có trang" → khai
+ * noindex. Googlebot chạy JavaScript đúng lúc API hụt một nhịp là gỡ trang khỏi
+ * Google (vụ /bai-viet: Search Console báo "noindex" dù trang có 20 bài).
+ */
+export function laKhongTimThay(e: unknown): boolean {
+  return axios.isAxiosError(e) && e.response?.status === 404;
+}
+
+/**
+ * Như apiFetch nhưng hụt vì mạng / máy chủ thì tự gọi lại 1 lần sau 1,2 giây.
+ * 404 thì thôi, gọi lại cũng vậy. Dùng cho trang công khai mà Google đọc.
+ */
+export async function apiFetchThuLai<T>(path: string): Promise<T> {
+  try {
+    return await apiFetch<T>(path);
+  } catch (e) {
+    if (laKhongTimThay(e)) throw e;
+    await new Promise((r) => setTimeout(r, 1200));
+    // apiFetch đã tự xoá bản hỏng khỏi bộ đệm nên lần này gọi máy chủ thật.
+    return apiFetch<T>(path);
+  }
+}
+
 // Drop a cached entry so the next apiFetch(path) re-hits the server.
 export function invalidateApiCache(path: string) {
   fetchCache.delete(path);
