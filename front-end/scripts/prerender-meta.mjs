@@ -651,6 +651,26 @@ function rutGonDichVu(sv, giuDuAn) {
   return giuDuAn ? { ...sv, faqs: [], highlights: [], projects } : { ...sv, projects };
 }
 
+/**
+ * Khối "Dự án <mảng> khác": 6 dự án ĐỨNG SAU dự án đang xem, hết danh sách thì
+ * vòng lại đầu (đợt AD, mục S1). Trước đây lấy 6 dự án đầu mảng nên 29/71 dự án
+ * không được trang dự án nào trỏ tới. Giữ y hệt `duAnCungMang` trong
+ * src/pages/ProjectPage.tsx (giao diện sau JavaScript phải ra cùng danh sách).
+ * @template {{id: string, slug?: string}} T
+ * @param {T[]} ds
+ * @param {string} idHienTai
+ * @param {number} [n]
+ * @returns {T[]}
+ */
+function duAnCungMang(ds, idHienTai, n = 6) {
+  const coTen = ds.filter((x) => x.slug);
+  const viTri = coTen.findIndex((x) => x.id === idHienTai);
+  if (viTri < 0) return coTen.slice(0, n);
+  const ra = [];
+  for (let i = 1; i < coTen.length && ra.length < n; i++) ra.push(coTen[(viTri + i) % coTen.length]);
+  return ra;
+}
+
 async function ganDuLieuSan(route) {
   const { api, duAn } = duongApiTheoTrang(route.path);
   const duLieu = {};
@@ -1112,9 +1132,8 @@ async function detailRoutes() {
     // ProjectPage.tsx (src/data/seo-trang-tinh.json, khoá _nhanMang).
     const nhan = SEO_TINH._nhanMang?.[serviceSlug] ?? "";
 
-    // Khối "Dự án <mảng> khác": giống hệt `cungMang` của ProjectPage.tsx — bỏ chính
-    // nó và dự án chưa có tên đường dẫn, lấy 6 cái đầu.
-    const cungMang = (duAnCuaMang.get(serviceId) ?? []).filter((x) => x.id !== p.id && x.slug).slice(0, 6);
+    // Khối "Dự án <mảng> khác": giống hệt `cungMang` của ProjectPage.tsx.
+    const cungMang = duAnCungMang(duAnCuaMang.get(serviceId) ?? [], p.id);
     routes.push({
       path: p.slug ? `/du-an/${p.slug}` : `/service/${serviceSlug || serviceId}/${p.id}`,
       title: nhan ? `${tieuDe} · ${nhan}` : tieuDe,

@@ -67,6 +67,22 @@ function duAnGhiSan(projectSlug?: string): { service: ApiService | null; khoVide
   return { service, khoVideo: { src, kho }, duongDichVu };
 }
 
+/**
+ * 6 dự án cùng mảng ĐỨNG SAU dự án đang xem, hết danh sách thì vòng lại đầu
+ * (đợt AD, mục S1). Trước đây mọi trang đều lấy 6 dự án đầu mảng, nên 29/71 dự
+ * án (L'Officiel, Parasola, VinFast…) không được trang dự án nào trỏ tới. Xoay
+ * vòng thì dự án nào có tên đường dẫn cũng nhận link từ tới 6 dự án khác.
+ * Giữ y hệt hàm cùng tên trong scripts/prerender-meta.mjs (HTML dựng sẵn).
+ */
+function duAnCungMang<T extends { id: string; slug?: string }>(ds: T[], idHienTai: string, n = 6): T[] {
+  const coTen = ds.filter((x) => x.slug);
+  const viTri = coTen.findIndex((x) => x.id === idHienTai);
+  if (viTri < 0) return coTen.slice(0, n);
+  const ra: T[] = [];
+  for (let i = 1; i < coTen.length && ra.length < n; i++) ra.push(coTen[(viTri + i) % coTen.length]);
+  return ra;
+}
+
 const ProjectPage = () => {
   const { projectSlug } = useParams<{ projectSlug: string }>();
   const { lang, dd } = useLanguage();
@@ -171,7 +187,7 @@ const ProjectPage = () => {
       : `Dự án ${duAn.title.trim()} do Bee Z Production thực hiện — ${tenMang.toLocaleLowerCase(lang)}.`
   ).slice(0, 160);
   const ngayDang = ngayDangVideo(video);
-  const cungMang = service.projects.filter((p) => p.id !== duAn.id && p.slug).slice(0, 6);
+  const cungMang = duAnCungMang(service.projects, duAn.id);
   // Khung theo khổ THẬT của video (đợt V, mục B1): 9 dự án khai "dọc" trong Portal
   // nhưng video ngang (Genfest, Hải & Hằng…), Sync Fest thì ngược lại. Không sửa
   // ô Portal vì nó còn xếp thẻ vào dải dọc/ngang ở trang chủ. Chưa có video hoặc

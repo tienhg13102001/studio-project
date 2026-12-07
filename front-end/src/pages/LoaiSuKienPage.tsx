@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon, PlayIcon, PlusIcon, RocketLaunchIcon } from "@phosphor-icons/react";
 import Reveal from "#components/Reveal";
@@ -11,6 +11,7 @@ import { useProjects } from "#hooks/useProjects";
 import { useBaiViet } from "#hooks/useBaiViet";
 import { resolveAssetUrl, srcSetAnh } from "#lib/api";
 import { localized } from "#lib/localized";
+import { giuLienCum, phuDeLapTen } from "#lib/hienThiChu";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "#lib/structuredData";
 import { LOAI_SU_KIEN, SLUG_DICH_VU_SU_KIEN as SLUG_DICH_VU, TRANG_SU_KIEN as TRANG } from "#lib/trangSuKien";
 
@@ -104,21 +105,21 @@ const LoaiSuKienPage = () => {
               loại sự kiện khác và trang dịch vụ đầy đủ. */}
           <Link
             to={`/service/${SLUG_DICH_VU}`}
-            className="text-muted-foreground hover:text-primary -my-3 mb-3 inline-flex min-h-11 items-center gap-1.5 py-3 text-sm transition-colors"
+            className="text-foreground/85 hover:text-primary -my-3 mb-3 inline-flex min-h-11 items-center gap-1.5 py-3 text-sm transition-colors"
           >
             <ArrowLeftIcon size={14} />
             {TEN_DICH_VU}
           </Link>
           <h1 className="text-foreground text-4xl font-bold tracking-tight text-balance md:text-6xl">
-            {trang.h1}
+            {giuLienCum(trang.h1)}
             {/* Dấu phẩy ẩn: chữ H1 máy đọc thành "…hội nghị, hội thảo…" — khớp từng chữ
                 với H1 trong bản dựng sẵn (scripts/prerender-meta.mjs). */}
             <span className="sr-only">, </span>
             <span className="from-primary via-chart-2 to-chart-4 mt-1 block bg-linear-to-r bg-clip-text text-3xl text-transparent text-balance md:text-5xl">
-              {trang.dongVang}
+              {giuLienCum(trang.dongVang)}
             </span>
           </h1>
-          <p className="text-muted-foreground mx-auto mt-6 max-w-2xl text-base leading-relaxed md:text-lg">
+          <p className="text-muted-foreground mx-auto mt-6 line-clamp-3 max-w-2xl text-base leading-relaxed md:line-clamp-none md:text-lg">
             {trang.moDau}
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -129,7 +130,9 @@ const LoaiSuKienPage = () => {
               <RocketLaunchIcon size={18} weight="fill" />
               {t.service.startProject}
             </Button>
-            {duAn.length > 0 && (
+            {/* Hiện ngay từ lần vẽ đầu theo danh sách cố định (không chờ /api/projects),
+                để nút không bật ra muộn đẩy cả trang xuống 58px (mục AC2-06). */}
+            {trang.duAn.length > 0 && (
               <Button variant="outline" asChild className="h-auto min-h-11 gap-2 rounded-xl px-6 py-3 text-sm font-semibold">
                 {/* Cuộn mà không để lại mốc "#du-an" trong lịch sử — như nút ở trang dịch vụ (đợt V, B5). */}
                 <a
@@ -151,12 +154,20 @@ const LoaiSuKienPage = () => {
       {/* ── Giá tham khảo ── */}
       <section className="mx-auto max-w-3xl px-6 py-10">
         <Reveal>
-          <h2 className="text-foreground mb-6 text-2xl font-bold md:text-3xl">Giá tham khảo</h2>
+          <h2 className="text-foreground mb-6 text-2xl font-bold text-balance md:text-3xl">Giá tham khảo</h2>
           <dl className="border-border bg-card divide-border divide-y rounded-2xl border">
             {trang.gia.dong.map((d) => (
-              <div key={d.ten} className="grid gap-1 px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-6">
+              <div key={d.ten} className="grid gap-1 px-5 py-3.5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] sm:gap-6">
                 <dt className="text-muted-foreground text-sm">{d.ten}</dt>
-                <dd className="text-foreground text-sm font-semibold tabular-nums">{d.gia}</dd>
+                <dd className="text-foreground text-[15px] font-semibold tabular-nums sm:text-sm">
+                  {/* Chỉ xuống dòng ở dấu "·": "14.000.000đ | một ngày" đọc thành hai giá (AC2-01). */}
+                  {d.gia.split(" · ").map((g, i) => (
+                    <Fragment key={i}>
+                      {i > 0 && " · "}
+                      <span className="whitespace-nowrap">{g}</span>
+                    </Fragment>
+                  ))}
+                </dd>
               </div>
             ))}
           </dl>
@@ -168,8 +179,8 @@ const LoaiSuKienPage = () => {
       {trang.muc.map((m) => (
         <section key={m.h} className="mx-auto max-w-3xl px-6 py-8">
           <Reveal>
-            <h2 className="text-foreground mb-4 text-2xl font-bold md:text-3xl">{m.h}</h2>
-            <div className="text-muted-foreground flex flex-col gap-4 text-base leading-relaxed">
+            <h2 className="text-foreground mb-4 text-2xl font-bold text-balance md:text-3xl">{m.h}</h2>
+            <div className="text-muted-foreground flex max-w-[38rem] flex-col gap-4 text-base leading-relaxed">
               {m.p?.map((x) => <p key={x}>{x}</p>)}
               {m.y && (
                 <ul className="flex flex-col gap-3">
@@ -189,14 +200,14 @@ const LoaiSuKienPage = () => {
       {duAn.length > 0 && (
         <section id="du-an" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
           <Reveal>
-            <h2 className="text-foreground mb-10 text-center text-3xl font-bold">Dự án Bee Z đã làm</h2>
+            <h2 className="text-foreground mb-10 text-center text-2xl font-bold text-balance md:text-3xl">Dự án Bee Z đã làm</h2>
           </Reveal>
           <div className="flex flex-wrap justify-center gap-4">
             {duAn.map((p, i) => (
               <Reveal
                 key={p.id}
                 delay={i * 60}
-                className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/5)]"
+                className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-5rem)/6)]"
               >
                 <Link
                   to={`/du-an/${p.slug}`}
@@ -205,7 +216,7 @@ const LoaiSuKienPage = () => {
                   <img
                     src={resolveAssetUrl(p.thumbnailImage)}
                     srcSet={srcSetAnh(resolveAssetUrl(p.thumbnailImage))}
-                    sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+                    sizes="(min-width: 1024px) 17vw, (min-width: 640px) 33vw, 50vw"
                     alt={p.title}
                     loading="lazy"
                     decoding="async"
@@ -214,7 +225,9 @@ const LoaiSuKienPage = () => {
                   <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/15 to-transparent" />
                   <div className="absolute right-0 bottom-0 left-0 p-3">
                     <p className="line-clamp-2 text-sm font-semibold text-white">{p.title.trim()}</p>
-                    <p className="line-clamp-1 text-xs text-white/70">{localized(p.subtitle, "vi")}</p>
+                    {!phuDeLapTen(p.title, localized(p.subtitle, "vi")) && (
+                      <p className="line-clamp-1 text-xs text-white/70">{localized(p.subtitle, "vi")}</p>
+                    )}
                   </div>
                 </Link>
               </Reveal>
@@ -226,7 +239,7 @@ const LoaiSuKienPage = () => {
       {/* ── Hỏi–đáp: mở sẵn câu đầu (thường là câu giá) ── */}
       <section className="mx-auto max-w-3xl px-6 py-16">
         <Reveal>
-          <h2 className="text-foreground mb-10 text-center text-3xl font-bold">{t.service.faqTitle}</h2>
+          <h2 className="text-foreground mb-10 text-center text-2xl font-bold text-balance md:text-3xl">{t.service.faqTitle}</h2>
         </Reveal>
         <div className="flex flex-col gap-3">
           {trang.hoiDap.map((x, i) => (
@@ -259,7 +272,7 @@ const LoaiSuKienPage = () => {
       {(bai.length > 0 || loaiKhac.length > 0) && (
         <section className="mx-auto max-w-5xl px-6 py-12">
           <Reveal>
-            <h2 className="text-foreground mb-8 text-2xl font-bold md:text-3xl">Đọc thêm</h2>
+            <h2 className="text-foreground mb-8 text-2xl font-bold text-balance md:text-3xl">Đọc thêm</h2>
           </Reveal>
           <div className="grid gap-4 md:grid-cols-2">
             {bai.map((b, i) => (

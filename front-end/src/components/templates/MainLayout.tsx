@@ -46,8 +46,8 @@ const MainLayout: React.FC<Props> = () => {
       </div>
       <Footer />
       {/* Chừa chỗ cho thanh liên hệ đáy màn hình trên điện thoại, để nó không
-          che dòng cuối của chân trang. */}
-      <div aria-hidden="true" className="h-20 md:hidden" />
+          che dòng cuối của chân trang. Cùng mốc lg với thanh. */}
+      <div aria-hidden="true" className="h-20 lg:hidden" />
       <FloatingZalo />
       <ThanhLienHeDiDong />
       {/* Chỉ trang cho khách, không có ở Portal (Portal dùng layout riêng). */}

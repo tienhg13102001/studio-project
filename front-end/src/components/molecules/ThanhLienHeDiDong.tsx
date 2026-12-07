@@ -3,7 +3,7 @@ import { useLanguage } from "#i18n";
 import { ChatCircleDotsIcon, FilePdfIcon, PhoneIcon } from "@phosphor-icons/react";
 
 /**
- * Thanh liên hệ cố định ở đáy màn hình, CHỈ trên điện thoại (dưới 768px).
+ * Thanh liên hệ cố định ở đáy màn hình, CHỈ trên điện thoại và máy tính bảng dọc (dưới 1024px).
  *
  * VÌ SAO (Hoàn duyệt 24/11/2026): trên điện thoại màn đầu không có nút gọi, nút
  * Zalo nổi thì che chữ ở góc. Trang /bang-gia đã có sẵn thanh "Chat Zalo · Gọi
@@ -22,10 +22,12 @@ export default function ThanhLienHeDiDong() {
   const nut =
     "focus-visible:ring-primary flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none";
 
+  // Mốc lg chứ không md (AC2-09): iPad dọc 768px dùng bong bóng Zalo thì bong bóng
+  // nằm trọn trong cột chữ, đè lên chữ ở 26–40% vị trí cuộn.
   return (
     <nav
       aria-label="Liên hệ nhanh"
-      className="bg-background/90 border-border fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t px-3 pt-2 backdrop-blur-md md:hidden"
+      className="bg-background/90 border-border fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t px-3 pt-2 backdrop-blur-md lg:hidden"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom, 0px))" }}
     >
       {zalo && (

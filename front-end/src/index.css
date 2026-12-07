@@ -474,8 +474,10 @@
 
 /*
   Thân bài viết (/bai-viet/<tên>) — HTML sinh từ Markdown nên không gắn được lớp
-  Tailwind vào từng thẻ; định kiểu theo thẻ con ở đây. Cỡ chữ 17px, dòng ~68
-  ký tự: bài dài 1.500 chữ, đọc trên điện thoại phải thoải mái.
+  Tailwind vào từng thẻ; định kiểu theo thẻ con ở đây. Cỡ chữ 17px: bài dài
+  1.500 chữ, đọc trên điện thoại phải thoải mái. Đoạn văn chặn 38rem (~70 ký
+  tự/dòng trên máy tính, đợt AD mục AC2-10: cột 720px từng ra 81–85 ký tự);
+  tiêu đề, bảng, ảnh vẫn rộng hết cột.
 */
 .bai-viet {
   font-size: 1.0625rem;
@@ -484,6 +486,10 @@
 }
 .bai-viet > * + * {
   margin-top: 1.1em;
+}
+.bai-viet p,
+.bai-viet li {
+  max-width: 38rem;
 }
 .bai-viet h2 {
   margin-top: 2.2em;
@@ -499,6 +505,8 @@
   line-height: 1.35;
   font-weight: 700;
   color: var(--color-foreground);
+  /* Câu hỏi hỏi–đáp từng rớt 1 chữ xuống dòng cuối trên điện thoại (AC2-03). */
+  text-wrap: balance;
 }
 .bai-viet strong {
   color: var(--color-foreground);
@@ -597,8 +605,9 @@
   }
   .bai-viet td::before {
     content: attr(data-label);
-    flex: 0 1 auto;
-    max-width: 55%;
+    /* Không co: nhãn từng bị ép còn 1 chữ/dòng ("Độ | dài") khi ô giá trị dài (AC2-02). */
+    flex: 0 0 auto;
+    max-width: 45%;
     text-align: left;
     font-size: 0.875rem;
     color: var(--color-muted-foreground);

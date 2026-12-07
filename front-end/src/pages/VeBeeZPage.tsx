@@ -83,7 +83,8 @@ const VeBeeZPage = () => {
               {D.dongVang}
             </span>
           </h1>
-          <p className="text-muted-foreground mx-auto mt-6 max-w-2xl text-base leading-relaxed md:text-lg">{D.moDau}</p>
+          {/* Điện thoại gọn 3 dòng như trang dịch vụ (AC2-04): đoạn 7 dòng đẩy nút báo giá xuống tận đáy màn đầu. */}
+          <p className="text-muted-foreground mx-auto mt-6 line-clamp-3 max-w-2xl text-base leading-relaxed md:line-clamp-none md:text-lg">{D.moDau}</p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Button
               onClick={() => navigate("/contact")}
@@ -105,12 +106,12 @@ const VeBeeZPage = () => {
       {/* ── Thông tin doanh nghiệp: dạng bảng hai cột cho người đọc lướt và cho máy trích ── */}
       <section className="mx-auto max-w-3xl px-6 py-8">
         <Reveal>
-          <h2 className="text-foreground mb-6 text-2xl font-bold md:text-3xl">Thông tin doanh nghiệp</h2>
+          <h2 className="text-foreground mb-6 text-2xl font-bold text-balance md:text-3xl">Thông tin doanh nghiệp</h2>
           <dl className="border-border bg-card divide-border divide-y rounded-2xl border">
             {D.thongTin.map((x) => (
               <div key={x.k} className="grid gap-1 px-5 py-3.5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] sm:gap-6">
                 <dt className="text-muted-foreground text-sm">{x.k}</dt>
-                <dd className="text-foreground text-sm font-semibold">{x.v}</dd>
+                <dd className="text-foreground text-[15px] font-semibold sm:text-sm">{x.v}</dd>
               </div>
             ))}
           </dl>
@@ -120,8 +121,9 @@ const VeBeeZPage = () => {
       {D.muc.map((m) => (
         <section key={m.h} className="mx-auto max-w-3xl px-6 py-8">
           <Reveal>
-            <h2 className="text-foreground mb-4 text-2xl font-bold md:text-3xl">{m.h}</h2>
-            <div className="text-muted-foreground flex flex-col gap-4 text-base leading-relaxed">
+            <h2 className="text-foreground mb-4 text-2xl font-bold text-balance md:text-3xl">{m.h}</h2>
+            {/* ~70 ký tự/dòng trên máy tính (AC2-10); tiêu đề giữ bề ngang cũ. */}
+            <div className="text-muted-foreground flex max-w-[38rem] flex-col gap-4 text-base leading-relaxed">
               {m.p?.map((x) => <p key={x}>{x}</p>)}
               {m.y && (
                 <ul className="flex flex-col gap-3">
@@ -146,8 +148,8 @@ const VeBeeZPage = () => {
       {/* ── Khách đã làm: chữ thường, không viên thuốc (đợt V, P1 bỏ viên thuốc) ── */}
       <section className="mx-auto max-w-3xl px-6 py-8">
         <Reveal>
-          <h2 className="text-foreground mb-4 text-2xl font-bold md:text-3xl">Khách hàng đã làm</h2>
-          <ul className="text-foreground columns-2 gap-6 text-sm leading-7 sm:columns-3">
+          <h2 className="text-foreground mb-4 text-2xl font-bold text-balance md:text-3xl">Khách hàng đã làm</h2>
+          <ul className="text-foreground columns-2 gap-6 text-[15px] leading-7 sm:columns-3 sm:text-sm">
             {D.khach.thuongHieu.map((k) => (
               <li key={k} className="break-inside-avoid">{k}</li>
             ))}
@@ -163,7 +165,7 @@ const VeBeeZPage = () => {
 
       <section className="mx-auto max-w-3xl px-6 py-16">
         <Reveal>
-          <h2 className="text-foreground mb-10 text-center text-3xl font-bold">{t.service.faqTitle}</h2>
+          <h2 className="text-foreground mb-10 text-center text-2xl font-bold text-balance md:text-3xl">{t.service.faqTitle}</h2>
         </Reveal>
         <div className="flex flex-col gap-3">
           {D.hoiDap.map((x, i) => (

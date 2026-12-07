@@ -23,6 +23,7 @@ import { Button } from "#components/ui/button";
 import ProjectDetail from "#components/organisms/ProjectDetail";
 import type { ApiProject, ApiService } from "#lib/apiTypes";
 import { duongDanDichVu, duongDanDuAn } from "#lib/urls";
+import { phuDeLapTen } from "#lib/hienThiChu";
 import { mapCaseStudy, type ProjectDisplay } from "#hooks/useProjects";
 import CTASection from "#components/organisms/CTASection";
 import BaiVietLienQuan from "#components/organisms/BaiVietLienQuan";
@@ -592,8 +593,11 @@ const ServicePage: React.FC = () => {
 
                   <div className="absolute right-0 bottom-0 left-0 p-3">
                     <p className="line-clamp-2 text-sm font-semibold text-white">{f.title}</p>
-                    {/* Một dòng thôi: trên điện thoại mô tả dài từng phủ kín cả ảnh. */}
-                    <p className="line-clamp-1 text-xs text-white/70">{localized(f.subtitle, lang)}</p>
+                    {/* Một dòng thôi: trên điện thoại mô tả dài từng phủ kín cả ảnh.
+                        Phụ đề chỉ lặp lại tên thì bỏ (AC2-11). */}
+                    {!phuDeLapTen(f.title, localized(f.subtitle, lang)) && (
+                      <p className="line-clamp-1 text-xs text-white/70">{localized(f.subtitle, lang)}</p>
+                    )}
                   </div>
                 </button>
               </Reveal>

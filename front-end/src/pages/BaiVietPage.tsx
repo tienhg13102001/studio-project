@@ -158,13 +158,14 @@ const BaiVietPage = () => {
           aria-label={en ? "Breadcrumb" : "Đường dẫn"}
           className="text-muted-foreground mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"
         >
+          {/* Vùng bấm cao 44px mà nhìn không đổi (-my-3 bù py-3), như link quay về ở trang sự kiện (AC2-07). */}
           {en ? (
-            <Link to="/en" className="hover:text-primary transition-colors">Home</Link>
+            <Link to="/en" className="hover:text-primary -my-3 inline-flex min-h-11 items-center py-3 transition-colors">Home</Link>
           ) : (
             <>
-              <Link to="/" className="hover:text-primary transition-colors">Trang chủ</Link>
+              <Link to="/" className="hover:text-primary -my-3 inline-flex min-h-11 items-center py-3 transition-colors">Trang chủ</Link>
               <span aria-hidden="true">/</span>
-              <Link to="/bai-viet" className="hover:text-primary transition-colors">Bài viết</Link>
+              <Link to="/bai-viet" className="hover:text-primary -my-3 inline-flex min-h-11 items-center py-3 transition-colors">Bài viết</Link>
             </>
           )}
         </nav>
@@ -202,7 +203,7 @@ const BaiVietPage = () => {
                 <li key={m.id}>
                   <a
                     href={`#${m.id}`}
-                    className="text-foreground/80 hover:text-primary block py-1.5 text-[15px] leading-snug transition-colors"
+                    className="text-foreground/80 hover:text-primary block py-2.5 text-[15px] leading-snug transition-colors"
                   >
                     {m.chu}
                   </a>
@@ -218,10 +219,10 @@ const BaiVietPage = () => {
         {bai.dichVu && (
           <Link
             to={en ? `/en/service/${bai.dichVu}` : `/service/${bai.dichVu}`}
-            className="border-border hover:border-primary/50 group mt-14 flex items-center justify-between gap-4 rounded-xl border p-5 transition-colors"
+            className="border-border hover:border-primary/50 group bg-card mt-14 flex items-center justify-between gap-4 rounded-2xl border p-6 transition-colors"
           >
             <span>
-              <span className="text-muted-foreground block text-xs tracking-wide uppercase">{en ? "Related service" : "Dịch vụ liên quan"}</span>
+              <span className="text-muted-foreground block text-xs">{en ? "Related service" : "Dịch vụ liên quan"}</span>
               <span className="text-foreground mt-1 block text-lg font-semibold">
                 {nhan || (en ? "View service" : "Xem dịch vụ")}
               </span>
