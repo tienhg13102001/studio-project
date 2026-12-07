@@ -387,7 +387,8 @@ function duLieuCoCauTruc(route) {
     khoi.push({
       "@context": "https://schema.org",
       "@type": "BlogPosting",
-      headline: route.title,
+      // Tên bài (H1), không phải tiêu đề cho Google — giống BaiVietPage.tsx.
+      headline: route.tieuDeBai || route.title,
       description: route.description,
       url,
       mainEntityOfPage: url,
@@ -404,7 +405,7 @@ function duLieuCoCauTruc(route) {
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE + "/" },
         { "@type": "ListItem", position: 2, name: "Bài viết", item: SITE + "/bai-viet" },
-        { "@type": "ListItem", position: 3, name: route.title, item: url },
+        { "@type": "ListItem", position: 3, name: route.tieuDeBai || route.title, item: url },
       ],
     });
     // Mục "Câu hỏi thường gặp" của bài (đợt N, 01/12/2026) — y hệt BaiVietPage.tsx.
@@ -1172,7 +1173,11 @@ const loiKhachCho = ({ idDichVu, noiBat }, lang) =>
     .filter((x) => x.loi.trim());
 const routeBaiViet = dsBai.map((b) => ({
   path: `/bai-viet/${b.slug}`,
-  title: b.tieuDe,
+  // Tiêu đề riêng cho Google (Portal → Bài viết, đợt AB 07/12/2026) dùng nguyên văn,
+  // không thêm đuôi. Khớp BaiVietPage.tsx; H1 trong noiDungHtml vẫn là tieuDe.
+  title: b.tieuDeSeo?.trim() || b.tieuDe,
+  khongThemDuoi: Boolean(b.tieuDeSeo?.trim()),
+  tieuDeBai: b.tieuDe,
   description: trim(b.moTa || b.tieuDe),
   image: b.anhBia || undefined,
   loai: "bai-viet",

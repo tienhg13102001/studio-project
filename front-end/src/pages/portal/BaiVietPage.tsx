@@ -46,6 +46,7 @@ const KHONG_GAN = "__none__";
 
 type Form = {
   tieuDe: string;
+  tieuDeSeo: string;
   slug: string;
   moTa: string;
   anhBia: string;
@@ -53,9 +54,10 @@ type Form = {
   noiDung: string;
 };
 
-const formTrong = (): Form => ({ tieuDe: "", slug: "", moTa: "", anhBia: "", dichVu: KHONG_GAN, noiDung: "" });
+const formTrong = (): Form => ({ tieuDe: "", tieuDeSeo: "", slug: "", moTa: "", anhBia: "", dichVu: KHONG_GAN, noiDung: "" });
 const toForm = (b: ApiBaiViet): Form => ({
   tieuDe: b.tieuDe,
+  tieuDeSeo: b.tieuDeSeo ?? "",
   slug: b.slug,
   moTa: b.moTa ?? "",
   anhBia: b.anhBia ?? "",
@@ -113,6 +115,7 @@ export default function BaiVietPortalPage() {
 
   const luu = async (trangThai?: "nhap" | "dang") => {
     if (!form.tieuDe.trim()) return setLoi("Thiếu tiêu đề.");
+    if (form.tieuDeSeo.trim().length > 70) return setLoi("Tiêu đề trên Google dài quá 70 ký tự.");
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug)) {
       return setLoi("Đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch nối.");
     }
@@ -121,6 +124,7 @@ export default function BaiVietPortalPage() {
     try {
       const body = {
         tieuDe: form.tieuDe,
+        tieuDeSeo: form.tieuDeSeo,
         slug: form.slug,
         moTa: form.moTa,
         anhBia: form.anhBia,
@@ -174,6 +178,9 @@ export default function BaiVietPortalPage() {
   if (dangSua || taoMoi) {
     const daDang = dangSua?.trangThai === "dang";
     const doDaiMoTa = form.moTa.trim().length;
+    const doDaiSeo = form.tieuDeSeo.trim().length;
+    // Thứ Google thật sự nhận khi ô tiêu đề Google để trống.
+    const tieuDeGoogleMacDinh = `${form.tieuDe.trim() || "Tiêu đề bài"} — Bee Z Production`;
     return (
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center gap-3">
@@ -204,9 +211,22 @@ export default function BaiVietPortalPage() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
-            <Label>Tiêu đề (cũng là tiêu đề trên Google)</Label>
+            <Label>Tiêu đề bài (chữ to đầu bài)</Label>
             <Input value={form.tieuDe} onChange={(e) => set("tieuDe", e.target.value)} placeholder="Quay hội nghị cần mấy máy quay?" />
-            <p className="text-foreground/40 mt-1 text-xs">{form.tieuDe.trim().length} ký tự · nên dưới 60</p>
+            <p className="text-foreground/40 mt-1 text-xs">{form.tieuDe.trim().length} ký tự</p>
+          </div>
+          <div className="md:col-span-2">
+            <Label>Tiêu đề trên Google (không bắt buộc)</Label>
+            <Input
+              value={form.tieuDeSeo}
+              onChange={(e) => set("tieuDeSeo", e.target.value)}
+              placeholder={tieuDeGoogleMacDinh}
+            />
+            <p className={`mt-1 text-xs ${doDaiSeo > 60 ? "text-orange-300" : "text-foreground/40"}`}>
+              {doDaiSeo
+                ? `${doDaiSeo}/60 ký tự · dùng nguyên văn, tự ghi "| Bee Z" ở cuối nếu muốn`
+                : `Để trống thì Google nhận: ${tieuDeGoogleMacDinh} (${tieuDeGoogleMacDinh.length} ký tự; Google chỉ hiện khoảng 60)`}
+            </p>
           </div>
           <div>
             <Label>Đường dẫn</Label>

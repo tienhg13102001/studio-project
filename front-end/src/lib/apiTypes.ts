@@ -250,6 +250,8 @@ export type ApiBaiViet = {
   id: string;
   slug: string;
   tieuDe: string;
+  /** Tiêu đề riêng cho Google, dùng nguyên văn. Trống/thiếu = tiêu đề bài + đuôi. Danh sách công khai không kèm. */
+  tieuDeSeo?: string;
   moTa: string;
   noiDung?: string;
   anhBia: string;

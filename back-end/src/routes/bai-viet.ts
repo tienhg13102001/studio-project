@@ -72,6 +72,12 @@ function doc(b: Record<string, unknown>, tao: boolean): Record<string, unknown> 
     const v = chuoi(b[k]);
     if (v !== undefined) ra[k] = v;
   }
+  // Chặn ở đây để báo lỗi tiếng Việt; để lọt xuống giới hạn của schema thì thành lỗi 500.
+  const tieuDeSeo = chuoi(b["tieuDeSeo"]);
+  if (tieuDeSeo !== undefined) {
+    if (tieuDeSeo.length > 70) throw new RangeError("Tiêu đề trên Google dài quá 70 ký tự");
+    ra["tieuDeSeo"] = tieuDeSeo;
+  }
   if (typeof b["noiDung"] === "string") ra["noiDung"] = b["noiDung"];
   if (b["trangThai"] === "nhap" || b["trangThai"] === "dang") ra["trangThai"] = b["trangThai"];
   return ra;

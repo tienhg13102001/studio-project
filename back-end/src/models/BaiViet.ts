@@ -18,8 +18,17 @@ import { softDeletePlugin, type SoftDeleteModel } from "../lib/softDelete.ts";
 export interface IBaiViet extends Document {
   /** Đường dẫn: /bai-viet/<slug>. Chữ thường không dấu, gạch nối. Đổi là gãy link đã chia sẻ. */
   slug: string;
-  /** Tiêu đề bài, cũng là H1 và <title>. */
+  /** Tiêu đề bài, hiện thành H1. Cũng là <title> khi `tieuDeSeo` trống. */
   tieuDe: string;
+  /**
+   * Tiêu đề riêng cho Google (thẻ <title>), dùng NGUYÊN VĂN, không thêm đuôi
+   * " — Bee Z Production". Để trống = tiêu đề bài + đuôi như cũ.
+   *
+   * VÌ SAO TÁCH: H1 được dài và kể đủ ý, còn Google chỉ hiện khoảng 60 ký tự.
+   * Đo LẦN 2a (07/12/2026): bài TVC 15-30-60 có tiêu đề 87 ký tự, 157 lượt hiển
+   * thị ở vị trí 5,1 mà chỉ 1 lượt nhấp. Giống ô `seoTitle` của Dịch vụ.
+   */
+  tieuDeSeo: string;
   /** Mô tả ngắn cho Google và thẻ chia sẻ (~150 ký tự). */
   moTa: string;
   /** Thân bài, Markdown. */
@@ -47,6 +56,7 @@ const baiVietSchema = new Schema<IBaiViet>(
       maxlength: 120,
     },
     tieuDe: { type: String, required: true, trim: true, maxlength: 200 },
+    tieuDeSeo: { type: String, trim: true, default: "", maxlength: 70 },
     moTa: { type: String, trim: true, default: "", maxlength: 320 },
     noiDung: { type: String, default: "" },
     anhBia: { type: String, trim: true, default: "" },

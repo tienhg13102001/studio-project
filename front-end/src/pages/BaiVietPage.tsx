@@ -79,7 +79,10 @@ const BaiVietPage = () => {
   return (
     <div className="min-h-screen">
       <Seo
-        title={bai.tieuDe}
+        // Có tiêu đề riêng cho Google thì dùng nguyên văn (đã tự ghi "| Bee Z"),
+        // không thì tiêu đề bài + đuôi. PHẢI khớp routeBaiViet trong prerender-meta.mjs.
+        title={bai.tieuDeSeo?.trim() || bai.tieuDe}
+        titleTemplate={!bai.tieuDeSeo?.trim()}
         description={bai.moTa}
         path={duongDan}
         image={anh || undefined}
