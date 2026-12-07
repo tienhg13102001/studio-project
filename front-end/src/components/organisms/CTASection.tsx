@@ -27,7 +27,8 @@ const CTASection = ({ title: tieuDe, subtitle: phuDe, slug }: Props) => {
       <div className="from-primary/10 via-background pointer-events-none absolute inset-0 bg-linear-to-t to-transparent" />
       <div className="relative mx-auto max-w-2xl">
         <Reveal>
-          <h2 className="text-foreground text-3xl font-bold md:text-4xl">
+          {/* Tên đọc đặt ở h2 (ARIA cho phép), các chữ cái bên trong aria-hidden — xem SplitText. */}
+          <h2 className="text-foreground text-3xl font-bold md:text-4xl" aria-label={title || t.service.ctaTitle}>
             <SplitText>{title || t.service.ctaTitle}</SplitText>
           </h2>
           <p className="text-muted-foreground mt-3 text-base">{subtitle || t.service.ctaSubtitle}</p>

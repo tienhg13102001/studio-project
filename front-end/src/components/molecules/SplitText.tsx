@@ -14,10 +14,16 @@ const prefersReduced = () =>
 
 /**
  * Reveals a heading character-by-character (blur + rise) the first time it
- * scrolls into view. Renders an inline wrapper that carries the full accessible
- * label while the per-glyph spans are aria-hidden — so screen readers and SEO
- * still see the whole phrase. Reserve for 1–2 signature headings; the plain
- * `Reveal` covers everything else.
+ * scrolls into view. Reserve for 1–2 signature headings; the plain `Reveal`
+ * covers everything else.
+ *
+ * BÊN GỌI PHẢI đặt `aria-label={cùng câu}` lên thẻ tiêu đề bọc ngoài (h2…): các
+ * chữ cái ở đây đều aria-hidden, không có nhãn đó thì trình đọc màn hình đọc ra
+ * tiêu đề rỗng. (07/12/2026, đợt Z mục Z6) Trước đây nhãn nằm trên `span` này,
+ * mà `span` không có vai trò nên ARIA cấm đặt tên — Lighthouse báo
+ * `aria-prohibited-attr` ở mọi trang. Không dùng span sr-only chép lại câu: chữ
+ * trong DOM thành hai lần ("Có TVC cần sản xuất? Có TVC cần sản xuất?"), Google
+ * đọc DOM sẽ thấy tiêu đề lặp.
  */
 export default function SplitText({ children, className, stagger = 34, delay = 0 }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -61,7 +67,7 @@ export default function SplitText({ children, className, stagger = 34, delay = 0
   let thuTuChu = 0;
 
   return (
-    <span ref={ref} className={className} aria-label={children} style={{ display: "inline-block" }}>
+    <span ref={ref} className={className} style={{ display: "inline-block" }}>
       {doan.map((tu, ti) => {
         // Khoảng trắng giữ nguyên — đây là chỗ DUY NHẤT được phép xuống dòng.
         if (/^\s+$/.test(tu)) {

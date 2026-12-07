@@ -19,9 +19,17 @@ type Props = {
   caseStudy: CaseStudyDisplay;
   /** Bản gọn cho cột hẹp trên điện thoại. */
   compact?: boolean;
+  /**
+   * Bậc tiêu đề của khối. Trang dự án riêng (ProjectPage) đặt khối ngay dưới h1
+   * nên phải là 2; để 3 thì tiêu đề nhảy cóc h1 → h3 (Lighthouse heading-order,
+   * đợt Z mục Z6, 07/12/2026). Hộp dự án nổi trên trang dịch vụ giữ 3.
+   */
+  capTieuDe?: 2 | 3;
 };
 
-const CaseStudyBlock = ({ caseStudy, compact = false }: Props) => {
+const CaseStudyBlock = ({ caseStudy, compact = false, capTieuDe = 3 }: Props) => {
+  const TieuDe = capTieuDe === 2 ? "h2" : "h3";
+  const TieuDeCon = capTieuDe === 2 ? "h3" : "h4";
   const t = useTranslation();
   const nhan = t.project.caseStudy;
 
@@ -35,9 +43,9 @@ const CaseStudyBlock = ({ caseStudy, compact = false }: Props) => {
 
   return (
     <section className={compact ? "mt-6" : "mt-8"}>
-      <h3 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
+      <TieuDe className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
         {nhan.heading}
-      </h3>
+      </TieuDe>
 
       <ol className="flex flex-col gap-4">
         {phan.map((p, i) => (
@@ -48,9 +56,9 @@ const CaseStudyBlock = ({ caseStudy, compact = false }: Props) => {
               <span className="text-primary/70 text-[11px] font-bold tabular-nums">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <h4 className="text-foreground text-xs font-semibold tracking-wide uppercase">
+              <TieuDeCon className="text-foreground text-xs font-semibold tracking-wide uppercase">
                 {p.nhan}
-              </h4>
+              </TieuDeCon>
             </div>
             {/* `whitespace-pre-line` để người quản trị xuống dòng trong Portal thì
                 trên web cũng xuống dòng đúng như vậy. */}

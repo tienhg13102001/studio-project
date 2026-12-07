@@ -219,14 +219,15 @@ const ProjectPage = () => {
           {video ? (
             <MediaPlayer src={video} poster={anhBia} alt={duAn.title.trim()} className="h-full w-full" videoClassName="object-contain" />
           ) : (
-            <img src={anhBia} alt={duAn.title.trim()} className="h-full w-full object-cover" fetchPriority="high" />
+            // srcSet/sizes khớp thẻ tải trước trong prerender-meta.mjs (theTaiTruocAnh).
+            <img src={anhBia} srcSet={srcSetAnh(anhBia)} sizes="100vw" alt={duAn.title.trim()} className="h-full w-full object-cover" fetchPriority="high" />
           )}
         </div>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="min-w-0">
             {caseStudy ? (
-              <CaseStudyBlock caseStudy={caseStudy} />
+              <CaseStudyBlock caseStudy={caseStudy} capTieuDe={2} />
             ) : (
               phuDe && <p className="text-muted-foreground leading-relaxed">{phuDe}</p>
             )}
@@ -302,7 +303,9 @@ const ProjectPage = () => {
                         src={resolveAssetUrl(p.thumbnailImage)}
                         srcSet={srcSetAnh(resolveAssetUrl(p.thumbnailImage))}
                         sizes="(min-width: 768px) 33vw, 50vw"
-                        alt={p.title.trim()}
+                        // Tên dự án đã nằm ngay dưới ảnh trong cùng link: để alt rỗng cho trình
+                        // đọc màn hình khỏi đọc tên hai lần (Lighthouse image-redundant-alt, Z6).
+                        alt=""
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

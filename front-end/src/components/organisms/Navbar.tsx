@@ -91,7 +91,9 @@ const Navbar: React.FC<Props> = () => {
           <Button
             variant="outline"
             className="h-11 lg:h-9"
-            aria-label={lang === "en" ? "Chuyển sang tiếng Việt" : "Switch to English"}
+            // Tên đọc phải CHỨA chữ hiện trên nút ("VI"/"EN") để người dùng giọng nói
+            // gọi đúng nút (Lighthouse label-content-name-mismatch, đợt Z mục Z6).
+            aria-label={lang === "en" ? "EN, chuyển sang tiếng Việt" : "VI, switch to English"}
             onClick={() => setLang(lang === "en" ? "vi" : "en")}
           >
             {lang === "en" ? (

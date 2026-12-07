@@ -10,7 +10,6 @@
  */
 
 export const SITE_URL = "https://www.beezvn.com";
-const SITE_NAME = "Bee Z Production";
 
 /** Bỏ các khoá rỗng để JSON-LD không chứa trường trống. */
 function compact<T extends Record<string, unknown>>(obj: T): T {
@@ -25,18 +24,10 @@ function compact<T extends Record<string, unknown>>(obj: T): T {
  * có một nguồn duy nhất, có sẵn trong HTML thô. Các khối dưới chỉ trỏ tới nó.
  */
 
-/** Ô tìm kiếm của site trong kết quả Google (chỉ khai ở trang chủ). */
-export function websiteSchema() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${SITE_URL}/#website`,
-    url: SITE_URL,
-    name: SITE_NAME,
-    inLanguage: ["vi", "en"],
-    publisher: { "@id": `${SITE_URL}/#organization` },
-  };
-}
+/*
+ * Khối WebSite (tên web trên kết quả Google) cũng đã chuyển vào index.html,
+ * 07/12/2026 đợt Z mục Z4, cùng lý do: một nguồn, có sẵn trong HTML thô.
+ */
 
 /** Một dịch vụ cụ thể (trang /service/:id). */
 export function serviceSchema(input: { name: string; description: string; path: string; image?: string }) {

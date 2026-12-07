@@ -38,7 +38,9 @@ export default function TextType({ text, className, speed = 90, caret = true }: 
   const done = count >= text.length;
 
   return (
-    <span className={className} aria-label={text}>
+    // Chữ đầy đủ nằm ở span sr-only, không đặt aria-label lên span (ARIA cấm, xem SplitText).
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       <span aria-hidden="true">{text.slice(0, count)}</span>
       {caret && (
         <span aria-hidden="true" className={cn("ml-0.5 inline-block", !done && "animate-pulse")}>

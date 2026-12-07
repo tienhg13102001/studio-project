@@ -72,7 +72,8 @@ const WhoWeAre: React.FC = () => {
             <span className="inline-flex w-fit items-center rounded-sm border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-primary">
               {aboutBadge}
             </span>
-            <h2 className="text-foreground text-4xl font-bold leading-tight md:text-5xl">
+            {/* Tên đọc đặt ở h2, các chữ cái bên trong aria-hidden — xem SplitText. */}
+            <h2 className="text-foreground text-4xl font-bold leading-tight md:text-5xl" aria-label={aboutHeading}>
               <SplitText>{aboutHeading}</SplitText>
             </h2>
             <p className="text-muted-foreground text-base leading-relaxed max-w-lg whitespace-pre-line">

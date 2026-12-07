@@ -214,6 +214,42 @@ function absUrl(value) {
   return SITE + (value.startsWith("/api") ? value : `/api/public${value}`);
 }
 
+/**
+ * Thẻ tải trước ảnh lớn đầu trang (đợt Z, mục Z5, Hoàn bấm "Làm" 07/12/2026).
+ *
+ * VÌ SAO: Lighthouse giả lập điện thoại trên web thật 07/12 — ở trang dịch vụ,
+ * bài viết, dự án, ảnh lớn nhất màn đầu (LCP) chỉ được trình duyệt biết tới sau
+ * khi tải xong JS rồi gọi API xong, trễ 2,1–2,4 giây. Dữ liệu ảnh ta có sẵn lúc
+ * dựng, nên ghi luôn `<link rel="preload">` vào HTML để trình duyệt tải ảnh ngay.
+ *
+ * PHẢI KHỚP TỪNG CHỮ với thẻ <img> React vẽ (src, srcset, sizes), lệch là tải hai
+ * lần — tệ hơn không làm:
+ *   dich-vu  → ServicePage ảnh nền màn đầu: srcSetAnh(ảnh dịch vụ), sizes "100vw"
+ *   du-an    → ProjectPage ảnh bìa / ảnh chờ của MediaPlayer: sizes "100vw"
+ *   su-kien  → LoaiSuKienPage ảnh nền: sizes "100vw"
+ *   bai-viet → BaiVietPage ảnh bìa: sizes "(min-width: 768px) 720px, 100vw"
+ * `CO_ANH` và `srcSetAnh` chép từ src/lib/api.ts — đổi bên đó thì đổi cả ở đây.
+ */
+const CO_ANH = [320, 640, 960, 1280];
+function srcSetAnh(url) {
+  const m = url?.match(/\/api\/public\/uploads\/([^/?#]+\.(?:webp|jpe?g|png))$/i);
+  return m ? CO_ANH.map((w) => `/api/anh/${w}/${m[1]} ${w}w`).join(", ") : "";
+}
+const CO_HIEN_ANH = {
+  "dich-vu": "100vw",
+  "du-an": "100vw",
+  "su-kien": "100vw",
+  "bai-viet": "(min-width: 768px) 720px, 100vw",
+};
+function theTaiTruocAnh(route) {
+  const sizes = CO_HIEN_ANH[route.loai];
+  const anh = absUrl(route.image);
+  if (!sizes || !anh) return "";
+  const ss = srcSetAnh(anh);
+  const theoCo = ss ? ` imagesrcset="${esc(ss)}" imagesizes="${sizes}"` : "";
+  return `<link rel="preload" as="image" href="${esc(anh)}"${theoCo} fetchpriority="high" />`;
+}
+
 /** Link tới trang một dự án, cho khối link nội bộ. `tien` = "" (Việt) hoặc "/en". */
 function linkDuAn(p, tien) {
   return { path: `${tien}/du-an/${p.slug}`, title: (p.title || "").trim() };
@@ -546,6 +582,18 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
   if (route.loai === "bai-viet") html = replaceMeta(html, "property", "og:type", "article", "og:type");
 
   html = nhetJsonLd(html, duLieuCoCauTruc(route));
+
+  // Tải trước ảnh đầu trang: đặt ngay sau thẻ viewport, TRƯỚC JS và CSS, để trình
+  // duyệt xếp nó vào hàng tải sớm nhất (xem theTaiTruocAnh).
+  const taiTruoc = theTaiTruocAnh(route);
+  if (taiTruoc) {
+    const vp = /(<meta name="viewport"[^>]*>)/i;
+    if (vp.test(html)) html = html.replace(vp, `$1\n    ${taiTruoc}`);
+    else {
+      console.warn("  ! Bỏ qua tải trước ảnh: không tìm thấy thẻ viewport");
+      warnings++;
+    }
+  }
 
   /**
    * Nhét link nội bộ vào trong `#root`.

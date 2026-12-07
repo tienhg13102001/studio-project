@@ -7,7 +7,6 @@ import ProductGallery from "#components/organisms/ProductGallery";
 import ServiceSection from "#components/organisms/ServiceSection";
 import StatsAndBrands from "#components/organisms/StatsAndBrands";
 import TestimonialSection from "#components/organisms/TestimonialSection";
-import { websiteSchema } from "#lib/structuredData";
 import { seoTrangTinh } from "#lib/seoTrangTinh";
 import { useLanguage } from "#i18n";
 
@@ -52,7 +51,8 @@ const LandingPage = () => {
             : "Bee Z Production sản xuất TVC, phim quảng cáo, video sự kiện và nội dung mạng xã hội tại Hà Nội và TP.HCM. Giá khởi điểm công khai từ 50 triệu."
         }
         path="/"
-        jsonLd={websiteSchema()}
+        // Khối WebSite nằm tĩnh trong index.html (đợt Z, Z4): có sẵn trong HTML thô,
+        // kèm alternateName "BeeZ". Đừng khai thêm ở đây kẻo trùng hai khối.
       />
       <div className="selection:text-primary relative flex w-full flex-col font-sans text-white antialiased">
         <HeroSection />

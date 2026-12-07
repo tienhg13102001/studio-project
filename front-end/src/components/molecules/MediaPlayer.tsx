@@ -1,5 +1,6 @@
 import { useLanguage } from "#i18n";
 import { cn } from "#lib/utils";
+import { srcSetAnh } from "#lib/api";
 import {
   ArrowClockwiseIcon,
   ArrowCounterClockwiseIcon,
@@ -197,6 +198,11 @@ const MediaPlayer: FC<Props> = ({
       {!hasStarted && poster && (
         <img
           src={poster}
+          // Bản thu nhỏ vừa màn hình thay vì ảnh gốc tới 1920px (Lighthouse 07/12: ảnh bìa
+          // trang dự án thừa ~81 KB trên điện thoại). PHẢI khớp thẻ tải trước trong
+          // scripts/prerender-meta.mjs (theTaiTruocAnh), không thì trình duyệt tải hai lần.
+          srcSet={srcSetAnh(poster)}
+          sizes="100vw"
           alt={alt}
           className={cn("h-full w-full object-cover", videoClassName)}
         />
@@ -262,10 +268,16 @@ const MediaPlayer: FC<Props> = ({
       {/* Lớp nền mờ của thanh KHÔNG nuốt chạm (đợt V, mục B2): trước đây cả lớp —
           46% chiều cao video 16:9 — chặn mọi cú chạm, chạm vào khoảng 3/4 chiều
           cao là trúng thanh tua và phim nhảy. Giờ chỉ thanh tua và hàng nút nhận
-          chạm; phần nền mờ phía trên để cú chạm rơi xuống khung video. */}
+          chạm; phần nền mờ phía trên để cú chạm rơi xuống khung video.
+
+          Khoảng cách thanh tua ↔ hàng nút là 12px (gap-3), không phải 8px (đợt AA,
+          07/12/2026): Lighthouse target-size đòi vòng tròn 24px quanh tâm thanh tua
+          (cao 4px) không chạm nút nào, 8px thì chạm nút âm lượng. ĐỪNG nới vùng bấm
+          thanh tua lên 24px để chữa lỗi đó — đã thử, chạm vào khoảng 3/4 chiều cao
+          video lại nhảy tua đúng như lỗi đợt V (bài thử V-B2 bắt được). */}
       <div
         className={cn(
-          "pointer-events-none absolute right-0 bottom-0 left-0 z-10 flex flex-col gap-2 bg-linear-to-t from-black/80 via-black/40 to-transparent px-3 pt-8 pb-3 transition-opacity duration-300",
+          "pointer-events-none absolute right-0 bottom-0 left-0 z-10 flex flex-col gap-3 bg-linear-to-t from-black/80 via-black/40 to-transparent px-3 pt-8 pb-3 transition-opacity duration-300",
           controlsVisible ? "opacity-100 [&>*]:pointer-events-auto" : "opacity-0",
           // Consumer offset (e.g. above a bottom sheet) — never in fullscreen.
           !isFullscreen && controlsClassName,

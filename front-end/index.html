@@ -59,6 +59,7 @@
         "@type": "ProfessionalService",
         "@id": "https://www.beezvn.com/#organization",
         "name": "Bee Z Production",
+        "alternateName": ["BeeZ Production", "BeeZ", "Bee Z"],
         "legalName": "CÔNG TY TNHH TRUYỀN THÔNG BEE Z PRODUCTION",
         "taxID": "0110989139",
         "foundingDate": "2023",
@@ -133,6 +134,26 @@
           "https://www.behance.net/BeeZProduction",
           "https://www.google.com/maps?cid=18147134386106933918"
         ]
+      }
+    </script>
+    <!--
+      Tên web cho Google (đợt Z, mục Z4, Hoàn bấm "Làm" 07/12/2026). Google đọc khối
+      WebSite để chọn TÊN WEB hiện trên kết quả tìm kiếm. alternateName khai các
+      cách người ta thật sự gõ: Search Console 3 tháng tới 29/11 có "beez" 92 lượt
+      hiển thị, "beez production" 18, "be z" 25 — mà web chỉ đứng vị trí ~3,8 cho
+      "beez". "BeeZ" ở đây là tên kỹ thuật (như handle BeeZProd), không phải chữ
+      hiển thị: chữ trên web vẫn viết "Bee Z".
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://www.beezvn.com/#website",
+        "url": "https://www.beezvn.com/",
+        "name": "Bee Z Production",
+        "alternateName": ["BeeZ Production", "Bee Z", "BeeZ"],
+        "inLanguage": ["vi", "en"],
+        "publisher": { "@id": "https://www.beezvn.com/#organization" }
       }
     </script>
 
