@@ -46,6 +46,11 @@ function docTkhd(buf: ArrayBuffer): { w: number; h: number } | null {
   return null;
 }
 
+/** Khổ đã đọc sẵn lúc dựng web (lib/dungSan.ts): khỏi xin 16 KB đầu tệp lần nữa. */
+export function ghiSanKichThuocVideo(url: string, kho: { w: number; h: number } | null): void {
+  if (!daDoc.has(url)) daDoc.set(url, Promise.resolve(kho));
+}
+
 export function kichThuocVideo(url: string): Promise<{ w: number; h: number } | null> {
   let p = daDoc.get(url);
   if (!p) {

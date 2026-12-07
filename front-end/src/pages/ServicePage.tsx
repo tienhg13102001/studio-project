@@ -9,6 +9,8 @@ import {
   StarIcon,
 } from "@phosphor-icons/react";
 import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, srcSetAnh } from "#lib/api";
+import { layDungSan } from "#lib/dungSan";
+import { useDuLieuMoi } from "#hooks/useDuLieuMoi";
 import LoiTaiNoiDung from "#components/molecules/LoiTaiNoiDung";
 import CountUp from "#components/molecules/CountUp";
 import HighlightIcon from "#components/HighlightIcon";
@@ -47,6 +49,11 @@ function toProjectDisplay(f: ApiProject, lang: Lang): ProjectDisplay {
   };
 }
 
+/** Dịch vụ ghi sẵn trong HTML cho đúng địa chỉ đang mở (xem lib/dungSan.ts). */
+function dichVuGhiSan(id?: string): ApiService | null {
+  return id ? (layDungSan<ApiService>(`/api/services/${encodeURIComponent(id)}`) ?? null) : null;
+}
+
 const ServicePage: React.FC = () => {
   /**
    * Trang này phục vụ BA dạng địa chỉ cùng lúc:
@@ -70,8 +77,11 @@ const ServicePage: React.FC = () => {
   const t = useTranslation();
   const [searchParams] = useSearchParams();
 
-  const [service, setService] = useState<ApiService | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Dữ liệu ghi sẵn trong HTML (lib/dungSan.ts): có thì vẽ ngay lần đầu, không
+  // chờ API. Chỉ đọc một lần lúc mở trang; đổi trang trong web thì gọi API như cũ.
+  const [san] = useState(() => dichVuGhiSan(id));
+  const [service, setService] = useState<ApiService | null>(san);
+  const [loading, setLoading] = useState(!san);
   // `error` = tải hỏng vì mạng / máy chủ (báo thử lại, KHÔNG noindex);
   // `khongCo` = máy chủ trả 404 thật (trang "Không tìm thấy", có noindex).
   const [error, setError] = useState<string | null>(null);
@@ -156,19 +166,30 @@ const ServicePage: React.FC = () => {
     return () => cancelAnimationFrame(raf);
   }, [loading, service]);
 
+  const duongDichVu = khoaDichVu ? `/api/services/${encodeURIComponent(khoaDichVu)}` : null;
+  // Bản ghi sẵn hoá ra cũ (Portal sửa / xoá sau lần dựng web): vẽ lại bằng bản
+  // mới, hoặc hiện "Không tìm thấy" nếu máy chủ nói trang không còn.
+  useDuLieuMoi(duongDichVu, () => {
+    if (!duongDichVu) return;
+    apiFetchThuLai<ApiService>(duongDichVu)
+      .then(setService)
+      .catch((err: unknown) => { if (laKhongTimThay(err)) setKhongCo(true); });
+  });
+
   useEffect(() => {
-    if (!khoaDichVu) return;
-    setLoading(true);
+    if (!duongDichVu) return;
+    // Đang vẽ bản ghi sẵn rồi thì đừng bật vòng chờ chỉ để vẽ lại y hệt.
+    if (layDungSan(duongDichVu) === undefined) setLoading(true);
     setError(null);
     setKhongCo(false);
-    apiFetchThuLai<ApiService>(`/api/services/${encodeURIComponent(khoaDichVu)}`)
+    apiFetchThuLai<ApiService>(duongDichVu)
       .then(setService)
       .catch((err: unknown) => {
         if (laKhongTimThay(err)) setKhongCo(true);
         else setError(err instanceof Error ? err.message : "Không tải được");
       })
       .finally(() => setLoading(false));
-  }, [khoaDichVu]);
+  }, [duongDichVu]);
 
   /**
    * Đưa mọi địa chỉ cũ về đúng một địa chỉ chính thức.

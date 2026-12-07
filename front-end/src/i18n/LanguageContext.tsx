@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { boTienToEn, coBanTiengAnh, ngonNguTuDuongDan, theoNgonNgu } from "./duongDan";
+import { boTienToEn, chiCoTiengAnh, coBanTiengAnh, ngonNguTuDuongDan, theoNgonNgu } from "./duongDan";
 
 export type Lang = "en" | "vi";
 
@@ -50,7 +50,15 @@ export const LanguageProvider = ({ router, children }: { router: RouterLike; chi
       const goc = boTienToEn(p);
       // Trang chỉ có tiếng Việt (bài viết) mà bấm EN → về trang chủ tiếng Anh,
       // không để khách đứng ở một địa chỉ /en không tồn tại.
-      const dich = moi === "en" ? (coBanTiengAnh(goc) ? theoNgonNgu(goc, "en") + search + hash : "/en") : goc + search + hash;
+      // Ngược lại, bài chỉ có tiếng Anh mà bấm VI → sang danh sách bài viết tiếng Việt.
+      const dich =
+        moi === "en"
+          ? coBanTiengAnh(goc)
+            ? theoNgonNgu(goc, "en") + search + hash
+            : "/en"
+          : chiCoTiengAnh(p)
+            ? "/bai-viet"
+            : goc + search + hash;
       // Đang đọc giữa trang mà bấm đổi ngôn ngữ thì ở nguyên chỗ (đợt V, mục
       // A13) — trước đây bị đưa về đầu trang vì đường dẫn đổi (/x ↔ /en/x).
       // Trang bài viết bấm EN thì sang trang chủ Anh: trang khác, về đầu là đúng.

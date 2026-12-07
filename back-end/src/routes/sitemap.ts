@@ -126,10 +126,15 @@ router.get("/", async (_req, res, next) => {
       Project.find().select("slug service updatedAt").lean(),
       // Chỉ bài đã đăng; bản nháp không bao giờ lộ ra sitemap.
       BaiViet.find({ trangThai: "dang", ngayDang: { $ne: null, $lte: new Date() } })
-        .select("slug updatedAt")
+        .select("slug ngonNgu updatedAt")
         .sort({ ngayDang: -1 })
         .lean(),
     ]);
+
+    // Bài tiếng Anh (đợt AC) ở /en/articles/<slug>, không có bản Việt nên không
+    // khai cặp hreflang, và không tính vào danh sách /bai-viet.
+    const baiAnh = baiViet.filter((b) => (b as { ngonNgu?: string }).ngonNgu === "en");
+    const baiVietChiViet = baiViet.filter((b) => (b as { ngonNgu?: string }).ngonNgu !== "en");
 
     // Ngày sửa gần nhất của bất kỳ dự án nào — dùng cho trang portfolio.
     const latestProject = projects
@@ -185,15 +190,15 @@ router.get("/", async (_req, res, next) => {
       ...projectEntries.flatMap(haiBan),
       // Mục bài viết chỉ khai khi đã có bài — khai một trang danh sách rỗng là
       // mời Google lập chỉ mục một trang mỏng.
-      ...(baiViet.length
+      ...(baiVietChiViet.length
         ? [
             {
               loc: "/bai-viet",
               changefreq: "weekly",
               priority: "0.6",
-              lastmod: day((baiViet[0] as { updatedAt?: Date }).updatedAt),
+              lastmod: day((baiVietChiViet[0] as { updatedAt?: Date }).updatedAt),
             },
-            ...baiViet.map((b) => ({
+            ...baiVietChiViet.map((b) => ({
               loc: `/bai-viet/${(b as { slug: string }).slug}`,
               changefreq: "monthly",
               priority: "0.6",
@@ -201,6 +206,12 @@ router.get("/", async (_req, res, next) => {
             })),
           ]
         : []),
+      ...baiAnh.map((b) => ({
+        loc: `/en/articles/${(b as { slug: string }).slug}`,
+        changefreq: "monthly",
+        priority: "0.6",
+        lastmod: day((b as { updatedAt?: Date }).updatedAt),
+      })),
     ];
 
     res.type("application/xml");

@@ -8,8 +8,10 @@ import CTASection from "#components/organisms/CTASection";
 import { useLanguage, useTranslation } from "#i18n";
 import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, srcSetAnh } from "#lib/api";
 import type { ApiProject, ApiService } from "#lib/apiTypes";
+import { KHOA_KHO_VIDEO, layDungSan } from "#lib/dungSan";
+import { useDuLieuMoi } from "#hooks/useDuLieuMoi";
 import { mapCaseStudy } from "#hooks/useProjects";
-import { kichThuocVideo } from "#lib/kichThuocVideo";
+import { ghiSanKichThuocVideo, kichThuocVideo } from "#lib/kichThuocVideo";
 import { chuThuongGiuVietTat, localized } from "#lib/localized";
 import { ngayDangVideo, nhanMang } from "#lib/seoTrangTinh";
 import { SITE_URL, breadcrumbSchema } from "#lib/structuredData";
@@ -41,24 +43,68 @@ function formatNgay(iso: string | undefined, lang: "vi" | "en"): string {
     : `tháng ${d.getMonth() + 1}/${d.getFullYear()}`;
 }
 
+type KhoVideo = { src: string; kho: { w: number; h: number } | null };
+
+/**
+ * Dữ liệu ghi sẵn trong HTML cho đúng trang đang mở (lib/dungSan.ts): dự án thuộc
+ * mảng nào, dữ liệu mảng đó, và khổ video — đủ để vẽ ngay lần đầu, không chờ hai
+ * lượt API nối nhau rồi 16 KB đầu video.
+ */
+function duAnGhiSan(projectSlug?: string): { service: ApiService | null; khoVideo: KhoVideo | null; duongDichVu: string | null } {
+  const rong = { service: null, khoVideo: null, duongDichVu: null };
+  if (!projectSlug) return rong;
+  const r = layDungSan<{ serviceSlug: string | null; serviceId: string }>(
+    `/api/projects/by-slug/${encodeURIComponent(projectSlug)}`,
+  );
+  if (!r) return rong;
+  const duongDichVu = `/api/services/${encodeURIComponent(r.serviceSlug || r.serviceId)}`;
+  const service = layDungSan<ApiService>(duongDichVu) ?? null;
+  const goc = service?.projects.find((p) => p.slug === projectSlug)?.video;
+  const kho = goc ? layDungSan<{ w: number; h: number } | null>(KHOA_KHO_VIDEO + goc) : undefined;
+  if (!goc || kho === undefined) return { service, khoVideo: null, duongDichVu };
+  const src = resolveAssetUrl(goc);
+  ghiSanKichThuocVideo(src, kho);
+  return { service, khoVideo: { src, kho }, duongDichVu };
+}
+
 const ProjectPage = () => {
   const { projectSlug } = useParams<{ projectSlug: string }>();
   const { lang, dd } = useLanguage();
   const en = lang === "en";
   const t = useTranslation();
-  const [service, setService] = useState<ApiService | null>(null);
+  // Chỉ đọc bản ghi sẵn một lần lúc mở trang; sang dự án khác trong web thì gọi API như cũ.
+  const [san] = useState(() => duAnGhiSan(projectSlug));
+  const [service, setService] = useState<ApiService | null>(san.service);
   const [khongCo, setKhongCo] = useState(false);
   // Tải hỏng vì mạng / máy chủ (không phải 404): báo thử lại, KHÔNG noindex.
   const [taiHong, setTaiHong] = useState(false);
   // Khổ thật của video (B1). undefined = đang đọc, null = không đọc được → khung
   // theo ô dọc/ngang trong Portal như cũ.
-  const [khoVideo, setKhoVideo] = useState<{ src: string; kho: { w: number; h: number } | null } | null>(null);
+  const [khoVideo, setKhoVideo] = useState<KhoVideo | null>(san.khoVideo);
   const [anhDangXem, setAnhDangXem] = useState<number | null>(null);
+
+  // Bản ghi sẵn hoá ra cũ (Portal sửa / xoá sau lần dựng web): tải lại cả chuỗi,
+  // hoặc hiện "Không tìm thấy" nếu dự án không còn.
+  const taiLaiSauKhiDoi = () => {
+    if (!projectSlug) return;
+    apiFetchThuLai<{ serviceSlug: string | null; serviceId: string }>(
+      `/api/projects/by-slug/${encodeURIComponent(projectSlug)}`,
+    )
+      .then((r) => apiFetchThuLai<ApiService>(`/api/services/${encodeURIComponent(r.serviceSlug || r.serviceId)}`))
+      .then(setService)
+      .catch((e: unknown) => { if (laKhongTimThay(e)) setKhongCo(true); });
+  };
+  useDuLieuMoi(projectSlug ? `/api/projects/by-slug/${encodeURIComponent(projectSlug)}` : null, taiLaiSauKhiDoi);
+  useDuLieuMoi(san.duongDichVu, taiLaiSauKhiDoi);
 
   useEffect(() => {
     if (!projectSlug) return;
     let huy = false;
-    setService(null);
+    // Đang giữ đúng mảng có dự án này (bản ghi sẵn, hoặc dự án cùng mảng vừa xem)
+    // thì cứ vẽ tiếp, đừng bật vòng chờ chỉ để vẽ lại y hệt. Bấm sang dự án khác
+    // trước khi bản ghi sẵn (rút gọn, không có case study dự án khác) được thay
+    // bằng bản đầy đủ thì case study hiện sau một nhịp, ở dưới video.
+    setService((cu) => (cu?.projects.some((p) => p.slug === projectSlug) ? cu : null));
     setKhongCo(false);
     setTaiHong(false);
     // Hỏi dự án thuộc mảng nào, rồi lấy cả mảng: dữ liệu dự án nằm trong đó, và

@@ -41,6 +41,13 @@ export interface IBaiViet extends Document {
   ngayDang: Date | null;
   /** Slug dịch vụ liên quan — cuối bài hiện nút sang đúng trang dịch vụ đó. */
   dichVu: string;
+  /**
+   * Ngôn ngữ của bài (đợt AC, 07/12/2026). "vi" ở /bai-viet/<slug>; "en" là bài
+   * CHỈ có tiếng Anh, viết riêng cho khách nước ngoài, ở /en/articles/<slug>.
+   * Không phải bản dịch: một bài là một ngôn ngữ, không khai cặp hreflang.
+   * Bài cũ không có trường này = tiếng Việt.
+   */
+  ngonNgu: "vi" | "en";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -63,6 +70,7 @@ const baiVietSchema = new Schema<IBaiViet>(
     trangThai: { type: String, enum: ["nhap", "dang"], default: "nhap" },
     ngayDang: { type: Date, default: null },
     dichVu: { type: String, trim: true, default: "" },
+    ngonNgu: { type: String, enum: ["vi", "en"], default: "vi" },
   },
   {
     timestamps: true,

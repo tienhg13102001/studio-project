@@ -4,7 +4,7 @@ import { BaiViet } from "../models/BaiViet.ts";
 import { Project } from "../models/Project.ts";
 import { Service } from "../models/Service.ts";
 import { phanLoaiDuong, type LoaiDuong } from "../lib/ton-tai.ts";
-import { daDang } from "./bai-viet.ts";
+import { daDang, theoNgonNgu } from "./bai-viet.ts";
 
 /**
  * GET /api/ton-tai — nginx hỏi "đường dẫn khách vừa gõ có phải trang thật không"
@@ -33,8 +33,10 @@ async function coThat(d: LoaiDuong): Promise<boolean> {
     const p = await Project.findOne({ slug: d.khoa }).select("service").populate("service", "_id");
     return Boolean(p?.service);
   }
-  if (d.loai === "bai-viet") {
-    return Boolean(await BaiViet.exists({ slug: d.khoa, ...daDang() }));
+  // Mỗi bài chỉ sống ở địa chỉ đúng ngôn ngữ của nó: bài Anh gõ dưới /bai-viet
+  // (hay ngược lại) là 404 thật, không thành hai địa chỉ cùng một bài.
+  if (d.loai === "bai-viet" || d.loai === "bai-anh") {
+    return Boolean(await BaiViet.exists({ slug: d.khoa, ...daDang(), ...theoNgonNgu(d.loai === "bai-anh" ? "en" : "vi") }));
   }
   if (await Service.exists({ slug: d.khoa })) return true;
   return isValidObjectId(d.khoa) && Boolean(await Service.exists({ _id: d.khoa }));

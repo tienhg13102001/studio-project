@@ -52,9 +52,14 @@ type Form = {
   anhBia: string;
   dichVu: string;
   noiDung: string;
+  /** "en" = bài CHỈ có tiếng Anh cho khách nước ngoài, ở /en/articles/<slug> (đợt AC). */
+  ngonNgu: "vi" | "en";
 };
 
-const formTrong = (): Form => ({ tieuDe: "", tieuDeSeo: "", slug: "", moTa: "", anhBia: "", dichVu: KHONG_GAN, noiDung: "" });
+/** Địa chỉ trên web của một bài theo ngôn ngữ của nó. */
+const duongBai = (slug: string, ngonNgu?: "vi" | "en") => (ngonNgu === "en" ? `/en/articles/${slug}` : `/bai-viet/${slug}`);
+
+const formTrong = (): Form => ({ tieuDe: "", tieuDeSeo: "", slug: "", moTa: "", anhBia: "", dichVu: KHONG_GAN, noiDung: "", ngonNgu: "vi" });
 const toForm = (b: ApiBaiViet): Form => ({
   tieuDe: b.tieuDe,
   tieuDeSeo: b.tieuDeSeo ?? "",
@@ -63,6 +68,7 @@ const toForm = (b: ApiBaiViet): Form => ({
   anhBia: b.anhBia ?? "",
   dichVu: b.dichVu || KHONG_GAN,
   noiDung: b.noiDung ?? "",
+  ngonNgu: b.ngonNgu === "en" ? "en" : "vi",
 });
 
 /** "Chi phí sản xuất TVC 2026" → "chi-phi-san-xuat-tvc-2026" */
@@ -129,6 +135,7 @@ export default function BaiVietPortalPage() {
         moTa: form.moTa,
         anhBia: form.anhBia,
         dichVu: form.dichVu === KHONG_GAN ? "" : form.dichVu,
+        ngonNgu: form.ngonNgu,
         noiDung: form.noiDung,
         ...(trangThai ? { trangThai } : {}),
       };
@@ -190,7 +197,7 @@ export default function BaiVietPortalPage() {
           <span className="flex-1" />
           {daDang && (
             <a
-              href={`/bai-viet/${dangSua!.slug}`}
+              href={duongBai(dangSua!.slug, dangSua!.ngonNgu)}
               target="_blank"
               rel="noopener"
               className="text-foreground/60 hover:text-primary inline-flex items-center gap-1 text-xs"
@@ -232,7 +239,7 @@ export default function BaiVietPortalPage() {
             <Label>Đường dẫn</Label>
             <Input value={form.slug} onChange={(e) => set("slug", e.target.value.toLowerCase())} />
             <p className="text-foreground/40 mt-1 text-xs">
-              beezvn.com/bai-viet/<span className="text-foreground/70">{form.slug || "…"}</span>
+              beezvn.com{form.ngonNgu === "en" ? "/en/articles/" : "/bai-viet/"}<span className="text-foreground/70">{form.slug || "…"}</span>
               {daDang && " · Đã đăng thì đừng đổi: link cũ khách đã chia sẻ sẽ gãy."}
             </p>
           </div>
@@ -253,6 +260,22 @@ export default function BaiVietPortalPage() {
                   ))}
               </SelectContent>
             </Select>
+          </div>
+          <div className="md:col-span-2">
+            <Label>Ngôn ngữ bài</Label>
+            <Select value={form.ngonNgu} onValueChange={(v) => set("ngonNgu", v === "en" ? "en" : "vi")}>
+              <SelectTrigger className="max-w-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="vi">Tiếng Việt — mục Bài viết</SelectItem>
+                <SelectItem value="en">English — chỉ cho khách nước ngoài</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-foreground/40 mt-1 text-xs">
+              Bài tiếng Anh không hiện ở mục Bài viết; nó nằm ở trang dịch vụ bản tiếng Anh (khối Related articles).
+              {daDang && " Đã đăng thì đừng đổi: đổi ngôn ngữ là đổi địa chỉ bài."}
+            </p>
           </div>
           <div className="md:col-span-2">
             <Label>Mô tả ngắn (hiện dưới tiêu đề trên Google, khi chia sẻ Facebook/Zalo)</Label>
@@ -391,7 +414,7 @@ export default function BaiVietPortalPage() {
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-foreground group-hover:text-primary font-medium transition-colors">{b.tieuDe}</p>
-                  <p className="text-foreground/40 mt-1 truncate text-xs">/bai-viet/{b.slug}</p>
+                  <p className="text-foreground/40 mt-1 truncate text-xs">{duongBai(b.slug, b.ngonNgu)}</p>
                 </div>
                 <span
                   className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] ${

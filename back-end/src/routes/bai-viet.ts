@@ -12,16 +12,28 @@ import { BaiViet } from "../models/BaiViet.ts";
 const router = Router();
 
 /** Trường gọn cho danh sách — không gửi cả thân bài cho trang liệt kê. */
-const GON = "slug tieuDe moTa anhBia ngayDang dichVu updatedAt";
+const GON = "slug tieuDe moTa anhBia ngayDang dichVu ngonNgu updatedAt";
 
 // Xuất ra cho routes/ton-tai.ts: nginx hỏi "bài này có thật không" phải tra ĐÚNG
 // điều kiện này, không thì trang mở được mà nginx báo 404 (hoặc ngược lại).
 export const daDang = () => ({ trangThai: "dang" as const, ngayDang: { $ne: null, $lte: new Date() } });
 
-/** GET /api/bai-viet — bài đã đăng, mới nhất trước. */
-router.get("/", async (_req, res, next) => {
+/**
+ * Điều kiện ngôn ngữ. Bài cũ không có trường `ngonNgu` = tiếng Việt, nên vế Việt
+ * là "khác en" chứ không phải "bằng vi".
+ */
+export const theoNgonNgu = (ngonNgu: "vi" | "en") =>
+  ngonNgu === "en" ? { ngonNgu: "en" as const } : { ngonNgu: { $ne: "en" as const } };
+
+/**
+ * GET /api/bai-viet — bài đã đăng, mới nhất trước. Mặc định CHỈ bài tiếng Việt
+ * (trang /bai-viet, khối bài liên quan, bản dựng sẵn đều đọc đường này);
+ * `?ngonNgu=en` lấy bài tiếng Anh.
+ */
+router.get("/", async (req, res, next) => {
   try {
-    const ds = await BaiViet.find(daDang()).select(GON).sort({ ngayDang: -1 });
+    const ngonNgu = req.query["ngonNgu"] === "en" ? "en" : "vi";
+    const ds = await BaiViet.find({ ...daDang(), ...theoNgonNgu(ngonNgu) }).select(GON).sort({ ngayDang: -1 });
     sendSuccess(res, ds);
   } catch (e) {
     next(e);
@@ -80,6 +92,7 @@ function doc(b: Record<string, unknown>, tao: boolean): Record<string, unknown> 
   }
   if (typeof b["noiDung"] === "string") ra["noiDung"] = b["noiDung"];
   if (b["trangThai"] === "nhap" || b["trangThai"] === "dang") ra["trangThai"] = b["trangThai"];
+  if (b["ngonNgu"] === "vi" || b["ngonNgu"] === "en") ra["ngonNgu"] = b["ngonNgu"];
   return ra;
 }
 

@@ -1,4 +1,5 @@
 import axios, { type AxiosError } from "axios";
+import { SU_KIEN_DU_LIEU_MOI, layDungSan } from "./dungSan";
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "",
@@ -95,18 +96,112 @@ export function resolveAssetUrl(path: string | undefined | null): string {
 // duplicate network requests. Failed requests are evicted so callers can retry.
 const fetchCache = new Map<string, Promise<unknown>>();
 
+// Đường nào trong bộ đệm đang giữ BẢN GHI SẴN trong HTML (lib/dungSan.ts) mà chưa
+// được máy chủ xác nhận còn mới.
+const banGhiSan = new Set<string>();
+// Mỗi bản ghi sẵn chỉ dùng MỘT lần mỗi lần tải trang: sau invalidateApiCache (bấm
+// tải lại dữ liệu) thì phải hỏi máy chủ, không lấy lại bản chụp lúc dựng web.
+const daDungSan = new Set<string>();
+
+/**
+ * Chờ trang tải xong (ảnh đầu trang đã về) rồi mới chạy. Hỏi lại ngay lúc mở thì
+ * lượt hỏi (dịch vụ tới 27 KB) tranh đường truyền với ảnh LCP trên mạng chậm, và
+ * Lighthouse vẫn tính nó vào đường găng: đo 07/12 trang dự án LCP 4,05 s, không
+ * nhanh hơn bản không ghi sẵn (3,90 s).
+ */
+function sauKhiTaiXong(lam: () => void): void {
+  const chay = () => {
+    // Safari chưa có requestIdleCallback.
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => lam(), { timeout: 3000 });
+    else setTimeout(lam, 200);
+  };
+  if (document.readyState === "complete") chay();
+  else window.addEventListener("load", chay, { once: true });
+}
+
+/**
+ * Hỏi máy chủ xem bản ghi sẵn còn mới không. Khác thì thay bộ đệm bằng bản mới và
+ * báo trang vẽ lại. Hỏi hỏng thì BỎ bản ghi sẵn khỏi bộ đệm: không xác nhận được
+ * nó còn mới thì lần gọi sau phải hỏi máy chủ thật (Portal dùng chung bộ đệm này);
+ * máy chủ vẫn chập thì apiFetch lại dùng bản ghi sẵn làm dự phòng ở đúng trang đó.
+ */
+async function kiemBanGhiSan(path: string, san: unknown): Promise<void> {
+  // Bộ đệm đã bỏ bản ghi sẵn trong lúc chờ (rời trang trước khi kịp hỏi) thì
+  // đã có lượt gọi API thật thay rồi, khỏi hỏi.
+  if (!banGhiSan.has(path)) return;
+  try {
+    const res = await apiClient.get<{ success: boolean; data?: unknown }>(path);
+    if (!res.data.success) throw new Error("API báo lỗi");
+    const moi = res.data.data;
+    // Bộ đệm đã bỏ bản ghi sẵn trong lúc chờ (rời trang, bấm tải lại, Portal vừa
+    // lưu) thì nó đang giữ thứ mới hơn câu trả lời này: đừng đè lên.
+    if (!banGhiSan.delete(path)) return;
+    fetchCache.set(path, Promise.resolve(moi));
+    // Chỉ báo vẽ lại khi người xem còn ở đúng trang của bản ghi sẵn: trang khác
+    // tự gọi API khi mở, còn ô nhập trên Portal thì không được nạp lại giữa lúc gõ.
+    // Gói dịch vụ ghi sẵn là bản RÚT GỌN (prerender-meta.mjs, rutGonDichVu) nên
+    // luôn khác ở đây: trang vẽ lại y hệt nhưng giữ bản đầy đủ, để sang dự án cùng
+    // mảng trong web có đủ case study.
+    if (layDungSan(path) !== undefined && JSON.stringify(moi) !== JSON.stringify(san)) {
+      window.dispatchEvent(new CustomEvent(SU_KIEN_DU_LIEU_MOI, { detail: path }));
+    }
+  } catch (e) {
+    if (!banGhiSan.delete(path)) return;
+    fetchCache.delete(path);
+    // Máy chủ nói trang không còn (xoá / ẩn trong Portal sau lần dựng web): báo
+    // trang hỏi lại để hiện "Không tìm thấy", đừng giữ bản chụp cũ.
+    if (laKhongTimThay(e) && layDungSan(path) !== undefined) {
+      window.dispatchEvent(new CustomEvent(SU_KIEN_DU_LIEU_MOI, { detail: path }));
+    }
+  }
+}
+
 export async function apiFetch<T>(path: string): Promise<T> {
   const cached = fetchCache.get(path);
-  if (cached) return cached as Promise<T>;
+  if (cached) {
+    // Bản ghi sẵn chỉ dùng ở đúng trang đã dựng ra nó; rời trang đó (vd sang
+    // Portal) trước khi máy chủ kịp xác nhận thì bỏ nó, hỏi máy chủ thật.
+    if (!banGhiSan.has(path) || layDungSan(path) !== undefined) return cached as Promise<T>;
+    banGhiSan.delete(path);
+    fetchCache.delete(path);
+  } else if (!daDungSan.has(path)) {
+    const san = layDungSan<T>(path);
+    if (san !== undefined) {
+      const p = Promise.resolve(san);
+      fetchCache.set(path, p);
+      banGhiSan.add(path);
+      daDungSan.add(path);
+      sauKhiTaiXong(() => void kiemBanGhiSan(path, san));
+      return p;
+    }
+  }
 
+  let duPhong = false;
   const promise = apiClient
     .get<{ success: boolean; data?: T; error?: string }>(path)
     .then((res) => {
       if (!res.data.success) throw new Error(res.data.error ?? "Unknown API error");
       return res.data.data as T;
+    })
+    .catch((e: unknown) => {
+      // Máy chủ chập / mạng hụt (KHÔNG phải 404) mà đang đứng đúng trang có bản ghi
+      // sẵn: vẽ bằng bản ghi sẵn, đừng báo lỗi. Trang vào sau (React.lazy) có thể
+      // gọi tới đây SAU khi lượt hỏi lại ở kiemBanGhiSan đã hỏng và bỏ bản ghi sẵn
+      // khỏi bộ đệm — đo 07/12: /bai-viet lúc API hỏng có khi hiện "Tải lại trang"
+      // thay cho 20 bài đang có sẵn trong HTML, tuỳ trang tải kịp hay không.
+      // 404 thì vẫn ném: trang đã bị xoá thật, phải ra "Không tìm thấy".
+      const san = laKhongTimThay(e) ? undefined : layDungSan<T>(path);
+      if (san === undefined) throw e;
+      duPhong = true;
+      return san;
     });
 
-  promise.catch(() => fetchCache.delete(path)); // allow retry after error
+  // Bản dự phòng không giữ trong bộ đệm: lần gọi sau (hay trang khác, vd Portal)
+  // phải hỏi máy chủ thật.
+  const bo = () => {
+    if (fetchCache.get(path) === promise) fetchCache.delete(path);
+  };
+  promise.then(() => duPhong && bo(), bo); // allow retry after error
   fetchCache.set(path, promise);
   return promise;
 }
@@ -141,6 +236,7 @@ export async function apiFetchThuLai<T>(path: string): Promise<T> {
 // Drop a cached entry so the next apiFetch(path) re-hits the server.
 export function invalidateApiCache(path: string) {
   fetchCache.delete(path);
+  banGhiSan.delete(path);
 }
 
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {

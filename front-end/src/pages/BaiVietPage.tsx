@@ -3,17 +3,22 @@ import BaiVietLienQuan from "#components/organisms/BaiVietLienQuan";
 import LoiTaiNoiDung from "#components/molecules/LoiTaiNoiDung";
 import CTASection from "#components/organisms/CTASection";
 import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, srcSetAnh } from "#lib/api";
+import { layDungSan } from "#lib/dungSan";
+import { useDuLieuMoi } from "#hooks/useDuLieuMoi";
 import type { ApiBaiViet } from "#lib/apiTypes";
-import { hoiDapTuMarkdown, markdownSangHtml, mucLuc, ngayViet, phutDoc } from "#lib/baiViet";
+import { hoiDapTuMarkdown, markdownSangHtml, mucLuc, ngayAnh, ngayViet, phutDoc } from "#lib/baiViet";
+import { ngonNguTuDuongDan } from "#i18n";
 import { nhanMang } from "#lib/seoTrangTinh";
 import { SITE_URL, breadcrumbSchema, faqSchema } from "#lib/structuredData";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useEffect, useState, type MouseEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import NotFoundPage from "./NotFoundPage";
 
 /**
- * Một bài viết — /bai-viet/<tên>.
+ * Một bài viết — /bai-viet/<tên> (tiếng Việt) hoặc /en/articles/<tên> (bài CHỈ
+ * có tiếng Anh, đợt AC 07/12/2026). Mỗi bài chỉ sống ở địa chỉ đúng ngôn ngữ của
+ * nó; mở nhầm địa chỉ kia thì chuyển sang (nginx cũng trả 404 cho địa chỉ sai).
  *
  * Tiêu đề, mô tả, dữ liệu máy đọc PHẢI khớp bản dựng sẵn ở
  * scripts/prerender-meta.mjs (loai "bai-viet").
@@ -21,10 +26,32 @@ import NotFoundPage from "./NotFoundPage";
 const BaiVietPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  // Ngôn ngữ lấy từ ĐỊA CHỈ trang này đang vẽ, KHÔNG lấy useLanguage(): bấm đổi
+  // ngôn ngữ thì router chuyển trang trong một transition (trang đích lazy chưa tải
+  // xong thì React giữ trang cũ trên màn), còn LanguageContext đổi NGAY. Trang bài
+  // Anh cũ thấy "vi" rồi tự <Navigate> về /en/articles, kéo khách ngược lại — đo
+  // 07/12: bấm VI ở bài Anh đứng yên tại chỗ.
+  const { pathname } = useLocation();
+  const lang = ngonNguTuDuongDan(pathname);
+  const en = lang === "en";
   // Kết quả gắn kèm slug nó thuộc về: đổi sang bài khác thì kết quả cũ tự
   // không khớp nữa, khỏi phải xoá trạng thái trong effect.
   // `hong`: "khong-co" = máy chủ trả 404 (noindex), "mang" = tải hỏng (không noindex).
-  const [kq, setKq] = useState<{ slug: string; bai: ApiBaiViet | null; hong?: "khong-co" | "mang" } | null>(null);
+  // Bài ghi sẵn trong HTML (lib/dungSan.ts) thì vẽ ngay lần đầu, không chờ API.
+  const [kq, setKq] = useState<{ slug: string; bai: ApiBaiViet | null; hong?: "khong-co" | "mang" } | null>(() => {
+    const b = slug ? layDungSan<ApiBaiViet>(`/api/bai-viet/${encodeURIComponent(slug)}`) : undefined;
+    return slug && b ? { slug, bai: b } : null;
+  });
+
+  const duongBai = slug ? `/api/bai-viet/${encodeURIComponent(slug)}` : null;
+  // Bản ghi sẵn hoá ra cũ (sửa / gỡ bài trong Portal sau lần dựng web): vẽ lại
+  // bằng bản mới, hoặc "Không tìm thấy" nếu bài không còn.
+  useDuLieuMoi(duongBai, () => {
+    if (!slug || !duongBai) return;
+    apiFetchThuLai<ApiBaiViet>(duongBai)
+      .then((b) => setKq({ slug, bai: b }))
+      .catch((e: unknown) => { if (laKhongTimThay(e)) setKq({ slug, bai: null, hong: "khong-co" }); });
+  });
 
   useEffect(() => {
     if (!slug) return;
@@ -63,6 +90,10 @@ const BaiVietPage = () => {
 
   if (khongCo) return <NotFoundPage />;
   if (khop?.hong === "mang") return <LoiTaiNoiDung />;
+  // Bài ở sai địa chỉ ngôn ngữ (link nội bộ gõ nhầm) → về đúng địa chỉ của nó.
+  if (bai && (bai.ngonNgu === "en") !== en) {
+    return <Navigate to={bai.ngonNgu === "en" ? `/en/articles/${bai.slug}` : `/bai-viet/${bai.slug}`} replace />;
+  }
   if (!bai) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -71,10 +102,10 @@ const BaiVietPage = () => {
     );
   }
 
-  const duongDan = `/bai-viet/${bai.slug}`;
+  const duongDan = en ? `/en/articles/${bai.slug}` : `/bai-viet/${bai.slug}`;
   const anh = bai.anhBia ? resolveAssetUrl(bai.anhBia) : "";
   const faqLd = faqSchema(hoiDapTuMarkdown(bai.noiDung ?? ""));
-  const nhan = nhanMang(bai.dichVu);
+  const nhan = nhanMang(bai.dichVu, lang);
 
   return (
     <div className="min-h-screen">
@@ -98,15 +129,23 @@ const BaiVietPage = () => {
             ...(anh ? { image: anh } : {}),
             ...(bai.ngayDang ? { datePublished: bai.ngayDang } : {}),
             dateModified: bai.updatedAt,
-            inLanguage: "vi",
+            inLanguage: lang,
             author: { "@id": `${SITE_URL}/#organization` },
             publisher: { "@id": `${SITE_URL}/#organization` },
           },
-          breadcrumbSchema([
-            { name: "Trang chủ", path: "/" },
-            { name: "Bài viết", path: "/bai-viet" },
-            { name: bai.tieuDe, path: duongDan },
-          ]),
+          // Bài tiếng Anh không có trang danh sách riêng: Home → bài.
+          breadcrumbSchema(
+            en
+              ? [
+                  { name: "Home", path: "/en" },
+                  { name: bai.tieuDe, path: duongDan },
+                ]
+              : [
+                  { name: "Trang chủ", path: "/" },
+                  { name: "Bài viết", path: "/bai-viet" },
+                  { name: bai.tieuDe, path: duongDan },
+                ],
+          ),
           // Mục "Câu hỏi thường gặp" của bài thành dữ liệu máy đọc (đợt N). Bản
           // dựng sẵn cho bot cũng khai y hệt, rồi bị gỡ khi React chạy — nên ở
           // đây phải khai lại, không thì Google đọc bản đã chạy JS sẽ thiếu.
@@ -116,12 +155,18 @@ const BaiVietPage = () => {
 
       <article className="mx-auto max-w-3xl px-6 pt-28 pb-16">
         <nav
-          aria-label="Đường dẫn"
+          aria-label={en ? "Breadcrumb" : "Đường dẫn"}
           className="text-muted-foreground mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"
         >
-          <Link to="/" className="hover:text-primary transition-colors">Trang chủ</Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/bai-viet" className="hover:text-primary transition-colors">Bài viết</Link>
+          {en ? (
+            <Link to="/en" className="hover:text-primary transition-colors">Home</Link>
+          ) : (
+            <>
+              <Link to="/" className="hover:text-primary transition-colors">Trang chủ</Link>
+              <span aria-hidden="true">/</span>
+              <Link to="/bai-viet" className="hover:text-primary transition-colors">Bài viết</Link>
+            </>
+          )}
         </nav>
 
         <header className="mb-10">
@@ -129,8 +174,8 @@ const BaiVietPage = () => {
             {bai.tieuDe}
           </h1>
           <p className="text-muted-foreground mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            {bai.ngayDang && <time dateTime={bai.ngayDang}>{ngayViet(bai.ngayDang)}</time>}
-            <span>{phutDoc(bai.noiDung ?? "")} phút đọc</span>
+            {bai.ngayDang && <time dateTime={bai.ngayDang}>{en ? ngayAnh(bai.ngayDang) : ngayViet(bai.ngayDang)}</time>}
+            <span>{phutDoc(bai.noiDung ?? "")} {en ? "min read" : "phút đọc"}</span>
             <span>Bee Z Production</span>
           </p>
         </header>
@@ -150,8 +195,8 @@ const BaiVietPage = () => {
             cuộn — bài 11–15 màn hình điện thoại cần lối nhảy thẳng tới bảng giá,
             hỏi–đáp. Bài ít hơn 3 mục thì không cần. */}
         {muc.length >= 3 && (
-          <nav aria-label="Trong bài này" className="border-border mb-10 border-l-2 pl-5">
-            <p className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">Trong bài này</p>
+          <nav aria-label={en ? "In this article" : "Trong bài này"} className="border-border mb-10 border-l-2 pl-5">
+            <p className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">{en ? "In this article" : "Trong bài này"}</p>
             <ol className="flex flex-col">
               {muc.map((m) => (
                 <li key={m.id}>
@@ -172,13 +217,13 @@ const BaiVietPage = () => {
 
         {bai.dichVu && (
           <Link
-            to={`/service/${bai.dichVu}`}
+            to={en ? `/en/service/${bai.dichVu}` : `/service/${bai.dichVu}`}
             className="border-border hover:border-primary/50 group mt-14 flex items-center justify-between gap-4 rounded-xl border p-5 transition-colors"
           >
             <span>
-              <span className="text-muted-foreground block text-xs tracking-wide uppercase">Dịch vụ liên quan</span>
+              <span className="text-muted-foreground block text-xs tracking-wide uppercase">{en ? "Related service" : "Dịch vụ liên quan"}</span>
               <span className="text-foreground mt-1 block text-lg font-semibold">
-                {nhan || "Xem dịch vụ"}
+                {nhan || (en ? "View service" : "Xem dịch vụ")}
               </span>
             </span>
             <ArrowRightIcon size={20} className="text-primary transition-transform group-hover:translate-x-1" />

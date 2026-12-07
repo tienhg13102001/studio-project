@@ -11,7 +11,7 @@
  * không cần MongoDB.
  */
 
-export type LoaiDuong = { loai: "du-an" | "bai-viet" | "dich-vu"; khoa: string };
+export type LoaiDuong = { loai: "du-an" | "bai-viet" | "bai-anh" | "dich-vu"; khoa: string };
 
 /** Giải mã %xx; chuỗi % bậy thì trả rỗng — không trang thật nào mang khoá rỗng. */
 function giaiMa(s: string): string {
@@ -38,10 +38,14 @@ export function phanLoaiDuong(duongGoc: string): LoaiDuong | null {
   const dichVu = /^\/(?:en\/)?service\/([^/]+)$/.exec(duong);
   if (dichVu) return { loai: "dich-vu", khoa: giaiMa(dichVu[1] ?? "") };
 
-  // Bài viết chỉ có tiếng Việt (/en/bai-viet đã được nginx chuyển về bản Việt).
+  // Bài tiếng Việt (/en/bai-viet… được nginx chuyển về đây; bài tiếng Anh có đường riêng ở dưới).
   // Tên đường dẫn bài luôn chữ thường — routes/bai-viet.ts cũng hạ chữ khi tra.
   const bai = /^\/bai-viet\/([^/]+)$/.exec(duong);
   if (bai) return { loai: "bai-viet", khoa: giaiMa(bai[1] ?? "").toLowerCase() };
+
+  // Bài CHỈ có tiếng Anh (đợt AC, 07/12/2026) ở /en/articles/<slug>.
+  const baiAnh = /^\/en\/articles\/([^/]+)$/.exec(duong);
+  if (baiAnh) return { loai: "bai-anh", khoa: giaiMa(baiAnh[1] ?? "").toLowerCase() };
 
   return null;
 }

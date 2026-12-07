@@ -18,6 +18,12 @@ import type { Lang } from "./LanguageContext";
 // su-kien: trang theo loại sự kiện (đợt X), ve-bee-z: trang Về Bee Z (đợt Y) — 06/12/2026, chỉ có tiếng Việt như bài viết.
 const CHI_TIENG_VIET = /^\/(bai-viet|portal|su-kien|ve-bee-z)(\/|$|\?|#)/;
 
+// Bài viết CHỈ có tiếng Anh (đợt AC, 07/12/2026): không có bản Việt tương ứng.
+const CHI_TIENG_ANH = /^\/en\/articles(\/|$|\?|#)/;
+
+/** Trang chỉ có tiếng Anh — bấm VI thì phải sang trang khác, không chỉ bỏ /en. */
+export const chiCoTiengAnh = (p: string): boolean => CHI_TIENG_ANH.test(p);
+
 /** `/en`, `/en/…` → "en"; mọi đường khác → "vi". */
 export const ngonNguTuDuongDan = (pathname: string): Lang =>
   /^\/en(\/|$)/.test(pathname) ? "en" : "vi";

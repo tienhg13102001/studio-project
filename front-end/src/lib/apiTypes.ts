@@ -252,6 +252,8 @@ export type ApiBaiViet = {
   tieuDe: string;
   /** Tiêu đề riêng cho Google, dùng nguyên văn. Trống/thiếu = tiêu đề bài + đuôi. Danh sách công khai không kèm. */
   tieuDeSeo?: string;
+  /** "en" = bài chỉ có tiếng Anh, ở /en/articles/<slug> (đợt AC). Thiếu = tiếng Việt. */
+  ngonNgu?: "vi" | "en";
   moTa: string;
   noiDung?: string;
   anhBia: string;

@@ -202,7 +202,10 @@ if (!fs.existsSync(indexPath)) {
   console.error("Chưa có dist/index.html — cần chạy `vite build` trước.");
   process.exit(1);
 }
-const base = fs.readFileSync(indexPath, "utf8");
+// Gỡ thẻ dữ liệu ghi sẵn (nếu có) khỏi bản gốc: lần chạy trước đã ghi dữ liệu
+// TRANG CHỦ vào chính index.html, để sót thì mọi trang khác — kể cả _khung.html
+// mà nginx trả cho Portal — mang theo dữ liệu trang chủ.
+const base = boDuLieuSan(fs.readFileSync(indexPath, "utf8"));
 
 /** Đưa đường dẫn ảnh đã lưu về dạng tuyệt đối — thẻ chia sẻ không nhận đường dẫn tương đối. */
 function absUrl(value) {
@@ -395,18 +398,25 @@ function duLieuCoCauTruc(route) {
       ...(absUrl(route.image) ? { image: absUrl(route.image) } : {}),
       ...(route.ngayDang ? { datePublished: route.ngayDang } : {}),
       ...(route.ngaySua ? { dateModified: route.ngaySua } : {}),
-      inLanguage: "vi",
+      inLanguage: route.lang ?? "vi",
       author: { "@id": `${SITE}/#organization` },
       publisher: { "@id": `${SITE}/#organization` },
     });
+    // Bài tiếng Anh không có trang danh sách: Home → bài (khớp BaiVietPage.tsx).
     khoi.push({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE + "/" },
-        { "@type": "ListItem", position: 2, name: "Bài viết", item: SITE + "/bai-viet" },
-        { "@type": "ListItem", position: 3, name: route.tieuDeBai || route.title, item: url },
-      ],
+      itemListElement:
+        route.lang === "en"
+          ? [
+              { "@type": "ListItem", position: 1, name: "Home", item: SITE + "/en" },
+              { "@type": "ListItem", position: 2, name: route.tieuDeBai || route.title, item: url },
+            ]
+          : [
+              { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE + "/" },
+              { "@type": "ListItem", position: 2, name: "Bài viết", item: SITE + "/bai-viet" },
+              { "@type": "ListItem", position: 3, name: route.tieuDeBai || route.title, item: url },
+            ],
     });
     // Mục "Câu hỏi thường gặp" của bài (đợt N, 01/12/2026) — y hệt BaiVietPage.tsx.
     if (route.hoiDap?.length) {
@@ -519,6 +529,183 @@ function nhetJsonLd(html, khoi) {
   </head>`);
 }
 
+/*
+ * DỮ LIỆU GHI SẴN (đợt AC, 07/12/2026) — xem front-end/src/lib/dungSan.ts.
+ *
+ * Ghi đúng phản hồi API mà trang sẽ gọi lúc mở, để React vẽ được ngay lần đầu
+ * thay vì chờ JavaScript → API (trang dự án còn chờ HAI lượt API nối nhau).
+ * Khoá là ĐÚNG chuỗi đường dẫn giao diện truyền vào apiFetch — lệch một ký tự là
+ * giao diện không nhận ra và lại đi gọi API (chậm như cũ, không sai).
+ *
+ * Không ghi /api/projects (1,1 MB) hay danh sách dịch vụ cho thanh menu: không
+ * phải thứ quyết định chữ/ảnh đầu trang, ghi vào thì HTML nặng mà không nhanh hơn.
+ */
+// Hàm khai báo (được kéo lên đầu) và regex viết ngay trong hàm: `base` gọi hàm
+// này từ trên đầu tệp, trước mọi dòng `const` ở đây.
+function boDuLieuSan(html) {
+  return html.replace(/\s*<script type="application\/json" id="du-lieu-dung-san">[\s\S]*?<\/script>/gi, "");
+}
+
+/** Đường API giao diện gọi khi mở trang này (cùng chuỗi với code giao diện). */
+function duongApiTheoTrang(p) {
+  const d = p.replace(/^\/en(?=\/|$)/, "") || "/";
+  let m;
+  // Trang chủ (và /en) KHÔNG ghi sẵn. Đo Lighthouse điện thoại 07/12, 5 lần mỗi bên:
+  // chữ to nhất là dòng hero, vốn không chờ API, nên LCP không nhanh hơn (3,31 →
+  // 3,43 s); còn TBT tăng 109 → 286 ms, điểm 84 → 75, vì cả trang chủ (dải marquee,
+  // lưới nổi bật…) bị vẽ dồn vào cùng nhịp khởi động app, có lần thành 1 tác vụ 655 ms.
+  // Thêm nữa, index.html cũng là khung của Portal: không ghi gì là chắc nhất.
+  if (d === "/") return { api: [] };
+  if (d === "/bai-viet") return { api: ["/api/bai-viet"] }; // hooks/useBaiViet.ts
+  if ((m = d.match(/^\/bai-viet\/([^/]+)$/))) return { api: [`/api/bai-viet/${m[1]}`] }; // pages/BaiVietPage.tsx
+  // Bài tiếng Anh /en/articles/<tên> (đã bỏ /en ở trên) — cùng BaiVietPage.tsx.
+  if ((m = d.match(/^\/articles\/([^/]+)$/))) return { api: [`/api/bai-viet/${m[1]}`] };
+  // pages/ServicePage.tsx: /service/<khoá> và /service/<khoá>/<mã dự án> đều gọi /api/services/<khoá>.
+  if ((m = d.match(/^\/service\/([^/]+)(?:\/[^/]+)?$/))) return { api: [`/api/services/${m[1]}`] };
+  // pages/ProjectPage.tsx — /du-an/<tên>: hỏi dự án thuộc dịch vụ nào, rồi lấy dịch vụ đó (+ khổ video).
+  if ((m = d.match(/^\/du-an\/([^/]+)$/))) return { api: [], duAn: m[1] };
+  return { api: [] };
+}
+
+const boNhoApiSan = new Map();
+function layApiSan(duongApi) {
+  if (!boNhoApiSan.has(duongApi)) {
+    boNhoApiSan.set(
+      duongApi,
+      fetchJson(API + duongApi.replace(/^\/api/, "")).catch((e) => {
+        console.warn(`  ! Không ghi sẵn được ${duongApi} (${e.message}) — trang đó gọi API như cũ`);
+        warnings++;
+        return undefined;
+      }),
+    );
+  }
+  return boNhoApiSan.get(duongApi);
+}
+
+/*
+ * Khổ video của trang dự án — bản Node của front-end/src/lib/kichThuocVideo.ts
+ * (đọc hộp `tkhd` trong 16 KB đầu tệp). Trang dự án chờ biết khổ video rồi mới
+ * vẽ khung (tối đa 1,2 s); ghi sẵn thì khỏi chờ. Khoá trong gói: "kho-video:" +
+ * đường video GỐC trong dữ liệu dự án (chưa qua resolveAssetUrl).
+ */
+const KHOA_KHO_VIDEO = "kho-video:";
+function docTkhd(b) {
+  for (let i = 4; i + 4 <= b.length; i++) {
+    if (b[i] !== 0x74 || b[i + 1] !== 0x6b || b[i + 2] !== 0x68 || b[i + 3] !== 0x64) continue;
+    const dau = i - 4;
+    const maTran = dau + 8 + 4 + (b[i + 4] === 1 ? 32 : 20) + 8 + 8;
+    const viTriRong = maTran + 36;
+    if (viTriRong + 8 > b.length) return null;
+    const w = b.readUInt32BE(viTriRong) / 65536;
+    const h = b.readUInt32BE(viTriRong + 4) / 65536;
+    if (w > 0 && h > 0) {
+      const a = b.readInt32BE(maTran);
+      const bb = b.readInt32BE(maTran + 4);
+      return a === 0 && Math.abs(bb) === 65536 ? { w: h, h: w } : { w, h };
+    }
+  }
+  return null;
+}
+const boNhoKhoVideo = new Map();
+function layKhoVideo(goc) {
+  if (!boNhoKhoVideo.has(goc)) {
+    // Cùng cách tính địa chỉ với resolveAssetUrl (front-end/src/lib/api.ts).
+    const url = goc.startsWith("http")
+      ? goc.replace(/^https?:\/\/(www\.)?beezvn\.com/i, SITE)
+      : SITE + (goc.startsWith("/api") ? goc : `/api/public${goc}`);
+    boNhoKhoVideo.set(
+      goc,
+      fetch(url, { headers: { Range: "bytes=0-16383" }, signal: AbortSignal.timeout(20000) })
+        .then(async (r) => {
+          // Không phải 206 thì trình duyệt cũng đọc ra null — ghi null cho khớp.
+          if (r.status !== 206) {
+            await r.body?.cancel();
+            return null;
+          }
+          return docTkhd(Buffer.from(await r.arrayBuffer()));
+        })
+        // Hỏng mạng lúc dựng: không ghi gì, trình duyệt tự đọc như cũ.
+        .catch(() => undefined),
+    );
+  }
+  return boNhoKhoVideo.get(goc);
+}
+
+/*
+ * Gói dịch vụ đầy đủ ~80 KB, mà phần case study của các dự án (~37 KB) chỉ trang
+ * của CHÍNH dự án đó vẽ ra. Ghi nguyên cả gói thì HTML nặng thêm, trình duyệt
+ * vẽ chữ đầu tiên chậm đi (Lighthouse đợt AC: +0,17 s ở trang dịch vụ). Nên chỉ
+ * ghi phần trang vẽ ngay: trang dịch vụ bỏ case study mọi dự án; trang dự án bỏ
+ * case study của dự án khác và bỏ FAQ / điểm nổi bật (trang dự án không vẽ).
+ * Bản rút gọn ≠ bản API, nên sau khi trang tải xong lượt hỏi lại sẽ thay bằng bản
+ * đầy đủ (lib/api.ts) — sang dự án cùng mảng trong web vẫn có đủ case study.
+ * Tạo bản sao, KHÔNG sửa vật trong boNhoApiSan (trang khác còn dùng chung).
+ */
+function rutGonDichVu(sv, giuDuAn) {
+  if (!sv || !Array.isArray(sv.projects)) return sv;
+  const projects = sv.projects.map((p) => {
+    if (p.slug === giuDuAn || !("caseStudy" in p)) return p;
+    const { caseStudy: _bo, ...gon } = p;
+    return gon;
+  });
+  return giuDuAn ? { ...sv, faqs: [], highlights: [], projects } : { ...sv, projects };
+}
+
+async function ganDuLieuSan(route) {
+  const { api, duAn } = duongApiTheoTrang(route.path);
+  const duLieu = {};
+  if (duAn) {
+    const khoaDuAn = `/api/projects/by-slug/${duAn}`;
+    const r = await layApiSan(khoaDuAn);
+    if (r) {
+      duLieu[khoaDuAn] = r;
+      const khoaDichVu = `/api/services/${r.serviceSlug || r.serviceId}`;
+      const sv = await layApiSan(khoaDichVu);
+      const video = sv?.projects?.find((p) => p.slug === duAn)?.video;
+      if (video) {
+        const kho = await layKhoVideo(video);
+        if (kho !== undefined) duLieu[KHOA_KHO_VIDEO + video] = kho;
+      }
+      if (sv !== undefined) duLieu[khoaDichVu] = rutGonDichVu(sv, duAn);
+    }
+  }
+  for (const k of api) {
+    const v = await layApiSan(k);
+    if (v !== undefined) duLieu[k] = k.startsWith("/api/services/") ? rutGonDichVu(v, null) : v;
+  }
+  if (Object.keys(duLieu).length) route.duLieuSan = { trang: route.path, duLieu };
+}
+
+/** Ghi sẵn cho cả danh sách, 6 lượt gọi API cùng lúc (máy chủ dựng gọi chính nó). */
+async function ganDuLieuSanCho(ds) {
+  const hang = [...ds];
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      while (hang.length) await ganDuLieuSan(hang.shift());
+    }),
+  );
+}
+
+/** Thẻ dữ liệu ghi sẵn, an toàn khi nằm trong HTML (không để lọt `</script>`). */
+function theDuLieuSan(goi) {
+  const json = JSON.stringify(goi)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+  return `<script type="application/json" id="du-lieu-dung-san">${json}</script>`;
+}
+
+function nhetDuLieuSan(html, goi) {
+  const sach = boDuLieuSan(html);
+  if (!goi) return sach;
+  if (!sach.includes("</body>")) {
+    console.warn("  ! Bỏ qua dữ liệu ghi sẵn: không tìm thấy </body>");
+    warnings++;
+    return sach;
+  }
+  return sach.replace("</body>", `  ${theDuLieuSan(goi)}\n  </body>`);
+}
+
 function renderPage(route, dsDichVu = [], dsDuAn = []) {
   /**
    * HAI ĐỊA CHỈ, ĐỪNG LẪN:
@@ -610,11 +797,13 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
     loai: route.loai ?? "tinh",
     lang: L,
     coBaiViet: dsBai.length > 0,
-    // Bài viết chỉ có tiếng Việt, nên khối Bài viết liên quan chỉ ở bản Việt —
+    // Bản Việt liệt kê bài Việt, bản Anh liệt kê bài CHỈ có tiếng Anh (đợt AC) —
     // khớp BaiVietLienQuan.tsx của giao diện.
     baiLienQuan:
-      L === "vi" && route.loai === "dich-vu" && route.slugDichVu
-        ? dsBai.filter((b) => b.dichVu === route.slugDichVu)
+      route.loai === "dich-vu" && route.slugDichVu
+        ? L === "vi"
+          ? dsBai.filter((b) => b.dichVu === route.slugDichVu)
+          : dsBaiAnh.filter((b) => b.dichVu === route.slugDichVu).map((b) => ({ ...b, duong: `/en/articles/${b.slug}` }))
         : [],
     nhomDuAn: route.nhomDuAn ?? [],
     // Chỉ trang dự án mới có bài để nhét. Trang dịch vụ đã có mô tả dài sẵn
@@ -655,6 +844,7 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
 
   const outDir = path.join(DIST, route.path.replace(/^\//, ""));
   fs.mkdirSync(outDir, { recursive: true });
+  html = nhetDuLieuSan(html, route.duLieuSan);
   fs.writeFileSync(path.join(outDir, "index.html"), html);
   return fullTitle;
 }
@@ -760,6 +950,8 @@ async function detailRoutes() {
       faqs: s.faqs ?? [],
       moTaDay: s.description?.en || "",
       noiBat: (s.highlights ?? []).map((h) => ({ h: h.title?.en || "", p: h.desc?.en || "" })),
+      // Khối "Related articles" bản Anh lọc bài CHỈ có tiếng Anh theo ô này (đợt AC).
+      slugDichVu: s.slug || "",
       idDichVu: s.id,
       lang: "en",
       cap: banViet.cap,
@@ -1103,6 +1295,33 @@ try {
 } catch (e) {
   console.log(`  (chưa lấy được bài viết: ${e.message} — coi như chưa có bài)`);
 }
+// Máy chủ cũ (chưa có ô ngôn ngữ) không lọc — giữ chắc ở đây.
+dsBai = dsBai.filter((b) => b.ngonNgu !== "en");
+
+/*
+ * BÀI CHỈ CÓ TIẾNG ANH (/en/articles/<slug>) — đợt AC, 07/12/2026. Viết riêng
+ * cho khách nước ngoài, không phải bản dịch, nên không khai cặp hreflang.
+ */
+let dsBaiAnh = [];
+try {
+  const ds = await fetchJson(`${API}/bai-viet?ngonNgu=en`);
+  for (const b of Array.isArray(ds) ? ds : []) {
+    // Máy chủ cũ bỏ qua `?ngonNgu=en` và trả bài Việt: chỉ nhận bài khai rõ "en".
+    if (b.ngonNgu !== "en") continue;
+    try {
+      dsBaiAnh.push(await fetchJson(`${API}/bai-viet/${encodeURIComponent(b.slug)}`));
+    } catch (e) {
+      console.warn(`  ! Bỏ qua bài tiếng Anh ${b.slug}: ${e.message}`);
+      warnings++;
+    }
+  }
+} catch (e) {
+  console.log(`  (chưa lấy được bài tiếng Anh: ${e.message} — coi như chưa có)`);
+}
+const ngayAnh = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+};
 const ngayVi = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : `${d.getDate()} tháng ${d.getMonth() + 1}, ${d.getFullYear()}`;
@@ -1137,7 +1356,8 @@ function hoiDapTuMarkdown(noiDung) {
     const h2 = /^##\s+(.+)/.exec(d);
     if (h2) {
       chot();
-      trong = /câu hỏi (thường|hay) gặp/i.test(h2[1]);
+      // Bài tiếng Anh (đợt AC) đặt mục "Frequently asked questions".
+      trong = /câu hỏi (thường|hay) gặp|frequently asked questions|^faqs?\b/i.test(h2[1]);
       continue;
     }
     if (!trong) continue;
@@ -1190,6 +1410,24 @@ const routeBaiViet = dsBai.map((b) => ({
     markdownSangHtml(b.noiDung) +
     `</article>`,
 }));
+const routeBaiAnh = dsBaiAnh.map((b) => ({
+  path: `/en/articles/${b.slug}`,
+  lang: "en",
+  title: b.tieuDeSeo?.trim() || b.tieuDe,
+  khongThemDuoi: Boolean(b.tieuDeSeo?.trim()),
+  tieuDeBai: b.tieuDe,
+  description: trim(b.moTa || b.tieuDe),
+  image: b.anhBia || undefined,
+  loai: "bai-viet",
+  ngayDang: b.ngayDang || undefined,
+  ngaySua: b.updatedAt || undefined,
+  hoiDap: hoiDapTuMarkdown(b.noiDung),
+  noiDungHtml:
+    `<article><h1>${esc(b.tieuDe)}</h1>` +
+    (b.ngayDang ? `<p>${esc(ngayAnh(b.ngayDang))} · Bee Z Production</p>` : "") +
+    markdownSangHtml(b.noiDung) +
+    `</article>`,
+}));
 ROUTES.push({
   path: "/bai-viet",
   title: SEO_TINH["/bai-viet"].title,
@@ -1204,6 +1442,12 @@ ROUTES.push({
       .join("") +
     `</article>`,
 });
+
+// Dữ liệu ghi sẵn cho mọi trang dựng sẵn (xem ganDuLieuSan). Trang tĩnh không gọi
+// API nào cho phần đầu trang thì duongApiTheoTrang trả rỗng, không ghi gì.
+await ganDuLieuSanCho([...ROUTES, ...ROUTES_EN, ...routeBaiViet, ...routeBaiAnh, ...details]);
+const soTrangGhiSan = [...ROUTES, ...ROUTES_EN, ...routeBaiViet, ...routeBaiAnh, ...details].filter((r) => r.duLieuSan).length;
+console.log(`✓ dữ liệu ghi sẵn: ${soTrangGhiSan} trang, ${boNhoApiSan.size} đường API`);
 
 for (const route of ROUTES) {
   console.log(`✓ dist${route.path}/index.html — "${renderPage(route, dsDichVu, dsDuAn)}"`);
@@ -1234,9 +1478,13 @@ const routeTrangChuEn = {
     lang: "en",
   }),
 };
+await ganDuLieuSan(routeTrangChuEn);
 console.log(`✓ dist/en/index.html — "${renderPage(routeTrangChuEn, dsDichVuEn, dsDuAnEn)}"`);
 for (const route of routeBaiViet) {
   console.log(`✓ dist${route.path}/index.html — "${renderPage(route, dsDichVu, dsDuAn)}"`);
+}
+for (const route of routeBaiAnh) {
+  console.log(`✓ dist${route.path}/index.html — "${renderPage(route, dsDichVuEn, dsDuAnEn)}"`);
 }
 
 /*
@@ -1382,6 +1630,17 @@ if (lienKetTrangChu) {
   }
 }
 
+// Dữ liệu ghi sẵn cho trang chủ — làm riêng vì trang chủ không đi qua renderPage.
+// Hiện duongApiTheoTrang("/") trả rỗng (trang chủ không ghi sẵn, xem lý do ở đó),
+// nên khối này chỉ gỡ thẻ cũ nếu có; nhetDuLieuSan gỡ trước khi chèn, chạy lại không nhân đôi.
+{
+  const routeTrangChuVi = { path: "/" };
+  await ganDuLieuSan(routeTrangChuVi);
+  const goc = fs.readFileSync(indexPath, "utf8");
+  fs.writeFileSync(indexPath, nhetDuLieuSan(goc, routeTrangChuVi.duLieuSan));
+  if (routeTrangChuVi.duLieuSan) console.log("✓ dist/index.html — đã ghi sẵn dữ liệu trang chủ");
+}
+
 /**
  * KHUNG TRUNG TÍNH cho đường chưa có trang dựng sẵn (đợt N, 01/12/2026).
  *
@@ -1437,7 +1696,7 @@ try {
   warnings++;
 }
 
-console.log(`\nĐã sinh ${ROUTES.length + ROUTES_EN.length + 1 + routeBaiViet.length + routeSuKien.length + 1 + details.length} trang có thẻ mô tả riêng.`);
+console.log(`\nĐã sinh ${ROUTES.length + ROUTES_EN.length + 1 + routeBaiViet.length + routeBaiAnh.length + routeSuKien.length + 1 + details.length} trang có thẻ mô tả riêng.`);
 if (warnings > 0) {
   // Dòng này KHÔNG được đoán nguyên nhân. Trước đây nó khẳng định luôn "mẫu HTML
   // đã đổi", mà giờ cảnh báo còn đến từ chỗ khác (API chạy cũ hơn) — đoán sai

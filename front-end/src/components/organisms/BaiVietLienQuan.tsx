@@ -3,7 +3,7 @@ import { ArrowRightIcon } from "@phosphor-icons/react";
 import Reveal from "#components/Reveal";
 import { useBaiViet } from "#hooks/useBaiViet";
 import { useLanguage } from "#i18n";
-import { ngayViet } from "#lib/baiViet";
+import { ngayAnh, ngayViet } from "#lib/baiViet";
 
 /**
  * Khối "Bài viết liên quan" cuối trang dịch vụ (đợt K, 27/11/2026).
@@ -17,8 +17,10 @@ import { ngayViet } from "#lib/baiViet";
  * Bài nào hiện ở đâu do ô "Dịch vụ liên quan" của bài trong Portal quyết định.
  * Không có bài nào cho mảng này thì khối tự ẩn.
  *
- * CHỈ BẢN VIỆT: bài viết chỉ có tiếng Việt. Khối dựng sẵn cho bot trong
- * scripts/lien-ket-noi-bo.mjs liệt kê đúng cùng danh sách này.
+ * Bản Việt liệt kê bài tiếng Việt; bản Anh liệt kê bài CHỈ có tiếng Anh (đợt AC,
+ * 07/12/2026), không có link "tất cả bài" vì bản Anh không có trang danh sách.
+ * Khối dựng sẵn cho bot trong scripts/lien-ket-noi-bo.mjs liệt kê đúng cùng
+ * danh sách này.
  */
 type Props = {
   slugDichVu: string;
@@ -30,18 +32,19 @@ type Props = {
 
 const BaiVietLienQuan = ({ slugDichVu, boQua, toiDa }: Props) => {
   const { lang } = useLanguage();
-  const { data } = useBaiViet();
+  const en = lang === "en";
+  const { data } = useBaiViet(false, lang);
   const ds = (data ?? [])
     .filter((b) => b.dichVu && b.dichVu === slugDichVu && b.slug !== boQua)
     .slice(0, toiDa ?? Infinity);
-  if (lang !== "vi" || !slugDichVu || ds.length === 0) return null;
+  if (!slugDichVu || ds.length === 0) return null;
 
   return (
     <section className="mx-auto max-w-5xl px-6 py-16">
       <Reveal>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-foreground text-2xl font-bold md:text-3xl">Bài viết liên quan</h2>
-          <Link
+          <h2 className="text-foreground text-2xl font-bold md:text-3xl">{en ? "Related articles" : "Bài viết liên quan"}</h2>
+          {!en && <Link
             to="/bai-viet"
             // Vùng chạm cao 44px mà chữ không xê dịch (đợt V, mục B10): đệm trong bù
             // bằng lề âm.
@@ -49,19 +52,19 @@ const BaiVietLienQuan = ({ slugDichVu, boQua, toiDa }: Props) => {
           >
             Tất cả bài viết
             <ArrowRightIcon size={14} />
-          </Link>
+          </Link>}
         </div>
       </Reveal>
       <div className="grid gap-4 md:grid-cols-2">
         {ds.map((b, i) => (
           <Reveal key={b.id} delay={i * 70} className="h-full">
             <Link
-              to={`/bai-viet/${b.slug}`}
+              to={en ? `/en/articles/${b.slug}` : `/bai-viet/${b.slug}`}
               className="group border-border bg-card hover:border-primary/50 flex h-full flex-col gap-2 rounded-2xl border p-6 transition-colors"
             >
               {b.ngayDang && (
                 <time dateTime={b.ngayDang} className="text-muted-foreground text-xs tracking-wide">
-                  {ngayViet(b.ngayDang)}
+                  {en ? ngayAnh(b.ngayDang) : ngayViet(b.ngayDang)}
                 </time>
               )}
               <h3 className="text-foreground group-hover:text-primary text-base leading-snug font-semibold text-balance transition-colors">

@@ -165,7 +165,8 @@ export function hoiDapTuMarkdown(noiDung: string): { question: string; answer: s
     const h2 = /^##\s+(.+)/.exec(d);
     if (h2) {
       chot();
-      trong = /câu hỏi (thường|hay) gặp/i.test(h2[1]);
+      // Bài tiếng Anh (đợt AC) đặt mục "Frequently asked questions".
+      trong = /câu hỏi (thường|hay) gặp|frequently asked questions|^faqs?\b/i.test(h2[1]);
       continue;
     }
     if (!trong) continue;
@@ -192,4 +193,11 @@ export function ngayViet(iso?: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : `${d.getDate()} tháng ${d.getMonth() + 1}, ${d.getFullYear()}`;
+}
+
+/** Ngày đăng cho bài tiếng Anh (đợt AC): "7 December 2026". */
+export function ngayAnh(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }

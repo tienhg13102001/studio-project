@@ -90,6 +90,10 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       ...trangHaiNgonNgu(),
+      // Bài viết CHỈ có tiếng Anh, viết riêng cho khách nước ngoài (đợt AC,
+      // 07/12/2026). Đường riêng "articles" để không đụng luật nginx chuyển
+      // /en/bai-viet… về bản Việt.
+      { path: "articles/:slug", element: withSuspense(BaiVietPage) },
       { path: "*", element: withSuspense(NotFoundPage) },
     ],
   },

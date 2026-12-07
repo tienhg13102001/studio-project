@@ -162,7 +162,8 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
 
     // Bài viết gắn với đúng mảng này (ô "Dịch vụ liên quan" của bài trong
     // Portal) — cùng danh sách khối "Bài viết liên quan" của giao diện hiện ra.
-    const bai = baiLienQuan.map((b) => `<li>${a(`/bai-viet/${b.slug}`, b.tieuDe)}</li>`).join("");
+    // `b.duong`: bài CHỈ có tiếng Anh nằm ở /en/articles/<slug> (đợt AC).
+    const bai = baiLienQuan.map((b) => `<li>${a(b.duong ?? `/bai-viet/${b.slug}`, b.tieuDe)}</li>`).join("");
     if (bai) phan.push(`<nav aria-label="${C.nhanBaiLienQuan}"><ul>${bai}</ul></nav>`);
 
     // Riêng mảng cưới: link "Xem bảng giá cưới" mà giao diện hiện dưới hai nút đầu
