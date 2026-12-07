@@ -3,7 +3,6 @@ import { Link, useLocation, useParams, useNavigate, useSearchParams } from "reac
 import { LOAI_SU_KIEN, SLUG_DICH_VU_SU_KIEN, TRANG_SU_KIEN } from "#lib/trangSuKien";
 import {
   ArrowLeftIcon,
-  LightningIcon,
   PlayIcon,
   PlusIcon,
   RocketLaunchIcon,
@@ -398,13 +397,8 @@ const ServicePage: React.FC = () => {
         <div className="animate-glow2 bg-primary/25 pointer-events-none absolute -top-8 left-1/4 h-64 w-64 rounded-full blur-3xl" />
 
         <div className="relative mx-auto max-w-4xl">
-          <span
-            className={`border-primary/30 bg-primary/10 text-primary mb-6 inline-flex items-center gap-2 rounded-md border px-4 py-1.5 text-xs font-medium tracking-wide ${reveal("delay-0")}`}
-          >
-            <LightningIcon size={14} weight="fill" />
-            {t.service.experienceBadge}
-          </span>
-
+          {/* Không có badge kinh nghiệm phía trên tên mảng: Hoàn bỏ hẳn (phiếu Y,
+              07/12/2026, "bỏ cái badge này đi"). Đừng gắn lại. */}
           {/*
             `text-balance` chia chữ đều giữa các dòng thay vì để dòng cuối trơ
             một hai từ — cần nhất trên điện thoại, nơi tên mảng dài như "Quay

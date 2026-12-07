@@ -169,8 +169,7 @@ const en = {
     phonePlaceholder: "09xx xxx xxx",
   },
   service: {
-    // Same shared number set — see vi.ts.
-    experienceBadge: "Filming since 2019, across platforms",
+    // Same shared number set — see vi.ts. The experience badge was removed on purpose.
     // Gold line under the service name in the H1. Generic fallback, used only
     // when a service tag has no entry in `heroAccentByTag`.
     heroAccent: "Video Production",

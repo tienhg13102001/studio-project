@@ -186,12 +186,10 @@ const vi = {
   },
   service: {
     // Bộ số Hoàn chốt 19/08/2026, dùng CHUNG cho cả web: 9 năm · 800+ dự án
-    // · 400+ thương hiệu · 1 tỷ+ lượt xem. Trước đây trang dịch vụ ghi "5+ năm"
-    // ngay trên khối thống kê ghi "10+ năm" — hai con số đá nhau cách nhau
-    // chưa tới một màn hình. Đổi ở đây thì phải đổi cả `stats` của dịch vụ
-    // trong Portal → Dịch vụ.
-    // Hoàn quay phim từ 2019 (phiếu điền 06/12/2026); "9 năm" cũ vênh với năm 2023 lập Bee Z.
-    experienceBadge: "Quay phim từ 2019, đa nền tảng",
+    // · 400+ thương hiệu · 1 tỷ+ lượt xem (`stats` cuối khối này + `stats` của
+    // dịch vụ trong Portal → Dịch vụ; đổi một chỗ thì đổi cả chỗ kia).
+    // Badge kinh nghiệm đầu trang dịch vụ ("9 năm…", rồi "Quay phim từ 2019…")
+    // đã BỎ HẲN: phiếu Y 07/12/2026, Hoàn ghi "bỏ cái badge này đi". Đừng gắn lại.
     // Dòng vàng dưới tên dịch vụ trong H1. Câu chung, chỉ dùng khi mảng nào đó
     // chưa có câu riêng ở `heroAccentByTag`.
     heroAccent: "Sản xuất video",
