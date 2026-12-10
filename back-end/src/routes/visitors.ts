@@ -69,7 +69,7 @@ function parseSource(referrer?: string, utm?: string): string {
  * BỎ QUA TRANG NỘI BỘ: /portal, /bao-gia, /hop-dong là công cụ của nhân viên.
  * Đếm chúng vào đây chỉ làm nhiễu số liệu về KHÁCH.
  */
-function parsePath(raw?: unknown): string | null {
+export function parsePath(raw?: unknown): string | null {
   if (typeof raw !== "string" || !raw.startsWith("/")) return null;
 
   // Bỏ tham số, bỏ dấu / cuối, hạ chữ thường.
@@ -115,10 +115,32 @@ function parsePath(raw?: unknown): string | null {
   )
     return p;
 
-  // Dạng có tham số: giữ nguyên vì số lượng bị chặn bởi dữ liệu thật.
-  if (/^\/service\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
-  if (/^\/du-an\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
+  // Trang cố định ra đời sau bộ đếm (bài viết, Về Bee Z, bản tiếng Anh). 10/12/2026
+  // tách khỏi ô "khac": trước đó cả bài viết, trang sự kiện lẫn mọi trang /en
+  // dồn chung một ô nên không biết trang SEO nào có người đọc.
+  if (
+    [
+      "/bai-viet",
+      "/ve-bee-z",
+      "/chinh-sach-bao-mat",
+      "/en",
+      "/en/service",
+      "/en/portfolio",
+      "/en/team",
+      "/en/contact",
+      "/en/chinh-sach-bao-mat",
+    ].includes(p)
+  )
+    return p;
 
+  // Dạng có tham số: giữ nguyên vì số lượng bị chặn bởi dữ liệu thật.
+  if (/^\/(en\/)?service\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
+  if (/^\/(en\/)?du-an\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
+  if (/^\/bai-viet\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
+  if (/^\/en\/articles\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
+  if (/^\/su-kien\/[a-z0-9][a-z0-9-]{0,40}$/.test(p)) return p;
+
+  // Còn lại chủ yếu là đường gõ sai (trang 404).
   return "khac";
 }
 

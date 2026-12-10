@@ -153,5 +153,88 @@
       { "q": "Bao lâu thì có phim concert?", "a": "Mốc chung là 5–7 ngày, ghi trong hợp đồng. Sync Fest có phim sau 2–3 ngày nhờ cân màu và đồng bộ giờ 6 máy ngay từ đầu buổi; Genfest quay 1 máy, giao sau 3 ngày." },
       { "q": "Bee Z có livestream concert không?", "a": "Có. Livestream từ 10.000.000đ. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." }
     ]
+  },
+  "ra-mat-san-pham": {
+    "ten": "Ra mắt sản phẩm",
+    "tieuDeSeo": "Quay phim sự kiện ra mắt sản phẩm tại Hà Nội, TP.HCM | Bee Z",
+    "moTaSeo": "Quay phim chụp ảnh sự kiện ra mắt sản phẩm, lễ ký kết, sự kiện thương hiệu: 3 máy cho một sân khấu, ảnh giao trong ngày, recap sau 2 ngày. Đã làm Lynk & Co, Masterise, Parasola.",
+    "h1": "Quay phim, chụp ảnh sự kiện ra mắt sản phẩm",
+    "dongVang": "lễ ký kết tại Hà Nội và TP.HCM",
+    "moDau": "Sự kiện ra mắt có hai việc chồng lên nhau: ghi lại một buổi đông vui, và làm cho sản phẩm cùng thông điệp nổi lên giữa buổi đó. Bee Z chia máy theo khu vực và theo nhiệm vụ trước giờ khai mạc, quay sản phẩm ở nơi có người thật đang cầm lên xem, và chọn chỉnh ảnh ngay trong lúc sự kiện đang chạy để bên truyền thông đăng được trong ngày.",
+    "anhDuAn": "lynk-co-event-shaping-the-urban-mobility",
+    "gia": {
+      "dong": [
+        { "ten": "Quay 1 máy", "gia": "5.000.000đ một buổi 4 giờ · 7.000.000đ một ngày 8 giờ" },
+        { "ten": "Quay 3 máy, hợp buổi ra mắt một sân khấu", "gia": "15.000.000đ một buổi · 21.000.000đ một ngày" },
+        { "ten": "Từ 4 máy", "gia": "Báo giá riêng" },
+        { "ten": "Chụp ảnh", "gia": "Từ 5.000.000đ một buổi" },
+        { "ten": "Dựng recap 60–90 giây", "gia": "2.500.000đ cho tư liệu mỗi máy" },
+        { "ten": "Combo chụp + quay, đã gồm recap", "gia": "Từ 15.000.000đ một buổi" },
+        { "ten": "Giao ảnh trong ngày, ảnh nóng", "gia": "Cộng 1.500.000đ mỗi máy chụp" },
+        { "ten": "Livestream", "gia": "Từ 10.000.000đ" }
+      ],
+      "ghiChu": "Giá chưa gồm VAT 8%. Ví dụ buổi ra mắt nửa ngày, 3 máy quay, có recap: 15.000.000đ + 7.500.000đ = 22.500.000đ, cộng VAT là 24.300.000đ."
+    },
+    "muc": [
+      {
+        "h": "Quay sự kiện ra mắt khác gì sự kiện thường?",
+        "p": [
+          "Ở buổi giới thiệu dòng chống nắng Parasola (sự kiện L'Officiel), sản phẩm là một tuýp kem nhỏ giữa một khán phòng lớn. Quay đám đông thì mất sản phẩm, quay sản phẩm thì thành phim quảng cáo. Bee Z quay sản phẩm ở khu trưng bày, nơi có ánh sáng đặt sẵn và có khách đang cầm sản phẩm lên xem. Phần sân khấu và đám đông quay như một sự kiện bình thường, rồi khi dựng thì cài các cảnh sản phẩm vào những quãng chuyển.",
+          "Sản phẩm đứng yên thì cần một người thật phản ứng với nó. Ở buổi ra mắt gạch T SPACE trong một showroom nội thất lớn, phần khách chạm tay vào mặt gạch là thứ giữ cả phim đứng được. Mạch phim được lắp ở khâu dựng, và đó là dự án mà thời gian dựng vượt xa thời gian quay."
+        ]
+      },
+      {
+        "h": "Sự kiện ra mắt cần mấy máy quay?",
+        "p": [
+          "Buổi ra mắt một sân khấu thì 3 máy: sự kiện chỉ chạy một lần, và khoảnh khắc đáng giá nhất thường rơi đúng lúc một máy đang đổi vị trí. Sự kiện ra mắt xe Lynk & Co chạy 3 máy.",
+          "Nhiều khu vực mở cùng lúc thì chia máy theo khu vực, không dồn cả vào sân khấu. Sự kiện của Masterise có 6 khu vực (check-in, sân khấu chính và 4 booth) với 3 máy: một máy giữ sân khấu suốt buổi vì phần đó không diễn lại, hai máy đi vòng các booth, bám chỗ nào đang có người. Lễ ký kết và ra mắt thương hiệu Esthe Pro Labo có ekip 5 người: 3 quay, 2 chụp."
+        ]
+      },
+      {
+        "h": "Cách Bee Z quay một buổi ra mắt",
+        "y": [
+          { "t": "Chia máy theo nhiệm vụ trước giờ khai mạc.", "d": "Máy nào giữ sân khấu, máy nào đi các booth, máy nào lấy cảnh sản phẩm đều được chốt trước, để không khu vực nào bị bỏ trắng." },
+          { "t": "Quay không gian trước giờ khách vào.", "d": "Sân khấu, ánh sáng và bài trí được quay riêng lúc không gian còn nguyên và chưa có người, như ở sự kiện cho Kosmos Event. Đơn vị tổ chức cần đúng những khung hình đó để chào khách sau này." },
+          { "t": "Giữ màu thật cho sản phẩm.", "d": "Với mỹ phẩm và sản phẩm chăm sóc da, màu được giữ trung thực ở các cảnh có sản phẩm và có da người. Đẩy màu cho lung linh là làm hỏng đúng thứ đang giới thiệu." },
+          { "t": "Ảnh xử lý song song với chương trình.", "d": "Ở Lynk & Co và Masterise, ảnh được rút và chỉnh theo từng chặng của chương trình, xong khu vực nào gửi khu vực đó. Tới lúc khách ra về thì bộ ảnh đăng được đã sẵn sàng." },
+          { "t": "Máy chuyển động chậm và ổn định.", "d": "Với phim giới thiệu năng lực của một đơn vị tổ chức sự kiện, độ mượt của cú máy tự nó đã là một lời chứng; hình rung khiến người xem nghi ngờ dù nội dung đúng." }
+        ]
+      },
+      {
+        "h": "Giao gì, sau bao lâu?",
+        "p": [
+          "Ảnh trong ngày và video recap sau 2 ngày là mốc đã làm ở Lynk & Co và Masterise. Mốc chung là ảnh sau 48 giờ, video sau 5–7 ngày, ghi cụ thể trong hợp đồng. Giao ảnh trong ngày cộng 1.500.000đ mỗi máy chụp."
+        ]
+      },
+      {
+        "h": "Làm cùng agency và đơn vị tổ chức",
+        "p": [
+          "Nhiều sự kiện ra mắt do agency hoặc công ty tổ chức sự kiện đứng ra làm, và Bee Z quen với vai trò đó. Lễ ký kết Esthe Pro Labo do HKK Vietnam tổ chức, Bee Z được Damproduction thuê ghi hình. Hội nghị Đầu tư Techcombank 2026 Bee Z làm cùng agency DreamX. Bee Z cũng từng quay phim giới thiệu năng lực cho chính một công ty tổ chức sự kiện là Kosmos Event."
+        ]
+      }
+    ],
+    "duAn": [
+      "lynk-co-event-shaping-the-urban-mobility",
+      "masterise",
+      "l-officel",
+      "su-kien-le-ky-ket-hop-tac-va",
+      "tspace",
+      "kosmos-event"
+    ],
+    "baiViet": [
+      "bang-gia-quay-phim-su-kien-ha-noi-2026",
+      "chup-anh-su-kien-giao-trong-ngay",
+      "quay-phim-chup-anh-khai-truong"
+    ],
+    "hoiDap": [
+      { "q": "Quay phim sự kiện ra mắt sản phẩm giá bao nhiêu?", "a": "Một máy quay 5.000.000đ một buổi 4 giờ. Buổi ra mắt một sân khấu thường dùng 3 máy: 15.000.000đ một buổi, 21.000.000đ một ngày. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Chụp ảnh từ 5.000.000đ một buổi. Giá chưa gồm VAT 8%." },
+      { "q": "Sự kiện ra mắt cần mấy máy quay?", "a": "Một sân khấu thì 3 máy, để khi một máy đổi vị trí vẫn còn góc. Nhiều khu vực mở cùng lúc thì chia máy theo khu vực: sự kiện của Masterise có 6 khu vực, dùng 3 máy, một máy giữ sân khấu, hai máy đi vòng các booth." },
+      { "q": "Có giao ảnh ngay trong ngày ra mắt không?", "a": "Có. Ảnh được chọn và chỉnh ngay trong lúc sự kiện chạy và gửi theo từng chặng, như ở Lynk & Co và Masterise. Giao ảnh trong ngày cộng 1.500.000đ mỗi máy chụp." },
+      { "q": "Sản phẩm nhỏ trong khán phòng lớn thì quay thế nào cho rõ?", "a": "Quay sản phẩm ở khu trưng bày, nơi có ánh sáng đặt sẵn và có khách đang cầm xem, rồi cài các cảnh đó vào quãng chuyển khi dựng. Cách này giữ được không khí buổi sự kiện mà thông điệp vẫn xuất hiện đủ số lần." },
+      { "q": "Bao lâu thì có video recap buổi ra mắt?", "a": "Lynk & Co và Masterise nhận recap sau 2 ngày. Mốc chung là 5–7 ngày, ghi cụ thể trong hợp đồng." },
+      { "q": "Bee Z có nhận làm cho agency, đơn vị tổ chức sự kiện không?", "a": "Có. Lễ ký kết Esthe Pro Labo Bee Z làm cho Damproduction, Hội nghị Đầu tư Techcombank 2026 làm cùng DreamX. Team mặc đồng phục đen lịch sự, hoặc theo đúng dresscode ban tổ chức yêu cầu." },
+      { "q": "Có livestream buổi ra mắt không?", "a": "Có. Livestream từ 10.000.000đ. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." },
+      { "q": "Sự kiện ở TP.HCM hoặc tỉnh khác thì tính thế nào?", "a": "Bee Z có ekip ở TP.HCM, nên sự kiện tại TP.HCM không phải bay người từ Hà Nội vào; Vietnam EduFest 2026 tại TP.HCM là một chương trình Bee Z đã làm. Sự kiện ở tỉnh khác: cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày; vé máy bay và chỗ ở của team do bên bạn đặt, hoặc Bee Z đặt rồi cộng vào báo giá theo chi phí thực tế." }
+    ]
   }
 }

@@ -3,6 +3,7 @@ import { EyeIcon, CalendarBlankIcon, TrendUpIcon, StackIcon } from "@phosphor-ic
 import { useVisitorTotal } from "#hooks/useVisitorTotal";
 import { useVisitorDaily, type DailyPoint } from "#hooks/useVisitorDaily";
 import { useVisitorBreakdown } from "#hooks/useVisitorBreakdown";
+import { TRANG_SU_KIEN } from "#lib/trangSuKien";
 
 const RANGES = [7, 30, 90] as const;
 
@@ -219,11 +220,35 @@ function nhanDuongDan(key: string): string {
     "/en/bang-gia-psc": "Bảng giá cưới (tiếng Anh)",
     "/en/bang-gia-psc/bao-gia": "Bảng giá cưới (tiếng Anh) · trang tính giá",
     "/en/bang-gia-psc/xac-nhan": "Bảng giá cưới (tiếng Anh) · trang cảm ơn",
-    khac: "Trang khác",
+    "/bai-viet": "Danh sách bài viết",
+    "/ve-bee-z": "Về Bee Z",
+    "/chinh-sach-bao-mat": "Chính sách bảo mật",
+    "/en": "Trang chủ (tiếng Anh)",
+    "/en/service": "Danh sách dịch vụ (tiếng Anh)",
+    "/en/portfolio": "Portfolio (tiếng Anh)",
+    "/en/team": "Đội ngũ (tiếng Anh)",
+    "/en/contact": "Liên hệ (tiếng Anh)",
+    "/en/chinh-sach-bao-mat": "Chính sách bảo mật (tiếng Anh)",
+    // Từ 10/12/2026 các trang trên có dòng riêng; ô này chỉ còn đường gõ sai.
+    khac: "Trang khác (đường dẫn lạ, 404)",
   };
   if (co[key]) return co[key];
-  if (key.startsWith("/du-an/")) return `Dự án · ${key.slice(7).replace(/-/g, " ")}`;
-  if (key.startsWith("/service/")) return `Dịch vụ · ${key.slice(9).replace(/-/g, " ")}`;
+  const chu = (s: string) => s.replace(/-/g, " ");
+  const tienTo: [string, string][] = [
+    ["/du-an/", "Dự án"],
+    ["/service/", "Dịch vụ"],
+    ["/bai-viet/", "Bài viết"],
+    ["/en/du-an/", "Dự án (tiếng Anh)"],
+    ["/en/service/", "Dịch vụ (tiếng Anh)"],
+    ["/en/articles/", "Bài tiếng Anh"],
+  ];
+  for (const [dau, nhan] of tienTo) {
+    if (key.startsWith(dau)) return `${nhan} · ${chu(key.slice(dau.length))}`;
+  }
+  if (key.startsWith("/su-kien/")) {
+    const loai = key.slice(9);
+    return `Trang sự kiện · ${TRANG_SU_KIEN[loai]?.ten ?? chu(loai)}`;
+  }
   return key;
 }
 

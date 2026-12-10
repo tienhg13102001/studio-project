@@ -6,7 +6,22 @@ import { createElement, type ReactNode } from "react";
  * `whitespace-nowrap` thay vì đổi sang dấu cách không ngắt: chữ máy đọc
  * (textContent) giữ y hệt H1 trong bản dựng sẵn (scripts/prerender-meta.mjs).
  */
-const CUM_GIU_LIEN = ["lễ kỷ niệm", "chụp ảnh", "quay phim", "lễ hội", "hội thảo", "hội nghị", "fan meeting", "âm nhạc"];
+// 10/12/2026 thêm cụm của trang Ra mắt sản phẩm: "sự | kiện", "Hà | Nội" bị bẻ ở 1280 và 390.
+const CUM_GIU_LIEN = [
+  "lễ kỷ niệm",
+  "lễ ký kết",
+  "chụp ảnh",
+  "quay phim",
+  "lễ hội",
+  "hội thảo",
+  "hội nghị",
+  "fan meeting",
+  "âm nhạc",
+  "sự kiện",
+  "ra mắt",
+  "sản phẩm",
+  "Hà Nội",
+];
 const RE_CUM = new RegExp(`(${CUM_GIU_LIEN.join("|")})`, "giu");
 
 export function giuLienCum(chu: string): ReactNode {
