@@ -1,11 +1,11 @@
 {
-  "_ghi_chu": "Trang riêng theo LOẠI sự kiện (/su-kien/<loai>, đợt X — phiếu M mục S1, 06/12/2026). NGUỒN DUY NHẤT cho cả trang React (LoaiSuKienPage.tsx) lẫn bản dựng sẵn cho bot (scripts/prerender-meta.mjs). Mọi con số lấy từ hỏi–đáp trang dịch vụ Sự kiện trên Portal, bài viết đã đăng và câu chuyện các dự án; livestream (từ 10 triệu) và ảnh nóng có tính tiền là Hoàn chốt trong chat 06/12/2026. Sửa giá ở Portal thì sửa cả ở đây. Thêm loại mới: thêm khoá ở đây + nginx.conf (map $la_trang_spa) + back-end/src/routes/sitemap.ts (TRANG_SU_KIEN).",
+  "_ghi_chu": "Trang riêng theo LOẠI sự kiện (/su-kien/<loai>, đợt X — phiếu M mục S1, 06/12/2026). NGUỒN DUY NHẤT cho cả trang React (LoaiSuKienPage.tsx) lẫn bản dựng sẵn cho bot (scripts/prerender-meta.mjs). Mọi con số lấy từ hỏi–đáp trang dịch vụ Sự kiện trên Portal, bài viết đã đăng và câu chuyện các dự án; livestream (từ 10 triệu) và ảnh nóng có tính tiền là Hoàn chốt trong chat 06/12/2026. Sửa giá ở Portal thì sửa cả ở đây. Thêm loại mới: thêm khoá ở đây + nginx.conf (map $la_trang_spa) + back-end/src/routes/sitemap.ts (TRANG_SU_KIEN). Đợt AF (11/12/2026): trang livestream lấy sự thật từ phiếu AE câu Q2 của Hoàn (mọi nền tảng; gói từ 10 triệu là 1–2 máy trong 4 giờ; có logo, tên diễn giả, chữ chạy; có mạng dự phòng; có giao bản ghi) và case study Techcombank Summit 2026, Vietnam EduFest 2026. TP.HCM: có ekip ở TP.HCM (phiếu AE Q1), giá như Hà Nội (Hoàn chốt trong chat 10/12/2026).",
   "hoi-nghi": {
     "ten": "Hội nghị",
-    "tieuDeSeo": "Quay phim, chụp ảnh hội nghị tại Hà Nội | Bee Z",
-    "moTaSeo": "Quay phim chụp ảnh hội nghị, hội thảo, lễ kỷ niệm tại Hà Nội và các tỉnh: 2 máy cho hội nghị một sân khấu, từ 5.000.000đ một máy một buổi. Có livestream.",
+    "tieuDeSeo": "Quay phim, chụp ảnh hội nghị tại Hà Nội, TP.HCM | Bee Z",
+    "moTaSeo": "Quay phim chụp ảnh hội nghị, hội thảo, lễ kỷ niệm tại Hà Nội, TP.HCM và các tỉnh: 2 máy cho hội nghị một sân khấu, từ 5.000.000đ một máy một buổi. Có livestream.",
     "h1": "Quay phim, chụp ảnh hội nghị",
-    "dongVang": "hội thảo, lễ kỷ niệm tại Hà Nội",
+    "dongVang": "hội thảo, lễ kỷ niệm tại Hà Nội và TP.HCM",
     "moDau": "Hội nghị, hội thảo và lễ kỷ niệm có chung một điều: chương trình chạy theo kịch bản và không diễn lại. Bee Z chốt vị trí máy theo kịch bản trước ngày quay, chia việc cho từng máy, ghi song song hai thẻ nhớ, và gửi ảnh ngay trong ngày khi bên truyền thông cần đăng sớm.",
     "anhDuAn": "techcombank-investment-summit-2026",
     "gia": {
@@ -48,9 +48,10 @@
         ]
       },
       {
-        "h": "Hội nghị ở tỉnh",
+        "h": "Hội nghị ở TP.HCM và các tỉnh",
         "p": [
-          "Bee Z nhận dự án toàn quốc. Địa điểm cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày. Lễ kỷ niệm 72 năm Ngày Bác Hồ về thăm Đền Hùng ở Phú Thọ là một chương trình Bee Z đã chụp."
+          "Bee Z có ekip ở TP.HCM, nên hội nghị tại TP.HCM tính giá như ở Hà Nội, không phải bay người từ Hà Nội vào. Vietnam EduFest 2026 của Bộ Giáo dục và Đào tạo cùng Đại học RMIT Việt Nam tại TP.HCM là một chương trình Bee Z đã làm.",
+          "Ở các tỉnh khác, địa điểm cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày. Lễ kỷ niệm 72 năm Ngày Bác Hồ về thăm Đền Hùng ở Phú Thọ là một chương trình Bee Z đã chụp."
         ]
       }
     ],
@@ -70,20 +71,20 @@
     "hoiDap": [
       { "q": "Quay phim hội nghị ở Hà Nội giá bao nhiêu?", "a": "Một máy quay 5.000.000đ một buổi 4 giờ, 7.000.000đ một ngày 8 giờ. Hội nghị một sân khấu thường dùng 2 máy: 10.000.000đ một buổi. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Giá chưa gồm VAT 8%." },
       { "q": "Hội nghị nửa ngày cần mấy máy quay?", "a": "Một sân khấu thì 2 máy là đủ: một máy giữ toàn cảnh, một máy bám người nói. Một máy dùng được khi chương trình ngắn và chấp nhận ít cảnh khán giả, nhưng lúc thay pin, thay thẻ thì không có góc nào dự phòng." },
-      { "q": "Bee Z có livestream hội nghị không?", "a": "Có. Livestream từ 10.000.000đ. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." },
+      { "q": "Bee Z có livestream hội nghị không?", "a": "Có. Livestream từ 10.000.000đ, gồm 1–2 máy trong 4 giờ, phát lên Facebook, YouTube, TikTok, Zoom, Microsoft Teams hoặc nền tảng riêng của bên bạn; có chèn logo, tên diễn giả, chữ chạy và giao lại bản ghi sau buổi. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." },
       { "q": "Cần ảnh đăng ngay trong lúc hội nghị đang diễn ra thì sao?", "a": "Báo trước để team bố trí gửi ảnh nóng: ảnh được chọn và chỉnh ngay tại chỗ, gửi theo từng phần của chương trình. Giao ảnh trong ngày cộng 1.500.000đ mỗi máy chụp. Không cần gấp thì ảnh giao sau 48 giờ." },
       { "q": "Phiên thảo luận nhiều diễn giả quay thế nào?", "a": "Nên có 4 máy, chia theo người chứ không theo góc rộng hẹp: ai đang nói cũng có sẵn cận cảnh, người đang nghe cũng có hình phản ứng." },
       { "q": "Có cần khảo sát địa điểm trước ngày quay không?", "a": "Với chương trình không quay lại được thì nên có. Ở lễ 80 năm An ninh Nhân dân, Bee Z khảo sát trước và chốt sẵn vị trí cả 4 máy theo kịch bản." },
-      { "q": "Hội nghị ở tỉnh thì tính thế nào?", "a": "Bee Z nhận dự án toàn quốc. Cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày. Vé máy bay và chỗ ở của team do bên bạn đặt, hoặc Bee Z đặt rồi cộng vào báo giá theo chi phí thực tế." },
+      { "q": "Quay hội nghị ở TP.HCM hoặc ở tỉnh thì tính thế nào?", "a": "Bee Z có ekip ở TP.HCM, nên hội nghị tại TP.HCM tính giá như ở Hà Nội, không phải bay người từ Hà Nội vào. Sự kiện ở tỉnh khác: cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày; vé máy bay và chỗ ở của team do bên bạn đặt, hoặc Bee Z đặt rồi cộng vào báo giá theo chi phí thực tế." },
       { "q": "Hội nghị kéo dài quá giờ thì tính thế nào?", "a": "Ngoài giờ tính 500.000đ mỗi giờ mỗi nhân sự. Gói 1 buổi vượt quá 2 giờ thì tính theo giá 1 ngày. Giờ làm tính từ lúc team được hẹn có mặt, gồm cả lắp đặt, tới lúc đóng máy." }
     ]
   },
   "concert": {
     "ten": "Concert, lễ hội",
-    "tieuDeSeo": "Quay phim concert, lễ hội âm nhạc, fan meeting tại Hà Nội | Bee Z",
-    "moTaSeo": "Quay phim chụp ảnh concert, lễ hội âm nhạc, fan meeting tại Hà Nội: 6–7 máy chia vai từ trước, phim sau 2–3 ngày. Đã quay Sync Fest, Genfest, Dương Domic.",
+    "tieuDeSeo": "Quay phim concert, lễ hội âm nhạc tại Hà Nội, TP.HCM | Bee Z",
+    "moTaSeo": "Quay phim chụp ảnh concert, lễ hội âm nhạc, fan meeting tại Hà Nội, TP.HCM: 6–7 máy chia vai từ trước, phim sau 2–3 ngày. Đã quay Sync Fest, Genfest, Dương Domic.",
     "h1": "Quay phim concert, lễ hội âm nhạc",
-    "dongVang": "fan meeting tại Hà Nội",
+    "dongVang": "fan meeting tại Hà Nội và TP.HCM",
     "moDau": "Concert và lễ hội khác hội nghị ở ba chỗ: chương trình chạy nhiều giờ, ánh sáng sân khấu đổi liên tục, và khoảnh khắc đáng giá xảy ra cùng lúc ở cả sân khấu lẫn khán đài. Bee Z thường chạy 6–7 máy, chia vai cho từng máy trước giờ diễn, và cân màu, đồng bộ giờ ngay từ đầu buổi để phim ra nhanh.",
     "anhDuAn": "sync-fest",
     "gia": {
@@ -151,7 +152,8 @@
       { "q": "Có quay khán giả, fan không?", "a": "Có. Ở fan meeting Dương Domic, một nhóm máy quay ngược xuống khán đài và ở lại với từng gương mặt thay vì lia cả hàng ghế, để thấy được cảm xúc chuyển." },
       { "q": "Lễ hội ngoài trời có bay flycam được không?", "a": "Được. Flycam từ 4.000.000đ, FPV từ 5.000.000đ một buổi, đã gồm thiết bị và người điều khiển. Khu vực hạn chế bay thì Bee Z hỗ trợ xin phép, chi phí tính theo thực tế và báo trước." },
       { "q": "Bao lâu thì có phim concert?", "a": "Mốc chung là 5–7 ngày, ghi trong hợp đồng. Sync Fest có phim sau 2–3 ngày nhờ cân màu và đồng bộ giờ 6 máy ngay từ đầu buổi; Genfest quay 1 máy, giao sau 3 ngày." },
-      { "q": "Bee Z có livestream concert không?", "a": "Có. Livestream từ 10.000.000đ. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." }
+      { "q": "Bee Z có livestream concert không?", "a": "Có. Livestream từ 10.000.000đ, gồm 1–2 máy trong 4 giờ, phát lên Facebook, YouTube, TikTok, Zoom, Microsoft Teams hoặc nền tảng riêng của bên bạn; có chèn logo, tên diễn giả, chữ chạy và giao lại bản ghi sau buổi. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." },
+      { "q": "Concert ở TP.HCM hoặc ở tỉnh thì tính thế nào?", "a": "Bee Z có ekip ở TP.HCM, nên concert, lễ hội tại TP.HCM tính giá như ở Hà Nội, không phải bay người từ Hà Nội vào. Sự kiện ở tỉnh khác: cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày; vé máy bay và chỗ ở của team do bên bạn đặt, hoặc Bee Z đặt rồi cộng vào báo giá theo chi phí thực tế." }
     ]
   },
   "ra-mat-san-pham": {
@@ -233,8 +235,86 @@
       { "q": "Sản phẩm nhỏ trong khán phòng lớn thì quay thế nào cho rõ?", "a": "Quay sản phẩm ở khu trưng bày, nơi có ánh sáng đặt sẵn và có khách đang cầm xem, rồi cài các cảnh đó vào quãng chuyển khi dựng. Cách này giữ được không khí buổi sự kiện mà thông điệp vẫn xuất hiện đủ số lần." },
       { "q": "Bao lâu thì có video recap buổi ra mắt?", "a": "Lynk & Co và Masterise nhận recap sau 2 ngày. Mốc chung là 5–7 ngày, ghi cụ thể trong hợp đồng." },
       { "q": "Bee Z có nhận làm cho agency, đơn vị tổ chức sự kiện không?", "a": "Có. Lễ ký kết Esthe Pro Labo Bee Z làm cho Damproduction, Hội nghị Đầu tư Techcombank 2026 làm cùng DreamX. Team mặc đồng phục đen lịch sự, hoặc theo đúng dresscode ban tổ chức yêu cầu." },
-      { "q": "Có livestream buổi ra mắt không?", "a": "Có. Livestream từ 10.000.000đ. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." },
-      { "q": "Sự kiện ở TP.HCM hoặc tỉnh khác thì tính thế nào?", "a": "Bee Z có ekip ở TP.HCM, nên sự kiện tại TP.HCM không phải bay người từ Hà Nội vào; Vietnam EduFest 2026 tại TP.HCM là một chương trình Bee Z đã làm. Sự kiện ở tỉnh khác: cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày; vé máy bay và chỗ ở của team do bên bạn đặt, hoặc Bee Z đặt rồi cộng vào báo giá theo chi phí thực tế." }
+      { "q": "Có livestream buổi ra mắt không?", "a": "Có. Livestream từ 10.000.000đ, gồm 1–2 máy trong 4 giờ, phát lên Facebook, YouTube, TikTok, Zoom, Microsoft Teams hoặc nền tảng riêng của bên bạn; có chèn logo, tên diễn giả, chữ chạy và giao lại bản ghi sau buổi. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." },
+      { "q": "Sự kiện ở TP.HCM hoặc tỉnh khác thì tính thế nào?", "a": "Bee Z có ekip ở TP.HCM, nên sự kiện tại TP.HCM tính giá như ở Hà Nội, không phải bay người từ Hà Nội vào; Vietnam EduFest 2026 tại TP.HCM là một chương trình Bee Z đã làm. Sự kiện ở tỉnh khác: cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày; vé máy bay và chỗ ở của team do bên bạn đặt, hoặc Bee Z đặt rồi cộng vào báo giá theo chi phí thực tế." }
+    ]
+  },
+  "livestream": {
+    "ten": "Livestream",
+    "tieuDeSeo": "Livestream sự kiện, hội nghị tại Hà Nội, TP.HCM | Bee Z",
+    "moTaSeo": "Livestream sự kiện, hội nghị lên Facebook, YouTube, TikTok, Zoom: từ 10.000.000đ cho 1–2 máy trong 4 giờ, chèn logo, tên diễn giả, mạng dự phòng, giao bản ghi.",
+    "h1": "Livestream sự kiện, hội nghị",
+    "dongVang": "hội thảo tại Hà Nội và TP.HCM",
+    "moDau": "Livestream là phần duy nhất của sự kiện không có hậu kỳ: hình lên sóng thế nào thì người xem từ xa thấy thế ấy. Bee Z phát lên đúng nền tảng bên bạn cần, chèn logo, tên diễn giả và chữ chạy ngay trên sóng, có đường mạng dự phòng, giao lại bản ghi sau buổi, và vẫn quay recap, chụp ảnh song song trong cùng một ekip.",
+    "anhDuAn": "vietnam-edufest-2026",
+    "gia": {
+      "dong": [
+        { "ten": "Livestream 1–2 máy, trong 4 giờ", "gia": "Từ 10.000.000đ" },
+        { "ten": "Từ 3 máy hoặc dài hơn 4 giờ", "gia": "Báo giá theo số máy và thời lượng" },
+        { "ten": "Thêm máy quay để dựng recap", "gia": "5.000.000đ một máy một buổi 4 giờ · 7.000.000đ một ngày 8 giờ" },
+        { "ten": "Dựng recap 60–90 giây", "gia": "2.500.000đ cho tư liệu mỗi máy" },
+        { "ten": "Chụp ảnh", "gia": "Từ 5.000.000đ một buổi" },
+        { "ten": "Giao ảnh trong ngày, ảnh nóng", "gia": "Cộng 1.500.000đ mỗi máy chụp" }
+      ],
+      "ghiChu": "Giá chưa gồm VAT 8%. Livestream tại TP.HCM tính như ở Hà Nội. Ví dụ hội thảo nửa ngày, livestream 2 máy, thêm 1 máy quay để dựng recap: 10.000.000đ + 5.000.000đ + 2.500.000đ = từ 17.500.000đ, cộng VAT là từ 18.900.000đ."
+    },
+    "muc": [
+      {
+        "h": "Livestream lên được những đâu, chèn được gì?",
+        "p": [
+          "Facebook, YouTube, TikTok, Zoom, Microsoft Teams, hoặc nền tảng riêng của bên bạn. Bee Z phát lên đúng kênh bên bạn chọn.",
+          "Trên sóng có logo, tên diễn giả và chữ chạy. Gửi trước logo và danh sách diễn giả theo thứ tự chương trình, để đồ hoạ được chuẩn bị sẵn và hiện đúng lúc người đó lên sân khấu."
+        ]
+      },
+      {
+        "h": "Livestream cần mấy máy?",
+        "p": [
+          "Gói từ 10.000.000đ gồm 1–2 máy trong 4 giờ. Một máy hợp với buổi có một người nói và một góc sân khấu cố định. Hai máy thì sóng đổi được giữa toàn cảnh sân khấu và cận người đang nói, người xem từ xa không phải nhìn một khung hình suốt mấy tiếng.",
+          "Ở Vietnam EduFest 2026 tại TP.HCM, hai máy livestream phát trực tiếp chương trình cho người theo dõi từ xa, trong lúc hơn 1.000 nhà giáo, cán bộ quản lý và khách mời từ 34 tỉnh thành dự tại chỗ. Cần từ 3 máy, hoặc chương trình dài hơn 4 giờ, thì Bee Z báo giá theo số máy và thời lượng."
+        ]
+      },
+      {
+        "h": "Vừa livestream, vừa quay recap, chụp ảnh",
+        "p": [
+          "Ở EduFest, máy livestream và máy recap tách riêng: ekip có 7 vị trí, gồm 2 máy livestream, 3 thợ chụp ảnh và 2 máy quay recap. Livestream chạy trong ngày, video nóng giao sau 3 tiếng, ảnh trả ngay trong ngày, sau đó là bản recap tổng dài 3 phút 34 giây.",
+          "Ở Hội nghị Đầu tư Techcombank 2026 tại khách sạn Fairmont Hà Nội, Bee Z làm cùng agency DreamX và nhận gần như toàn bộ phần hình ảnh: quay, chụp, LiveLED, livestream và hậu kỳ, cho cả phiên sáng lẫn phiên chiều. Ba video recap giao trong hai ngày, bản recap toàn chương trình trong một tuần."
+        ]
+      },
+      {
+        "h": "Cách Bee Z chuẩn bị một buổi livestream",
+        "y": [
+          { "t": "Vào tổng duyệt trước.", "d": "Ở Hội nghị Đầu tư Techcombank 2026, Bee Z vào tổng duyệt từ ngày 18/9, một ngày trước sự kiện. Livestream không có lần phát lại, nên chạy thử trước là cách chắc nhất." },
+          { "t": "Có đường mạng dự phòng.", "d": "Ngoài mạng của địa điểm, Bee Z luôn có đường mạng dự phòng, để sóng không phụ thuộc vào một đường truyền duy nhất." },
+          { "t": "Đồ hoạ chuẩn bị sẵn.", "d": "Logo, tên diễn giả, chữ chạy được chuẩn bị trước theo thứ tự chương trình, lên sóng đúng lúc mà không phải gõ tay giữa buổi." },
+          { "t": "Giao lại bản ghi.", "d": "Bản ghi buổi livestream được giao lại sau sự kiện, để bên bạn đăng lại, lưu trữ hoặc cắt thành các đoạn ngắn." },
+          { "t": "Đúng trang phục.", "d": "Team mặc đồng phục đen lịch sự, hoặc theo đúng dresscode ban tổ chức yêu cầu." }
+        ]
+      },
+      {
+        "h": "Livestream ở TP.HCM và các tỉnh",
+        "p": [
+          "Bee Z có ekip ở TP.HCM, nên livestream tại TP.HCM tính giá như ở Hà Nội, không phải bay người từ Hà Nội vào. Vietnam EduFest 2026 tại TP.HCM là chương trình Bee Z đã livestream. Sự kiện ở tỉnh khác: cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày; vé máy bay và chỗ ở của team do bên bạn đặt, hoặc Bee Z đặt rồi cộng vào báo giá theo chi phí thực tế."
+        ]
+      }
+    ],
+    "duAn": [
+      "vietnam-edufest-2026",
+      "techcombank-investment-summit-2026"
+    ],
+    "baiViet": [
+      "quay-hoi-nghi-can-may-may-quay",
+      "bang-gia-quay-phim-su-kien-ha-noi-2026",
+      "quay-gala-dinner-year-end-party"
+    ],
+    "hoiDap": [
+      { "q": "Livestream sự kiện giá bao nhiêu?", "a": "Từ 10.000.000đ, gồm 1–2 máy trong 4 giờ. Từ 3 máy hoặc chương trình dài hơn 4 giờ thì báo giá theo số máy và thời lượng. Cần thêm máy quay để dựng recap thì 5.000.000đ một máy một buổi, dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Giá chưa gồm VAT 8%." },
+      { "q": "Livestream hội nghị ở TP.HCM giá bao nhiêu?", "a": "Như ở Hà Nội: từ 10.000.000đ cho 1–2 máy trong 4 giờ, chưa gồm VAT 8%. Bee Z có ekip ở TP.HCM nên không phải bay người từ Hà Nội vào; Vietnam EduFest 2026 tại TP.HCM chạy 2 máy livestream." },
+      { "q": "Livestream lên được những nền tảng nào?", "a": "Facebook, YouTube, TikTok, Zoom, Microsoft Teams, hoặc nền tảng riêng của bên bạn." },
+      { "q": "Có chèn logo, tên diễn giả lên sóng không?", "a": "Có. Logo, tên diễn giả và chữ chạy hiện ngay trên sóng. Gửi trước logo và danh sách diễn giả theo thứ tự chương trình để đồ hoạ được chuẩn bị sẵn." },
+      { "q": "Mạng ở địa điểm yếu thì sao?", "a": "Ngoài mạng của địa điểm, Bee Z luôn có đường mạng dự phòng, để sóng không phụ thuộc vào một đường truyền duy nhất." },
+      { "q": "Sau buổi có nhận lại bản ghi livestream không?", "a": "Có. Bản ghi buổi livestream được giao lại sau sự kiện." },
+      { "q": "Vừa livestream vừa quay recap, chụp ảnh được không?", "a": "Được, trong cùng một ekip. Ở Vietnam EduFest 2026, Bee Z chạy 2 máy livestream, 3 thợ chụp ảnh và 2 máy quay recap: video nóng giao sau 3 tiếng, ảnh trong ngày. Ở Hội nghị Đầu tư Techcombank 2026, Bee Z chạy cả livestream lẫn LiveLED cho phiên sáng và phiên chiều." },
+      { "q": "Có cần tổng duyệt trước buổi livestream không?", "a": "Nên có, vì livestream không có lần phát lại. Ở Hội nghị Đầu tư Techcombank 2026, Bee Z vào tổng duyệt từ ngày 18/9, một ngày trước sự kiện." }
     ]
   }
 }

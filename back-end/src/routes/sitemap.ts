@@ -82,6 +82,7 @@ const STATIC: Entry[] = [
   { loc: "/su-kien/hoi-nghi", changefreq: "monthly", priority: "0.8" },
   { loc: "/su-kien/concert", changefreq: "monthly", priority: "0.8" },
   { loc: "/su-kien/ra-mat-san-pham", changefreq: "monthly", priority: "0.8" },
+  { loc: "/su-kien/livestream", changefreq: "monthly", priority: "0.8" },
   // Trang Về Bee Z (đợt Y, 06/12/2026), chỉ tiếng Việt.
   { loc: "/ve-bee-z", changefreq: "monthly", priority: "0.7" },
 ];
