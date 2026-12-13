@@ -1,11 +1,11 @@
 {
-  "_ghi_chu": "Trang riêng theo LOẠI sự kiện (/su-kien/<loai>, đợt X — phiếu M mục S1, 06/12/2026). NGUỒN DUY NHẤT cho cả trang React (LoaiSuKienPage.tsx) lẫn bản dựng sẵn cho bot (scripts/prerender-meta.mjs). Mọi con số lấy từ hỏi–đáp trang dịch vụ Sự kiện trên Portal, bài viết đã đăng và câu chuyện các dự án; livestream (từ 10 triệu) và ảnh nóng có tính tiền là Hoàn chốt trong chat 06/12/2026. Sửa giá ở Portal thì sửa cả ở đây. Thêm loại mới: thêm khoá ở đây + nginx.conf (map $la_trang_spa) + back-end/src/routes/sitemap.ts (TRANG_SU_KIEN). Đợt AF (11/12/2026): trang livestream lấy sự thật từ phiếu AE câu Q2 của Hoàn (mọi nền tảng; gói từ 10 triệu là 1–2 máy trong 4 giờ; có logo, tên diễn giả, chữ chạy; có mạng dự phòng; có giao bản ghi) và case study Techcombank Summit 2026, Vietnam EduFest 2026. TP.HCM: có ekip ở TP.HCM (phiếu AE Q1), giá như Hà Nội (Hoàn chốt trong chat 10/12/2026). Đợt AG (11/12/2026): nhận livestream đại hội cổ đông (phiếu AF câu Q2 = có); TP.HCM tính giá như Hà Nội cho mọi dịch vụ (phiếu AF câu Q1).",
+  "_ghi_chu": "Trang riêng theo LOẠI sự kiện (/su-kien/<loai>, đợt X — phiếu M mục S1, 06/12/2026). NGUỒN DUY NHẤT cho cả trang React (LoaiSuKienPage.tsx) lẫn bản dựng sẵn cho bot (scripts/prerender-meta.mjs). Mọi con số lấy từ hỏi–đáp trang dịch vụ Sự kiện trên Portal, bài viết đã đăng và câu chuyện các dự án; livestream (từ 10 triệu) và ảnh nóng có tính tiền là Hoàn chốt trong chat 06/12/2026. Sửa giá ở Portal thì sửa cả ở đây. Thêm loại mới: thêm khoá ở đây + nginx.conf (map $la_trang_spa) + back-end/src/routes/sitemap.ts (TRANG_SU_KIEN). Đợt AF (11/12/2026): trang livestream lấy sự thật từ phiếu AE câu Q2 của Hoàn (mọi nền tảng; gói từ 10 triệu là 1–2 máy trong 4 giờ; có logo, tên diễn giả, chữ chạy; có mạng dự phòng; có giao bản ghi) và case study Techcombank Summit 2026, Vietnam EduFest 2026. TP.HCM: có ekip ở TP.HCM (phiếu AE Q1), giá như Hà Nội (Hoàn chốt trong chat 10/12/2026). Đợt AG (11/12/2026): nhận livestream đại hội cổ đông (phiếu AF câu Q2 = có); TP.HCM tính giá như Hà Nội cho mọi dịch vụ (phiếu AF câu Q1). Đợt AI (13/12/2026): trang lễ kỷ niệm (phiếu AH mục S1 = Làm), dữ kiện từ case study 4 dự án 80-nam-an-ninh-nhan-dan, chuong-trinh-nghe-thuat-ket-noi-yeu-thuong, le-ky-niem-72-nam-ngay-bac-ho, bong-hoa-anh-thep; giá như trang Hội nghị. VAT bỏ số %, chỉ ghi “chưa gồm VAT” (phiếu AH câu Q2 = a; NQ 204/2025/QH15 giảm còn 8% chỉ tới 31/12/2026).",
   "hoi-nghi": {
     "ten": "Hội nghị",
     "tieuDeSeo": "Quay phim, chụp ảnh hội nghị tại Hà Nội, TP.HCM | Bee Z",
-    "moTaSeo": "Quay phim chụp ảnh hội nghị, hội thảo, lễ kỷ niệm tại Hà Nội, TP.HCM và các tỉnh: 2 máy cho hội nghị một sân khấu, từ 5.000.000đ một máy một buổi. Có livestream.",
+    "moTaSeo": "Quay phim chụp ảnh hội nghị, hội thảo tại Hà Nội, TP.HCM và các tỉnh: 2 máy cho hội nghị một sân khấu, từ 5.000.000đ một máy một buổi. Có livestream.",
     "h1": "Quay phim, chụp ảnh hội nghị",
-    "dongVang": "hội thảo, lễ kỷ niệm tại Hà Nội và TP.HCM",
+    "dongVang": "hội thảo tại Hà Nội và TP.HCM",
     "moDau": "Hội nghị, hội thảo và lễ kỷ niệm có chung một điều: chương trình chạy theo kịch bản và không diễn lại. Bee Z chốt vị trí máy theo kịch bản trước ngày quay, chia việc cho từng máy, ghi song song hai thẻ nhớ, và gửi ảnh ngay trong ngày khi bên truyền thông cần đăng sớm.",
     "anhDuAn": "techcombank-investment-summit-2026",
     "gia": {
@@ -20,7 +20,7 @@
         { "ten": "Livestream", "gia": "Từ 10.000.000đ" },
         { "ten": "Giao ảnh trong ngày, ảnh nóng", "gia": "Cộng 1.500.000đ mỗi máy chụp" }
       ],
-      "ghiChu": "Giá chưa gồm VAT 8%. Ví dụ hội nghị nửa ngày, 2 máy quay, có recap: 10.000.000đ + 5.000.000đ = 15.000.000đ, cộng VAT là 16.200.000đ."
+      "ghiChu": "Giá chưa gồm VAT. Ví dụ hội nghị nửa ngày, 2 máy quay, có recap: 10.000.000đ + 5.000.000đ = 15.000.000đ chưa VAT."
     },
     "muc": [
       {
@@ -69,7 +69,7 @@
       "chup-anh-su-kien-giao-trong-ngay"
     ],
     "hoiDap": [
-      { "q": "Quay phim hội nghị ở Hà Nội giá bao nhiêu?", "a": "Một máy quay 5.000.000đ một buổi 4 giờ, 7.000.000đ một ngày 8 giờ. Hội nghị một sân khấu thường dùng 2 máy: 10.000.000đ một buổi. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Giá chưa gồm VAT 8%." },
+      { "q": "Quay phim hội nghị ở Hà Nội giá bao nhiêu?", "a": "Một máy quay 5.000.000đ một buổi 4 giờ, 7.000.000đ một ngày 8 giờ. Hội nghị một sân khấu thường dùng 2 máy: 10.000.000đ một buổi. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Giá chưa gồm VAT." },
       { "q": "Hội nghị nửa ngày cần mấy máy quay?", "a": "Một sân khấu thì 2 máy là đủ: một máy giữ toàn cảnh, một máy bám người nói. Một máy dùng được khi chương trình ngắn và chấp nhận ít cảnh khán giả, nhưng lúc thay pin, thay thẻ thì không có góc nào dự phòng." },
       { "q": "Bee Z có livestream hội nghị không?", "a": "Có. Livestream từ 10.000.000đ, gồm 1–2 máy trong 4 giờ, phát lên Facebook, YouTube, TikTok, Zoom, Microsoft Teams hoặc nền tảng riêng của bên bạn; có chèn logo, tên diễn giả, chữ chạy và giao lại bản ghi sau buổi. Gửi Bee Z số máy cần, nền tảng muốn phát và địa điểm để có báo giá cụ thể." },
       { "q": "Bee Z có quay và livestream đại hội cổ đông không?", "a": "Có. Đại hội đồng cổ đông quay theo bảng giá hội nghị ở trên. Cần phát trực tuyến cho cổ đông không đến dự được thì thêm livestream từ 10.000.000đ cho 1–2 máy trong 4 giờ, phát lên Zoom, Microsoft Teams, YouTube hoặc nền tảng riêng của bên bạn, có giao lại bản ghi sau buổi." },
@@ -99,7 +99,7 @@
         { "ten": "Livestream", "gia": "Từ 10.000.000đ" },
         { "ten": "Ngoài giờ", "gia": "500.000đ mỗi giờ mỗi nhân sự" }
       ],
-      "ghiChu": "Giá chưa gồm VAT 8%."
+      "ghiChu": "Giá chưa gồm VAT."
     },
     "muc": [
       {
@@ -147,7 +147,7 @@
     ],
     "hoiDap": [
       { "q": "Quay phim concert cần mấy máy?", "a": "Concert, lễ hội nhiều giờ thường cần 6–7 máy để luôn còn góc khi một máy thay pin. Sync Fest chạy 6 máy, fan meeting Dương Domic 7 máy. Chương trình ngắn, ngân sách gọn thì 1–3 máy vẫn làm được nếu chia vai rõ." },
-      { "q": "Quay concert giá bao nhiêu?", "a": "Từ 4 máy trở lên Bee Z báo giá riêng theo số máy và thời lượng. Làm mốc: 1 máy 5.000.000đ một buổi 4 giờ, 3 máy 15.000.000đ một buổi. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Giá chưa gồm VAT 8%." },
+      { "q": "Quay concert giá bao nhiêu?", "a": "Từ 4 máy trở lên Bee Z báo giá riêng theo số máy và thời lượng. Làm mốc: 1 máy 5.000.000đ một buổi 4 giờ, 3 máy 15.000.000đ một buổi. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Giá chưa gồm VAT." },
       { "q": "Đêm diễn kéo dài quá giờ thì tính thế nào?", "a": "Ngoài giờ tính 500.000đ mỗi giờ mỗi nhân sự. Gói 1 buổi vượt quá 2 giờ thì tính theo giá 1 ngày, gói 1 ngày vượt quá 4 giờ thì tính 2 ngày công." },
       { "q": "Quay đêm nhạc giao hưởng có làm ồn khán phòng không?", "a": "Bee Z tránh được: vị trí máy chốt trước và gần như không đổi khi dàn nhạc đang chơi, góc hình đổi bằng tiêu cự, việc di chuyển dồn vào quãng nghỉ giữa các bản. Đó là cách đã làm ở Concert of Childhood Memory." },
       { "q": "Có quay khán giả, fan không?", "a": "Có. Ở fan meeting Dương Domic, một nhóm máy quay ngược xuống khán đài và ở lại với từng gương mặt thay vì lia cả hàng ghế, để thấy được cảm xúc chuyển." },
@@ -176,7 +176,7 @@
         { "ten": "Giao ảnh trong ngày, ảnh nóng", "gia": "Cộng 1.500.000đ mỗi máy chụp" },
         { "ten": "Livestream", "gia": "Từ 10.000.000đ" }
       ],
-      "ghiChu": "Giá chưa gồm VAT 8%. Ví dụ buổi ra mắt nửa ngày, 3 máy quay, có recap: 15.000.000đ + 7.500.000đ = 22.500.000đ, cộng VAT là 24.300.000đ."
+      "ghiChu": "Giá chưa gồm VAT. Ví dụ buổi ra mắt nửa ngày, 3 máy quay, có recap: 15.000.000đ + 7.500.000đ = 22.500.000đ chưa VAT."
     },
     "muc": [
       {
@@ -230,7 +230,7 @@
       "quay-phim-chup-anh-khai-truong"
     ],
     "hoiDap": [
-      { "q": "Quay phim sự kiện ra mắt sản phẩm giá bao nhiêu?", "a": "Một máy quay 5.000.000đ một buổi 4 giờ. Buổi ra mắt một sân khấu thường dùng 3 máy: 15.000.000đ một buổi, 21.000.000đ một ngày. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Chụp ảnh từ 5.000.000đ một buổi. Giá chưa gồm VAT 8%." },
+      { "q": "Quay phim sự kiện ra mắt sản phẩm giá bao nhiêu?", "a": "Một máy quay 5.000.000đ một buổi 4 giờ. Buổi ra mắt một sân khấu thường dùng 3 máy: 15.000.000đ một buổi, 21.000.000đ một ngày. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Chụp ảnh từ 5.000.000đ một buổi. Giá chưa gồm VAT." },
       { "q": "Sự kiện ra mắt cần mấy máy quay?", "a": "Một sân khấu thì 3 máy, để khi một máy đổi vị trí vẫn còn góc. Nhiều khu vực mở cùng lúc thì chia máy theo khu vực: sự kiện của Masterise có 6 khu vực, dùng 3 máy, một máy giữ sân khấu, hai máy đi vòng các booth." },
       { "q": "Có giao ảnh ngay trong ngày ra mắt không?", "a": "Có. Ảnh được chọn và chỉnh ngay trong lúc sự kiện chạy và gửi theo từng chặng, như ở Lynk & Co và Masterise. Giao ảnh trong ngày cộng 1.500.000đ mỗi máy chụp." },
       { "q": "Sản phẩm nhỏ trong khán phòng lớn thì quay thế nào cho rõ?", "a": "Quay sản phẩm ở khu trưng bày, nơi có ánh sáng đặt sẵn và có khách đang cầm xem, rồi cài các cảnh đó vào quãng chuyển khi dựng. Cách này giữ được không khí buổi sự kiện mà thông điệp vẫn xuất hiện đủ số lần." },
@@ -257,7 +257,7 @@
         { "ten": "Chụp ảnh", "gia": "Từ 5.000.000đ một buổi" },
         { "ten": "Giao ảnh trong ngày, ảnh nóng", "gia": "Cộng 1.500.000đ mỗi máy chụp" }
       ],
-      "ghiChu": "Giá chưa gồm VAT 8%. Livestream tại TP.HCM tính như ở Hà Nội. Ví dụ hội thảo nửa ngày, livestream 2 máy, thêm 1 máy quay để dựng recap: 10.000.000đ + 5.000.000đ + 2.500.000đ = từ 17.500.000đ, cộng VAT là từ 18.900.000đ."
+      "ghiChu": "Giá chưa gồm VAT. Livestream tại TP.HCM tính như ở Hà Nội. Ví dụ hội thảo nửa ngày, livestream 2 máy, thêm 1 máy quay để dựng recap: 10.000.000đ + 5.000.000đ + 2.500.000đ = từ 17.500.000đ chưa VAT."
     },
     "muc": [
       {
@@ -308,8 +308,8 @@
       "quay-gala-dinner-year-end-party"
     ],
     "hoiDap": [
-      { "q": "Livestream sự kiện giá bao nhiêu?", "a": "Từ 10.000.000đ, gồm 1–2 máy trong 4 giờ. Từ 3 máy hoặc chương trình dài hơn 4 giờ thì báo giá theo số máy và thời lượng. Cần thêm máy quay để dựng recap thì 5.000.000đ một máy một buổi, dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Giá chưa gồm VAT 8%." },
-      { "q": "Livestream hội nghị ở TP.HCM giá bao nhiêu?", "a": "Như ở Hà Nội: từ 10.000.000đ cho 1–2 máy trong 4 giờ, chưa gồm VAT 8%. Bee Z có ekip ở TP.HCM nên không phải bay người từ Hà Nội vào; Vietnam EduFest 2026 tại TP.HCM chạy 2 máy livestream." },
+      { "q": "Livestream sự kiện giá bao nhiêu?", "a": "Từ 10.000.000đ, gồm 1–2 máy trong 4 giờ. Từ 3 máy hoặc chương trình dài hơn 4 giờ thì báo giá theo số máy và thời lượng. Cần thêm máy quay để dựng recap thì 5.000.000đ một máy một buổi, dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Giá chưa gồm VAT." },
+      { "q": "Livestream hội nghị ở TP.HCM giá bao nhiêu?", "a": "Như ở Hà Nội: từ 10.000.000đ cho 1–2 máy trong 4 giờ, chưa gồm VAT. Bee Z có ekip ở TP.HCM nên không phải bay người từ Hà Nội vào; Vietnam EduFest 2026 tại TP.HCM chạy 2 máy livestream." },
       { "q": "Livestream lên được những nền tảng nào?", "a": "Facebook, YouTube, TikTok, Zoom, Microsoft Teams, hoặc nền tảng riêng của bên bạn." },
       { "q": "Bee Z có livestream đại hội cổ đông không?", "a": "Có. Đại hội đồng cổ đông tính theo cùng gói livestream: từ 10.000.000đ cho 1–2 máy trong 4 giờ, phát lên Zoom, Microsoft Teams, YouTube hoặc nền tảng riêng của bên bạn, có chèn logo, tên người phát biểu và giao lại bản ghi sau buổi. Bee Z lo phần quay và phát hình; phần đăng ký, xác thực cổ đông và biểu quyết trực tuyến do nền tảng đại hội của bên bạn đảm nhận." },
       { "q": "Có chèn logo, tên diễn giả lên sóng không?", "a": "Có. Logo, tên diễn giả và chữ chạy hiện ngay trên sóng. Gửi trước logo và danh sách diễn giả theo thứ tự chương trình để đồ hoạ được chuẩn bị sẵn." },
@@ -317,6 +317,48 @@
       { "q": "Sau buổi có nhận lại bản ghi livestream không?", "a": "Có. Bản ghi buổi livestream được giao lại sau sự kiện." },
       { "q": "Vừa livestream vừa quay recap, chụp ảnh được không?", "a": "Được, trong cùng một ekip. Ở Vietnam EduFest 2026, Bee Z chạy 2 máy livestream, 3 thợ chụp ảnh và 2 máy quay recap: video nóng giao sau 3 tiếng, ảnh trong ngày. Ở Hội nghị Đầu tư Techcombank 2026, Bee Z chạy cả livestream lẫn LiveLED cho phiên sáng và phiên chiều." },
       { "q": "Có cần tổng duyệt trước buổi livestream không?", "a": "Nên có, vì livestream không có lần phát lại. Ở Hội nghị Đầu tư Techcombank 2026, Bee Z vào tổng duyệt từ ngày 18/9, một ngày trước sự kiện." }
+    ]
+  },
+  "le-ky-niem": {
+    "ten": "Lễ kỷ niệm",
+    "tieuDeSeo": "Quay phim, chụp ảnh lễ kỷ niệm tại Hà Nội, TP.HCM | Bee Z",
+    "moTaSeo": "Quay phim chụp ảnh lễ kỷ niệm, lễ khánh thành, chương trình nghệ thuật: chốt vị trí máy theo kịch bản, 4–6 máy cho nghi lễ không làm lại. Từ 5.000.000đ.",
+    "h1": "Quay phim, chụp ảnh lễ kỷ niệm",
+    "dongVang": "lễ khánh thành, chương trình nghệ thuật tại Hà Nội và TP.HCM",
+    "moDau": "Lễ kỷ niệm, lễ khánh thành và chương trình nghệ thuật chạy theo kịch bản cứng: nghi thức diễn ra một lần, đúng giờ, và không cảnh nào được làm lại. Bee Z khảo sát hiện trường, chốt vị trí từng máy theo kịch bản trước ngày quay, và tính số máy sao cho mỗi khoảnh khắc quan trọng có hơn một góc ghi lại.",
+    "anhDuAn": "80-nam-an-ninh-nhan-dan",
+    "gia": {
+      "dong": [
+        { "ten": "Quay 1 máy", "gia": "5.000.000đ một buổi 4 giờ · 7.000.000đ một ngày 8 giờ" },
+        { "ten": "Quay 2 máy", "gia": "10.000.000đ một buổi · 14.000.000đ một ngày" },
+        { "ten": "Quay 3 máy", "gia": "15.000.000đ một buổi · 21.000.000đ một ngày" },
+        { "ten": "Từ 4 máy, hợp nghi lễ không làm lại", "gia": "Báo giá riêng" },
+        { "ten": "Chụp ảnh", "gia": "Từ 5.000.000đ một buổi" },
+        { "ten": "Dựng recap 60–90 giây", "gia": "2.500.000đ cho tư liệu mỗi máy" },
+        { "ten": "Combo chụp + quay, đã gồm recap", "gia": "Từ 15.000.000đ một buổi" },
+        { "ten": "Livestream", "gia": "Từ 10.000.000đ" },
+        { "ten": "Giao ảnh trong ngày, ảnh nóng", "gia": "Cộng 1.500.000đ mỗi máy chụp" }
+      ],
+      "ghiChu": "Giá chưa gồm VAT. Lễ cần từ 4 máy thì Bee Z báo giá theo số máy và thời lượng chương trình."
+    },
+    "muc": [
+      { "h": "Quay lễ kỷ niệm khác gì quay sự kiện thường?", "p": ["Một sự kiện cấp quốc gia như lễ 80 năm An ninh Nhân dân diễn ra đúng một lần, theo kịch bản cứng. Ekip quay không được làm gián đoạn nghi thức, không được đứng sai chỗ, mà vẫn phải bắt trọn những khoảnh khắc chỉ kéo dài vài giây. Hỏng một cảnh là mất hẳn, hậu kỳ không chữa được.", "Lễ lớn thường có cả máy quay của đài truyền hình và các đơn vị ghi hình khác. Chương trình nghệ thuật “Kết nối yêu thương” ở Nhà hát Hồ Gươm phát trực tiếp trên VTV: ekip Bee Z làm việc cùng lúc với máy quay của đài và không có cơ hội làm lại cảnh nào."] },
+      { "h": "Lễ kỷ niệm cần mấy máy quay?", "p": ["Nghi lễ không quay lại được thì mỗi khoảnh khắc quan trọng nên có hơn một góc, phòng khi một máy lỡ nhịp hoặc bị người che. Lễ 80 năm An ninh Nhân dân chạy 4 máy với 6 người.", "Chương trình dài nhiều giờ cần thêm máy vì sức bền: pin, thẻ nhớ và người cầm máy đều có giới hạn. Ở chương trình Bông Hoa Ánh Thép, 6 máy bám từ đầu tới cuối để lúc nào cũng dư một góc khi một máy đang thay pin. Chương trình nghệ thuật cần cả phim lẫn ảnh thì chia ekip theo việc: “Kết nối yêu thương” có 5 người, 2 quay và 3 chụp."] },
+      { "h": "Cách Bee Z quay một lễ kỷ niệm", "y": [{"t": "Khảo sát hiện trường, chốt vị trí trước.", "d": "Vị trí từng máy được chốt theo kịch bản chương trình trước ngày quay, như ở lễ 80 năm An ninh Nhân dân. Hôm đó không ai phải đi tìm chỗ đứng giữa lúc nghi thức đang diễn ra, vì di chuyển lúc ấy vừa dễ lỡ cảnh, vừa dễ lọt vào khung của đơn vị ghi hình khác."}, {"t": "Thay pin, thẻ theo mạch chương trình.", "d": "Ở chương trình dài như Bông Hoa Ánh Thép, mỗi máy thay pin và thẻ vào đúng quãng chùng của riêng nó, và không bao giờ có hai máy thay cùng lúc."}, {"t": "Chuẩn bị phần kết từ trước.", "d": "Máy vào vị trí cho đoạn cuối sớm hơn mức cần thiết, chấp nhận mất vài cảnh ở đoạn trước đó, vì phần kết là phần khán giả nhớ nhất."}, {"t": "Làm cùng đài truyền hình và đơn vị tổ chức.", "d": "Ekip Bee Z làm song song với máy quay của đài, như ở “Kết nối yêu thương” phát trực tiếp trên VTV, và nhận đúng phần việc đơn vị tổ chức giao: ở Lễ kỷ niệm 72 năm Ngày Bác Hồ về thăm Đền Hùng, Bee Z do Hòa Quang Event thuê, nhận phần chụp ảnh."}] },
+      { "h": "Giao gì, sau bao lâu?", "p": ["Ảnh giao sau 48 giờ, video sau 5–7 ngày; mốc cụ thể ghi trong hợp đồng. Lễ 80 năm An ninh Nhân dân giao toàn bộ phim sau 4 ngày kể từ khi sự kiện kết thúc. Cần ảnh trong ngày, hoặc ảnh nóng gửi ngay trong lúc chương trình đang diễn ra, thì cộng 1.500.000đ mỗi máy chụp."] },
+      { "h": "Lễ kỷ niệm ở tỉnh và ở TP.HCM", "p": ["Lễ kỷ niệm 72 năm Ngày Bác Hồ về thăm Đền Hùng và khánh thành Tượng đài “Bác Hồ với ngày hội non sông” diễn ra sáng 19/9/2026 tại Khu di tích lịch sử quốc gia đặc biệt Đền Hùng, Phú Thọ. Sự kiện ở tỉnh cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày.", "Bee Z có ekip ở TP.HCM, nên lễ kỷ niệm tại TP.HCM tính giá như ở Hà Nội, không phải bay người từ Hà Nội vào."] }
+    ],
+    "duAn": ["80-nam-an-ninh-nhan-dan", "chuong-trinh-nghe-thuat-ket-noi-yeu-thuong", "le-ky-niem-72-nam-ngay-bac-ho", "bong-hoa-anh-thep"],
+    "baiViet": ["quay-hoi-nghi-can-may-may-quay", "bang-gia-quay-phim-su-kien-ha-noi-2026", "chup-anh-su-kien-giao-trong-ngay"],
+    "hoiDap": [
+      { "q": "Quay phim lễ kỷ niệm giá bao nhiêu?", "a": "Một máy quay 5.000.000đ một buổi 4 giờ, 7.000.000đ một ngày 8 giờ. Nghi lễ không làm lại thường cần từ 4 máy; từ 4 máy Bee Z báo giá riêng theo số máy và thời lượng. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Chụp ảnh từ 5.000.000đ một buổi. Giá chưa gồm VAT." },
+      { "q": "Lễ kỷ niệm cần mấy máy quay?", "a": "Nghi lễ không quay lại được thì mỗi khoảnh khắc quan trọng nên có hơn một góc: lễ 80 năm An ninh Nhân dân chạy 4 máy với 6 người. Chương trình dài nhiều giờ cần nhiều hơn, như Bông Hoa Ánh Thép với 6 máy, để lúc nào cũng dư một góc khi một máy thay pin." },
+      { "q": "Có cần khảo sát địa điểm trước ngày quay không?", "a": "Nên có. Ở lễ 80 năm An ninh Nhân dân, Bee Z khảo sát hiện trường trước và chốt sẵn vị trí cả 4 máy theo kịch bản, để không ai phải di chuyển giữa lúc nghi thức đang diễn ra." },
+      { "q": "Chương trình truyền hình trực tiếp thì Bee Z làm thế nào?", "a": "Ekip Bee Z làm việc cùng lúc với máy quay của đài. Chương trình nghệ thuật “Kết nối yêu thương” ở Nhà hát Hồ Gươm phát trực tiếp trên VTV, Bee Z chạy 2 máy quay và 3 máy chụp, không có cảnh nào được làm lại." },
+      { "q": "Bao lâu thì có phim và ảnh?", "a": "Ảnh sau 48 giờ, video sau 5–7 ngày, ghi cụ thể trong hợp đồng. Lễ 80 năm An ninh Nhân dân nhận toàn bộ phim sau 4 ngày. Cần ảnh trong ngày thì cộng 1.500.000đ mỗi máy chụp." },
+      { "q": "Bee Z có nhận làm cho đơn vị tổ chức sự kiện không?", "a": "Có. Lễ kỷ niệm 72 năm Ngày Bác Hồ về thăm Đền Hùng và chương trình “Kết nối yêu thương” Bee Z đều do Hòa Quang Event thuê. Team mặc đồng phục đen lịch sự, hoặc theo đúng dresscode ban tổ chức yêu cầu." },
+      { "q": "Có livestream lễ kỷ niệm không?", "a": "Có. Livestream từ 10.000.000đ, gồm 1–2 máy trong 4 giờ, phát lên Facebook, YouTube, TikTok, Zoom, Microsoft Teams hoặc nền tảng riêng của bên bạn; có chèn logo, tên người phát biểu, chữ chạy và giao lại bản ghi sau buổi." },
+      { "q": "Lễ kỷ niệm ở tỉnh hoặc ở TP.HCM thì tính thế nào?", "a": "Bee Z có ekip ở TP.HCM, nên lễ kỷ niệm tại TP.HCM tính giá như ở Hà Nội. Ở tỉnh khác, địa điểm cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày; Lễ kỷ niệm 72 năm Ngày Bác Hồ về thăm Đền Hùng ở Phú Thọ là một chương trình Bee Z đã chụp." }
     ]
   }
 }
