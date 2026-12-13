@@ -9,7 +9,7 @@ import type { ApiBaiViet } from "#lib/apiTypes";
 import { hoiDapTuMarkdown, markdownSangHtml, mucLuc, ngayAnh, ngayViet, phutDoc } from "#lib/baiViet";
 import { ngonNguTuDuongDan } from "#i18n";
 import { nhanMang } from "#lib/seoTrangTinh";
-import { SITE_URL, breadcrumbSchema, faqSchema } from "#lib/structuredData";
+import { SITE_URL, TAC_GIA, breadcrumbSchema, faqSchema } from "#lib/structuredData";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -130,7 +130,9 @@ const BaiVietPage = () => {
             ...(bai.ngayDang ? { datePublished: bai.ngayDang } : {}),
             dateModified: bai.updatedAt,
             inLanguage: lang,
-            author: { "@id": `${SITE_URL}/#organization` },
+            // Người đứng tên bài (đợt AH) — khớp routeBaiViet trong prerender-meta.mjs
+            // và dòng tên dưới tiêu đề.
+            author: TAC_GIA,
             publisher: { "@id": `${SITE_URL}/#organization` },
           },
           // Bài tiếng Anh không có trang danh sách riêng: Home → bài.
@@ -177,7 +179,19 @@ const BaiVietPage = () => {
           <p className="text-muted-foreground mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {bai.ngayDang && <time dateTime={bai.ngayDang}>{en ? ngayAnh(bai.ngayDang) : ngayViet(bai.ngayDang)}</time>}
             <span>{phutDoc(bai.noiDung ?? "")} {en ? "min read" : "phút đọc"}</span>
-            <span>Bee Z Production</span>
+            {/* Tên người viết phải khớp `author` trong JSON-LD ở trên (Google đối
+                chiếu tác giả khai báo với tác giả hiện trên trang). Bản Việt dẫn
+                sang trang Về Bee Z, nơi kể về Hoàn; bài tiếng Anh không có trang đó. */}
+            <span>
+              {en ? (
+                "Nguyễn Hoàn"
+              ) : (
+                <Link to="/ve-bee-z" className="hover:text-primary transition-colors">
+                  Nguyễn Hoàn
+                </Link>
+              )}
+              , Bee Z Production
+            </span>
           </p>
         </header>
 

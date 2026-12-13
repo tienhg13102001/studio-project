@@ -283,6 +283,23 @@ function trim(text, max = 158) {
  */
 const SITE_NAME_LD = "Bee Z Production";
 
+// Nơi nhận việc + người đứng tên bài (đợt AH, 13/12/2026). PHẢI giống hệt
+// VUNG_PHUC_VU / TAC_GIA trong src/lib/structuredData.ts và areaServed / founder
+// của khối doanh nghiệp trong index.html.
+const VUNG_PHUC_VU = [
+  { "@type": "City", name: "Hà Nội" },
+  { "@type": "City", name: "Thành phố Hồ Chí Minh" },
+  { "@type": "Country", name: "Việt Nam" },
+];
+const TAC_GIA = {
+  "@type": "Person",
+  "@id": `${SITE}/#nguyen-hoan`,
+  name: "Nguyễn Hoàn",
+  jobTitle: "Founder",
+  url: `${SITE}/ve-bee-z`,
+  worksFor: { "@id": `${SITE}/#organization` },
+};
+
 function duLieuCoCauTruc(route) {
   const khoi = [];
   const L = route.lang ?? "vi";
@@ -303,7 +320,7 @@ function duLieuCoCauTruc(route) {
       url,
       ...(absUrl(route.image) ? { image: absUrl(route.image) } : {}),
       provider: { "@id": `${SITE}/#organization` },
-      areaServed: { "@type": "Country", name: "Vietnam" },
+      areaServed: VUNG_PHUC_VU,
     });
     khoi.push({
       "@context": "https://schema.org",
@@ -399,7 +416,7 @@ function duLieuCoCauTruc(route) {
       ...(route.ngayDang ? { datePublished: route.ngayDang } : {}),
       ...(route.ngaySua ? { dateModified: route.ngaySua } : {}),
       inLanguage: route.lang ?? "vi",
-      author: { "@id": `${SITE}/#organization` },
+      author: TAC_GIA,
       publisher: { "@id": `${SITE}/#organization` },
     });
     // Bài tiếng Anh không có trang danh sách: Home → bài (khớp BaiVietPage.tsx).
@@ -443,7 +460,7 @@ function duLieuCoCauTruc(route) {
       url,
       ...(absUrl(route.image) ? { image: absUrl(route.image) } : {}),
       provider: { "@id": `${SITE}/#organization` },
-      areaServed: { "@type": "Country", name: "Vietnam" },
+      areaServed: VUNG_PHUC_VU,
     });
     khoi.push({
       "@context": "https://schema.org",
@@ -1425,7 +1442,7 @@ const routeBaiViet = dsBai.map((b) => ({
   hoiDap: hoiDapTuMarkdown(b.noiDung),
   noiDungHtml:
     `<article><h1>${esc(b.tieuDe)}</h1>` +
-    (b.ngayDang ? `<p>${esc(ngayVi(b.ngayDang))} · Bee Z Production</p>` : "") +
+    (b.ngayDang ? `<p>${esc(ngayVi(b.ngayDang))} · Nguyễn Hoàn, Bee Z Production</p>` : "") +
     markdownSangHtml(b.noiDung) +
     `</article>`,
 }));
@@ -1443,7 +1460,7 @@ const routeBaiAnh = dsBaiAnh.map((b) => ({
   hoiDap: hoiDapTuMarkdown(b.noiDung),
   noiDungHtml:
     `<article><h1>${esc(b.tieuDe)}</h1>` +
-    (b.ngayDang ? `<p>${esc(ngayAnh(b.ngayDang))} · Bee Z Production</p>` : "") +
+    (b.ngayDang ? `<p>${esc(ngayAnh(b.ngayDang))} · Nguyễn Hoàn, Bee Z Production</p>` : "") +
     markdownSangHtml(b.noiDung) +
     `</article>`,
 }));

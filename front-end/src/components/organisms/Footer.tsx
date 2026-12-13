@@ -14,6 +14,7 @@ import {
 import { Link } from "react-router-dom";
 import LogoYellow from "../../assets/icons/LogoYellow";
 import { hienSoDienThoai, lienKetGoi } from "#lib/soDienThoai";
+import { LOAI_SU_KIEN, TRANG_SU_KIEN } from "#lib/trangSuKien";
 
 const NAV_ITEMS = [
   { key: "home", to: "/" },
@@ -55,6 +56,26 @@ const Footer: React.FC = () => {
             <span className="text-xl font-bold">Bee Z Production</span>
           </Link>
           <p className="text-muted-foreground text-sm leading-relaxed">{t.footer.tagline}</p>
+          {/* Bốn trang loại sự kiện (đợt AH, 13/12/2026). Trước đó chỉ trang dịch vụ
+              Sự kiện và chính các trang này trỏ tới nhau; trang chủ và 20 bài viết
+              không trỏ tới trang nào. Chỉ bản Việt — các trang này chưa có bản Anh.
+              Khối link bot (scripts/lien-ket-noi-bo.mjs) có đúng bốn link này. */}
+          {lang === "vi" && (
+            <nav aria-label="Quay chụp theo loại sự kiện" className="pt-2">
+              <h3 className="text-foreground mb-4 text-sm font-semibold tracking-wider uppercase">
+                Quay chụp sự kiện
+              </h3>
+              <ul className="grid grid-cols-2 gap-x-4 md:block md:space-y-2">
+                {LOAI_SU_KIEN.map((k) => (
+                  <li key={k}>
+                    <Link to={`/su-kien/${k}`} className={LINK_NHANH}>
+                      {TRANG_SU_KIEN[k].ten}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
 
         {/* Quick Links */}

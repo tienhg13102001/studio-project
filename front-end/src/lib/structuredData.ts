@@ -29,6 +29,32 @@ function compact<T extends Record<string, unknown>>(obj: T): T {
  * 07/12/2026 đợt Z mục Z4, cùng lý do: một nguồn, có sẵn trong HTML thô.
  */
 
+/**
+ * Nơi Bee Z nhận việc — PHẢI giống hệt `areaServed` của khối doanh nghiệp trong
+ * index.html và `VUNG_PHUC_VU` trong scripts/prerender-meta.mjs (đợt AH,
+ * 13/12/2026). Trước đó các khối Service chỉ khai "Vietnam", trong khi đo AI
+ * 10/12 cho thấy câu hỏi "quay sự kiện TP.HCM" chưa lần nào nhắc Bee Z.
+ */
+export const VUNG_PHUC_VU = [
+  { "@type": "City", name: "Hà Nội" },
+  { "@type": "City", name: "Thành phố Hồ Chí Minh" },
+  { "@type": "Country", name: "Việt Nam" },
+];
+
+/**
+ * Người đứng tên bài viết (đợt AH). "@id" trùng với `founder` trong index.html
+ * để máy hiểu đây là cùng một người; `url` trỏ trang Về Bee Z, nơi kể về Hoàn.
+ * Giống hệt `TAC_GIA` trong scripts/prerender-meta.mjs.
+ */
+export const TAC_GIA = {
+  "@type": "Person",
+  "@id": `${SITE_URL}/#nguyen-hoan`,
+  name: "Nguyễn Hoàn",
+  jobTitle: "Founder",
+  url: `${SITE_URL}/ve-bee-z`,
+  worksFor: { "@id": `${SITE_URL}/#organization` },
+};
+
 /** Một dịch vụ cụ thể (trang /service/:id). */
 export function serviceSchema(input: { name: string; description: string; path: string; image?: string }) {
   return compact({
@@ -39,7 +65,7 @@ export function serviceSchema(input: { name: string; description: string; path: 
     url: `${SITE_URL}${input.path}`,
     image: input.image,
     provider: { "@id": `${SITE_URL}/#organization` },
-    areaServed: { "@type": "Country", name: "Vietnam" },
+    areaServed: VUNG_PHUC_VU,
   });
 }
 

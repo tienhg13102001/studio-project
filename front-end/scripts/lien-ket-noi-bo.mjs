@@ -133,6 +133,15 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
       chinh.map((x) => `<li>${x}</li>`).join("") +
       `</ul></nav>`,
   );
+  // Bốn trang loại sự kiện ở chân trang bản Việt (đợt AH, 13/12/2026) — khớp khối
+  // "Quay chụp sự kiện" trong Footer.tsx. Trang dịch vụ Sự kiện có thêm danh sách
+  // đầy đủ tên + dòng vàng ở dưới (khối "Theo loại sự kiện"), không lặp ở đây.
+  if (lang === "vi" && !(loai === "dich-vu" && duongDanHienTai === "/service/" + SLUG_DICH_VU_SU_KIEN)) {
+    const ds = LOAI_SU_KIEN.filter((k) => duongDanHienTai !== "/su-kien/" + k)
+      .map((k) => `<li>${a("/su-kien/" + k, TRANG_SU_KIEN[k].ten)}</li>`)
+      .join("");
+    phan.push(`<nav aria-label="Quay chụp sự kiện"><h2>Quay chụp sự kiện</h2><ul>${ds}</ul></nav>`);
+  }
 
   // Sáu trang dịch vụ — có mặt ở mọi trang, đúng như một thanh menu thật.
   const dv = dichVu
