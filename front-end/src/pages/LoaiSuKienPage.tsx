@@ -13,7 +13,12 @@ import { resolveAssetUrl, srcSetAnh } from "#lib/api";
 import { localized } from "#lib/localized";
 import { giuLienCum, phuDeLapTen } from "#lib/hienThiChu";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "#lib/structuredData";
-import { LOAI_SU_KIEN, SLUG_DICH_VU_SU_KIEN as SLUG_DICH_VU, TRANG_SU_KIEN as TRANG } from "#lib/trangSuKien";
+import {
+  LOAI_SU_KIEN,
+  SLUG_DICH_VU_SU_KIEN as SLUG_DICH_VU,
+  TRANG_SU_KIEN as TRANG,
+  UY_TIN_SU_KIEN,
+} from "#lib/trangSuKien";
 
 /**
  * Trang riêng cho từng LOẠI sự kiện: /su-kien/hoi-nghi, /su-kien/concert (đợt X,
@@ -200,7 +205,10 @@ const LoaiSuKienPage = () => {
       {duAn.length > 0 && (
         <section id="du-an" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
           <Reveal>
-            <h2 className="text-foreground mb-10 text-center text-2xl font-bold text-balance md:text-3xl">Dự án Bee Z đã làm</h2>
+            <h2 className="text-foreground mb-3 text-center text-2xl font-bold text-balance md:text-3xl">Dự án Bee Z đã làm</h2>
+            <p className="text-muted-foreground mx-auto mb-10 max-w-160 text-center text-base leading-relaxed text-pretty">
+              {UY_TIN_SU_KIEN}
+            </p>
           </Reveal>
           <div className="flex flex-wrap justify-center gap-4">
             {duAn.map((p, i) => (

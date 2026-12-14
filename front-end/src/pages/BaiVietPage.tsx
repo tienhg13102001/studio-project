@@ -6,7 +6,7 @@ import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, srcSetAnh } from "#lib
 import { layDungSan } from "#lib/dungSan";
 import { useDuLieuMoi } from "#hooks/useDuLieuMoi";
 import type { ApiBaiViet } from "#lib/apiTypes";
-import { hoiDapTuMarkdown, markdownSangHtml, mucLuc, ngayAnh, ngayViet, phutDoc } from "#lib/baiViet";
+import { hoiDapTuMarkdown, markdownSangHtml, mucLuc, ngayAnh, ngayCapNhat, ngayViet, phutDoc } from "#lib/baiViet";
 import { ngonNguTuDuongDan } from "#i18n";
 import { nhanMang } from "#lib/seoTrangTinh";
 import { SITE_URL, TAC_GIA, breadcrumbSchema, faqSchema } from "#lib/structuredData";
@@ -104,6 +104,7 @@ const BaiVietPage = () => {
 
   const duongDan = en ? `/en/articles/${bai.slug}` : `/bai-viet/${bai.slug}`;
   const anh = bai.anhBia ? resolveAssetUrl(bai.anhBia) : "";
+  const capNhat = ngayCapNhat(bai.ngayDang, bai.updatedAt, en);
   const faqLd = faqSchema(hoiDapTuMarkdown(bai.noiDung ?? ""));
   const nhan = nhanMang(bai.dichVu, lang);
 
@@ -178,6 +179,7 @@ const BaiVietPage = () => {
           </h1>
           <p className="text-muted-foreground mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {bai.ngayDang && <time dateTime={bai.ngayDang}>{en ? ngayAnh(bai.ngayDang) : ngayViet(bai.ngayDang)}</time>}
+            {capNhat && <time dateTime={bai.updatedAt}>{capNhat}</time>}
             <span>{phutDoc(bai.noiDung ?? "")} {en ? "min read" : "phút đọc"}</span>
             {/* Tên người viết phải khớp `author` trong JSON-LD ở trên (Google đối
                 chiếu tác giả khai báo với tác giả hiện trên trang). Bản Việt dẫn

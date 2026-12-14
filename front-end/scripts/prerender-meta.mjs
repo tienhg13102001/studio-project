@@ -53,6 +53,55 @@ const DIST = path.resolve(process.cwd(), "dist");
 const SUFFIX = " — Bee Z Production";
 
 /**
+ * Dữ liệu 5 trang /su-kien (src/data/trang-su-kien.json). Đọc ở đầu tệp vì trang
+ * dịch vụ Sự kiện (detailRoutes, chạy trước khối dựng /su-kien) cũng dùng câu số
+ * liệu chung `_uyTin` / `_uyTinEn` (đợt AJ, 14/12/2026).
+ */
+const DU_LIEU_SU_KIEN = JSON.parse(
+  fs.readFileSync(path.resolve(process.cwd(), "src/data/trang-su-kien.json"), "utf8"),
+);
+const SLUG_DICH_VU_SU_KIEN = "quay-phim-chup-anh-su-kien";
+
+/**
+ * Ô số liệu của dịch vụ thành một câu chữ: "200+ Sự kiện đã ghi hình · 2h Ảnh nóng…".
+ * Trên trang, các ô này là số đếm dần (CountUp) — bot AI không chạy JS nên không
+ * đọc được như một câu (đợt AJ, đề xuất B1). Bản Anh đổi đơn vị như ServicePage.tsx.
+ */
+function soLieuChu(stats, L) {
+  const o = (stats ?? [])
+    .map((x) => {
+      const v = String(x.value ?? "").trim();
+      const so = L === "en" ? v.replace(/\s*tỷ/gi, "B").replace(/\s*triệu/gi, "M").replace(/\s*nghìn/gi, "K") : v;
+      return [so, (x.label?.[L] || x.label?.vi || "").trim()].filter(Boolean).join(" ");
+    })
+    .filter(Boolean);
+  return o.length ? o.join(" · ") + "." : "";
+}
+
+/**
+ * Dòng "Cập nhật …" của bài viết (đợt AJ, đề xuất B3). GIỐNG HỆT ngayCapNhat trong
+ * src/lib/baiViet.ts — sửa một chỗ thì sửa cả hai. Tính theo giờ VN: máy dựng chạy
+ * giờ UTC, bài sửa lúc 23h giờ VN mà tính theo UTC là lùi một ngày.
+ */
+const THANG_ANH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function ngayGioVn(iso) {
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return null;
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(t))
+    p[x.type] = x.value;
+  return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
+}
+function ngayCapNhat(ngayDang, ngaySua, en) {
+  const sua = ngaySua ? ngayGioVn(ngaySua) : null;
+  if (!sua) return "";
+  const dang = ngayDang ? ngayGioVn(ngayDang) : null;
+  const so = (x) => x.y * 10000 + x.m * 100 + x.d;
+  if (dang && so(sua) <= so(dang)) return "";
+  return en ? `Updated ${sua.d} ${THANG_ANH[sua.m - 1]} ${sua.y}` : `Cập nhật ${sua.d} tháng ${sua.m}, ${sua.y}`;
+}
+
+/**
  * BẢN TIẾNG ANH Ở /en (đợt J, 25/11/2026).
  *
  * Mỗi trang có bản Anh được dựng thêm một tệp ở dist/en/<đường-dẫn>/index.html,
@@ -855,7 +904,7 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
         : route.loai === "dich-vu"
           ? khoiTrang({
               h1: `${route.tenThat}: ${route.dongVang}`,
-              doan: [route.moTaDay],
+              doan: [route.moTaDay, ...(route.doanThem ?? [])],
               muc: route.noiBat,
               hoiDap: (route.faqs ?? []).map((f) => ({ q: f.question?.[L], a: f.answer?.[L] })),
               loiKhach: loiKhachCho({ idDichVu: route.idDichVu }, L),
@@ -937,6 +986,9 @@ async function detailRoutes() {
       // Cho khối chữ thật trong HTML thô (khoiTrang): đúng chữ trang hiện ra.
       moTaDay: s.description?.vi || "",
       noiBat: (s.highlights ?? []).map((h) => ({ h: h.title?.vi || "", p: h.desc?.vi || "" })),
+      // Đợt AJ (B1): riêng dịch vụ Sự kiện, ô số liệu + câu tên khách thành chữ thật —
+      // đúng hai thứ ServicePage.tsx hiện ở khối số liệu. Dịch vụ khác chưa có câu đã soát.
+      doanThem: s.slug === SLUG_DICH_VU_SU_KIEN ? [soLieuChu(s.stats, "vi"), DU_LIEU_SU_KIEN._uyTin] : [],
       lang: "vi",
       cap: { vi: `/service/${s.slug || s.id}`, en: `/en/service/${s.slug || s.id}` },
       // Khớp ô "dịch vụ liên quan" của bài viết → khối Bài viết liên quan (đợt K).
@@ -987,6 +1039,7 @@ async function detailRoutes() {
       faqs: s.faqs ?? [],
       moTaDay: s.description?.en || "",
       noiBat: (s.highlights ?? []).map((h) => ({ h: h.title?.en || "", p: h.desc?.en || "" })),
+      doanThem: s.slug === SLUG_DICH_VU_SU_KIEN ? [soLieuChu(s.stats, "en"), DU_LIEU_SU_KIEN._uyTinEn] : [],
       // Khối "Related articles" bản Anh lọc bài CHỈ có tiếng Anh theo ô này (đợt AC).
       slugDichVu: s.slug || "",
       idDichVu: s.id,
@@ -1442,7 +1495,9 @@ const routeBaiViet = dsBai.map((b) => ({
   hoiDap: hoiDapTuMarkdown(b.noiDung),
   noiDungHtml:
     `<article><h1>${esc(b.tieuDe)}</h1>` +
-    (b.ngayDang ? `<p>${esc(ngayVi(b.ngayDang))} · Nguyễn Hoàn, Bee Z Production</p>` : "") +
+    (b.ngayDang
+      ? `<p>${[ngayVi(b.ngayDang), ngayCapNhat(b.ngayDang, b.updatedAt, false), "Nguyễn Hoàn, Bee Z Production"].filter(Boolean).map(esc).join(" · ")}</p>`
+      : "") +
     markdownSangHtml(b.noiDung) +
     `</article>`,
 }));
@@ -1460,7 +1515,9 @@ const routeBaiAnh = dsBaiAnh.map((b) => ({
   hoiDap: hoiDapTuMarkdown(b.noiDung),
   noiDungHtml:
     `<article><h1>${esc(b.tieuDe)}</h1>` +
-    (b.ngayDang ? `<p>${esc(ngayAnh(b.ngayDang))} · Nguyễn Hoàn, Bee Z Production</p>` : "") +
+    (b.ngayDang
+      ? `<p>${[ngayAnh(b.ngayDang), ngayCapNhat(b.ngayDang, b.updatedAt, true), "Nguyễn Hoàn, Bee Z Production"].filter(Boolean).map(esc).join(" · ")}</p>`
+      : "") +
     markdownSangHtml(b.noiDung) +
     `</article>`,
 }));
@@ -1528,10 +1585,8 @@ for (const route of routeBaiAnh) {
  * Chữ lấy từ src/data/trang-su-kien.json, cùng tệp LoaiSuKienPage.tsx đọc, nên
  * bot thấy đúng chữ khách thấy. Chỉ tiếng Việt (không cặp hreflang). Dự án và
  * bài viết đã xoá thì tự rơi khỏi danh sách link, như trên giao diện.
+ * (DU_LIEU_SU_KIEN đọc ở đầu tệp — trang dịch vụ Sự kiện cũng dùng.)
  */
-const DU_LIEU_SU_KIEN = JSON.parse(
-  fs.readFileSync(path.resolve(process.cwd(), "src/data/trang-su-kien.json"), "utf8"),
-);
 const LOAI_SU_KIEN = Object.keys(DU_LIEU_SU_KIEN).filter((k) => !k.startsWith("_"));
 const tenLoai = (t) => `${t.h1}, ${t.dongVang}`;
 const routeSuKien = LOAI_SU_KIEN.map((loai) => {
@@ -1559,7 +1614,8 @@ const routeSuKien = LOAI_SU_KIEN.map((loai) => {
     noiDungDayDu:
       khoiTrang({
         h1: tenLoai(t),
-        doan: [t.moDau],
+        // Câu số liệu chung (đợt AJ, B1) — trên trang nằm dưới tiêu đề "Dự án Bee Z đã làm".
+        doan: [t.moDau, DU_LIEU_SU_KIEN._uyTin],
         muc: [
           { h: "Giá tham khảo", p: [...t.gia.dong.map((d) => `${d.ten}: ${d.gia}.`), t.gia.ghiChu].join("\n\n") },
           ...t.muc.map((m) => ({ h: m.h, p: [...(m.p ?? []), ...(m.y ?? []).map((y) => `${y.t} ${y.d}`)].join("\n\n") })),

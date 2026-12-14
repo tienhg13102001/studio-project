@@ -201,3 +201,35 @@ export function ngayAnh(iso?: string | null): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
+
+const THANG_ANH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** Ngày theo giờ Việt Nam. Máy dựng sẵn HTML chạy giờ UTC: sửa lúc 23h giờ VN mà tính theo UTC là lùi một ngày. */
+function ngayGioVn(iso: string): { y: number; m: number; d: number } | null {
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return null;
+  const p: Record<string, string> = {};
+  for (const x of new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(t))
+    p[x.type] = x.value;
+  return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
+}
+
+/**
+ * Dòng "Cập nhật …" dưới tiêu đề bài (đợt AJ, đề xuất B3). Bot AI ưu tiên trang
+ * có ngày sửa gần; JSON-LD đã khai `dateModified` nên ngày hiện trên trang phải
+ * khớp ngày đó. Trả "" khi bài chưa sửa sang ngày khác ngày đăng — không hiện
+ * hai ngày giống nhau. GIỐNG HỆT ngayCapNhat trong scripts/prerender-meta.mjs.
+ */
+export function ngayCapNhat(ngayDang: string | null | undefined, ngaySua: string | null | undefined, en: boolean): string {
+  const sua = ngaySua ? ngayGioVn(ngaySua) : null;
+  if (!sua) return "";
+  const dang = ngayDang ? ngayGioVn(ngayDang) : null;
+  const so = (x: { y: number; m: number; d: number }) => x.y * 10000 + x.m * 100 + x.d;
+  if (dang && so(sua) <= so(dang)) return "";
+  return en ? `Updated ${sua.d} ${THANG_ANH[sua.m - 1]} ${sua.y}` : `Cập nhật ${sua.d} tháng ${sua.m}, ${sua.y}`;
+}

@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { LOAI_SU_KIEN, SLUG_DICH_VU_SU_KIEN, TRANG_SU_KIEN } from "#lib/trangSuKien";
+import {
+  LOAI_SU_KIEN,
+  SLUG_DICH_VU_SU_KIEN,
+  TRANG_SU_KIEN,
+  UY_TIN_SU_KIEN,
+  UY_TIN_SU_KIEN_EN,
+} from "#lib/trangSuKien";
 import {
   ArrowLeftIcon,
   PlayIcon,
@@ -647,6 +653,14 @@ const ServicePage: React.FC = () => {
               </Reveal>
             ))}
           </div>
+          {/* Đợt AJ (B1): ô số đếm dần ở trên bot AI không đọc như một câu, nên
+              trang Sự kiện nói thêm bằng chữ, kèm tên khách đã làm. Dịch vụ khác
+              chưa có câu nào đã soát nên không hiện. */}
+          {service.slug === SLUG_DICH_VU_SU_KIEN && (
+            <p className="text-muted-foreground mx-auto mt-6 max-w-160 text-center text-base leading-relaxed text-pretty">
+              {lang === "en" ? UY_TIN_SU_KIEN_EN : UY_TIN_SU_KIEN}
+            </p>
+          )}
         </Reveal>
       </section>
 
