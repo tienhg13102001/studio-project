@@ -8,6 +8,7 @@ import ThanhLienHeDiDong from "#components/molecules/ThanhLienHeDiDong";
 import VetSangChuot from "#components/atoms/VetSangChuot";
 import { useSettings } from "#hooks/useSettings";
 import { usePageView } from "#hooks/usePageView";
+import { useHanhDongLienHe } from "#hooks/useHanhDongLienHe";
 
 type Props = {};
 
@@ -21,6 +22,8 @@ const MainLayout: React.FC<Props> = () => {
   // Đếm lượt xem trang. Đặt Ở ĐÂY chứ không ở lớp bọc Portal: số liệu này là về
   // KHÁCH, đếm cả lượt nhân viên vào sửa nội dung thì nó vô nghĩa.
   usePageView();
+  // Đếm khách bấm Zalo / gọi / email / tải hồ sơ năng lực (đợt C).
+  useHanhDongLienHe();
 
   return (
     // `site` khoanh vùng phần dành cho khách: font tiêu đề serif, cỡ chữ lớn hơn

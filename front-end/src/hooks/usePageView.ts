@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { apiPost } from "#lib/api";
+import { laMayNoiBo } from "#lib/mayNoiBo";
 
 /**
  * Ghi nhận lượt xem trang mỗi khi khách chuyển sang trang khác.
@@ -28,6 +29,7 @@ export function usePageView() {
   useEffect(() => {
     if (daGui.current === pathname) return;
     daGui.current = pathname;
+    if (laMayNoiBo()) return; // máy của team (đợt C)
     void apiPost("/api/visitors/page", { path: pathname }).catch(() => {});
   }, [pathname]);
 }

@@ -1824,6 +1824,32 @@ h1,h2,h3{font-weight:800}
     var duong = location.pathname.replace(/\/+$/, "") || "/";
     var thamSo = new URLSearchParams(location.search);
     var kieu = { "Content-Type": "application/json" };
+    // Máy của team không được đếm: cùng cờ "beez_may_noi_bo" với phần còn lại của web
+    // (src/lib/mayNoiBo.ts). Mở trang với ?noi-bo=1 để bỏ máy này, ?noi-bo=0 để đếm lại.
+    var noiBo = thamSo.get("noi-bo");
+    if (noiBo === "1" || noiBo === "0") { try { localStorage.setItem("beez_may_noi_bo", noiBo); } catch (e) {} }
+    try { if (localStorage.getItem("beez_may_noi_bo") === "1") return; } catch (e) {}
+    // Khách bấm Zalo / gọi / email / hồ sơ năng lực trên bảng giá: cùng luật với
+    // src/hooks/useHanhDongLienHe.ts. Máy chủ tự tra nguồn khách và chỉ tính 1 lần/ngày/việc.
+    var loaiLienKet = function (h) {
+      if (h.indexOf("tel:") === 0) return "goi";
+      if (h.indexOf("mailto:") === 0) return "email";
+      if (/^https?:\/\/(www\.)?zalo\.me\//.test(h) || h.indexOf("zalo:") === 0) return "zalo";
+      if (/ho-so-nang-luc[^/]*\.pdf(\?|#|$)/.test(h)) return "ho-so";
+      return null;
+    };
+    var ngheBam = function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      var hanhDong = a ? loaiLienKet((a.getAttribute("href") || "").toLowerCase()) : null;
+      if (!hanhDong) return;
+      var than = JSON.stringify({ hanhDong: hanhDong, path: duong });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon("/api/visitors/hanh-dong", new Blob([than], { type: "application/json" }))) return;
+      } catch (e) {}
+      fetch("/api/visitors/hanh-dong", { method: "POST", headers: kieu, body: than, keepalive: true }).catch(function () {});
+    };
+    document.addEventListener("click", ngheBam, true);
+    document.addEventListener("auxclick", ngheBam, true);
     fetch("/api/team-content", { cache: "no-store" })
       .catch(function () {})
       .then(function () {
@@ -1831,7 +1857,8 @@ h1,h2,h3{font-weight:800}
           method: "POST", headers: kieu, keepalive: true,
           body: JSON.stringify({
             referrer: document.referrer || undefined,
-            utm: thamSo.get("utm_source") || undefined
+            utm: thamSo.get("utm_source") || undefined,
+            path: duong
           })
         }).catch(function () {});
         fetch("/api/visitors/page", {

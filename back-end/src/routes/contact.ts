@@ -6,8 +6,23 @@ import { sendError, sendSuccess } from "../lib/response.ts";
 import { sendMail, escapeHtml, isMailConfigured, LEAD_NOTIFY_TO } from "../lib/mailer.ts";
 import { checkSpam } from "../lib/spamGuard.ts";
 import requireAuth from "../middleware/requireAuth.ts";
+import { ghiHanhDong } from "./visitors.ts";
 
 const router = Router();
+
+/**
+ * Đường dẫn trang chứa form, lấy từ Referer. Form bảng giá cưới là file tĩnh
+ * `/bang-gia-psc/bao-gia.html` — bỏ đuôi `.html` (và `/index`) cho khớp khoá
+ * mà khối đếm của chính trang đó gửi về.
+ */
+function trangGuiForm(referer: unknown): string | undefined {
+  if (typeof referer !== "string" || !referer) return undefined;
+  try {
+    return new URL(referer).pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
+  } catch {
+    return undefined;
+  }
+}
 
 type LeadInput = {
   name: string;
@@ -156,6 +171,14 @@ router.post("/inquiry", async (req, res, next) => {
 
     const customer = await Customer.create({ name, email: email?.trim() || undefined, phone, service, message });
     sendSuccess(res, { id: customer.id }, 201);
+
+    // Đếm "khách gửi form" vào trang Analytics (đợt C). Ghi ở đây chứ không để giao
+    // diện tự báo: chỉ lượt đã lưu thật, đã qua lọc spam mới được tính. Trang gửi
+    // lấy từ Referer (form trang Liên hệ, form bảng giá cưới .html). Hỏng thì bỏ
+    // qua — khách đã nhận được trả lời thành công ở dòng trên.
+    void ghiHanhDong(req, "form", trangGuiForm(req.headers.referer)).catch((e: unknown) =>
+      console.error("[contact] Không ghi được hành động form vào Analytics:", e),
+    );
 
     // Tên dịch vụ chỉ để cho dễ đọc trong email — thiếu thì vẫn gửi bình thường.
     let serviceName = "";

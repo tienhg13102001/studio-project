@@ -35,6 +35,11 @@
     var duong = location.pathname.replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/\/+$/, "") || "/";
     var thamSo = new URLSearchParams(location.search);
     var kieu = { "Content-Type": "application/json" };
+    // Máy của team không được đếm: cùng cờ "beez_may_noi_bo" với phần còn lại của web
+    // (src/lib/mayNoiBo.ts). Mở trang với ?noi-bo=1 để bỏ máy này, ?noi-bo=0 để đếm lại.
+    var noiBo = thamSo.get("noi-bo");
+    if (noiBo === "1" || noiBo === "0") { try { localStorage.setItem("beez_may_noi_bo", noiBo); } catch (e) {} }
+    try { if (localStorage.getItem("beez_may_noi_bo") === "1") return; } catch (e) {}
     fetch("/api/team-content", { cache: "no-store" })
       .catch(function () {})
       .then(function () {
@@ -42,7 +47,8 @@
           method: "POST", headers: kieu, keepalive: true,
           body: JSON.stringify({
             referrer: document.referrer || undefined,
-            utm: thamSo.get("utm_source") || undefined
+            utm: thamSo.get("utm_source") || undefined,
+            path: duong
           })
         }).catch(function () {});
         fetch("/api/visitors/page", {

@@ -2,22 +2,12 @@ import { useMemo, useState } from "react";
 import { EyeIcon, CalendarBlankIcon, TrendUpIcon, StackIcon } from "@phosphor-icons/react";
 import { useVisitorTotal } from "#hooks/useVisitorTotal";
 import { useVisitorDaily, type DailyPoint } from "#hooks/useVisitorDaily";
-import { useVisitorBreakdown } from "#hooks/useVisitorBreakdown";
-import { TRANG_SU_KIEN } from "#lib/trangSuKien";
+import { useNgayBatDau, useVisitorBreakdown } from "#hooks/useVisitorBreakdown";
+import { fmt, nhanDuongDan } from "./analyticsNhan";
+import { LienHeCard, MayNoiBoCard, NguonCard, VaoTrangCard } from "./AnalyticsChiTiet";
 
 const RANGES = [7, 30, 90] as const;
 
-const SOURCE_LABELS: Record<string, string> = {
-  direct: "Trực tiếp",
-  facebook: "Facebook",
-  instagram: "Instagram",
-  google: "Google",
-  tiktok: "TikTok",
-  youtube: "YouTube",
-  zalo: "Zalo",
-  twitter: "Twitter / X",
-  unknown: "Không rõ",
-};
 const DEVICE_LABELS: Record<string, string> = {
   mobile: "Điện thoại",
   desktop: "Máy tính",
@@ -25,7 +15,6 @@ const DEVICE_LABELS: Record<string, string> = {
   unknown: "Không rõ",
 };
 
-const fmt = (n: number) => n.toLocaleString("vi-VN");
 const dayLabel = (iso: string) => {
   const [, m, d] = iso.split("-");
   return `${d}/${m}`;
@@ -56,6 +45,11 @@ export default function AnalyticsTab() {
   const { data: sources } = useVisitorBreakdown("source", days);
   const { data: devices } = useVisitorBreakdown("device", days);
   const { data: paths } = useVisitorBreakdown("path", days);
+  // Đợt C (14/12/2026): trang vào đầu tiên theo nguồn + khách liên hệ.
+  const { data: vaoTrang } = useVisitorBreakdown("vao-trang", days);
+  const { data: hanhDong } = useVisitorBreakdown("hanh-dong", days);
+  const batDauVao = useNgayBatDau("vao-trang");
+  const batDauHanhDong = useNgayBatDau("hanh-dong");
 
   const series = useMemo(() => fillDays(daily, days), [daily, days]);
   const sumRange = series.reduce((a, b) => a + b.count, 0);
@@ -183,9 +177,13 @@ export default function AnalyticsTab() {
 
       {/* Breakdowns */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <BreakdownCard title="Nguồn traffic" rows={sources} labels={SOURCE_LABELS} />
+        <NguonCard rows={sources} batDau={batDauVao} />
         <BreakdownCard title="Thiết bị" rows={devices} labels={DEVICE_LABELS} />
       </div>
+
+      {/* Khách liên hệ đứng ngay sau nguồn: đây là con số gần doanh thu nhất. */}
+      <LienHeCard rows={hanhDong} batDau={batDauHanhDong ?? batDauVao} days={days} />
+      <VaoTrangCard rows={vaoTrang} batDau={batDauVao} />
 
       {/*
         Để RIÊNG một hàng, không xếp cạnh hai thẻ trên — vì đây là loại số khác
@@ -200,56 +198,9 @@ export default function AnalyticsTab() {
         labels={{}}
         format={nhanDuongDan}
       />
+      <MayNoiBoCard />
     </div>
   );
-}
-
-/** Đổi đường dẫn thành tên đọc được. Địa chỉ dạng tên nên tự nó đã dễ đọc. */
-function nhanDuongDan(key: string): string {
-  const co: Record<string, string> = {
-    "/": "Trang chủ",
-    "/service": "Danh sách dịch vụ",
-    "/portfolio": "Portfolio",
-    "/team": "Đội ngũ",
-    "/contact": "Liên hệ",
-    "/bang-gia": "Bảng giá sản xuất",
-    "/en/bang-gia": "Bảng giá sản xuất (tiếng Anh)",
-    "/bang-gia-psc": "Bảng giá cưới",
-    "/bang-gia-psc/bao-gia": "Bảng giá cưới · trang tính giá",
-    "/bang-gia-psc/xac-nhan": "Bảng giá cưới · trang cảm ơn",
-    "/en/bang-gia-psc": "Bảng giá cưới (tiếng Anh)",
-    "/en/bang-gia-psc/bao-gia": "Bảng giá cưới (tiếng Anh) · trang tính giá",
-    "/en/bang-gia-psc/xac-nhan": "Bảng giá cưới (tiếng Anh) · trang cảm ơn",
-    "/bai-viet": "Danh sách bài viết",
-    "/ve-bee-z": "Về Bee Z",
-    "/chinh-sach-bao-mat": "Chính sách bảo mật",
-    "/en": "Trang chủ (tiếng Anh)",
-    "/en/service": "Danh sách dịch vụ (tiếng Anh)",
-    "/en/portfolio": "Portfolio (tiếng Anh)",
-    "/en/team": "Đội ngũ (tiếng Anh)",
-    "/en/contact": "Liên hệ (tiếng Anh)",
-    "/en/chinh-sach-bao-mat": "Chính sách bảo mật (tiếng Anh)",
-    // Từ 10/12/2026 các trang trên có dòng riêng; ô này chỉ còn đường gõ sai.
-    khac: "Trang khác (đường dẫn lạ, 404)",
-  };
-  if (co[key]) return co[key];
-  const chu = (s: string) => s.replace(/-/g, " ");
-  const tienTo: [string, string][] = [
-    ["/du-an/", "Dự án"],
-    ["/service/", "Dịch vụ"],
-    ["/bai-viet/", "Bài viết"],
-    ["/en/du-an/", "Dự án (tiếng Anh)"],
-    ["/en/service/", "Dịch vụ (tiếng Anh)"],
-    ["/en/articles/", "Bài tiếng Anh"],
-  ];
-  for (const [dau, nhan] of tienTo) {
-    if (key.startsWith(dau)) return `${nhan} · ${chu(key.slice(dau.length))}`;
-  }
-  if (key.startsWith("/su-kien/")) {
-    const loai = key.slice(9);
-    return `Trang sự kiện · ${TRANG_SU_KIEN[loai]?.ten ?? chu(loai)}`;
-  }
-  return key;
 }
 
 function BreakdownCard({

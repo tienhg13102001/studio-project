@@ -106,6 +106,9 @@ const PUBLIC_WRITES = new Set([
   // "/visitors" ở trên KHÔNG tự mở cho "/visitors/page" — thiếu dòng này thì mọi
   // lượt xem của khách chưa đăng nhập đều bị chặn, tức là không đếm được gì.
   "/visitors/page",
+  // Khách bấm Zalo / gọi / email / hồ sơ năng lực (đợt C, 14/12/2026). Cùng lý do
+  // như dòng trên: thiếu dòng này thì mọi lượt bấm của khách đều bị chặn 401.
+  "/visitors/hanh-dong",
 ]);
 
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

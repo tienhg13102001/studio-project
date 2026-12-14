@@ -36,13 +36,22 @@ const visitorStatSchema = new Schema<IVisitorStat>(
 export const VisitorStat = mongoose.model<IVisitorStat>("VisitorStat", visitorStatSchema);
 
 export interface IVisitLog extends Document {
-  key: string; // `${ipHash}:${YYYY-MM-DD}`
+  key: string; // `${ipHash}:${YYYY-MM-DD}`, hoặc `hd:${ipHash}:${ngày}:${hành động}` để chống đếm trùng hành động
+  /**
+   * Nhóm nguồn và trang vào đầu tiên của khách trong ngày (đợt C, 14/12/2026).
+   * Giữ ở đây để khi khách bấm Zalo/gọi điện thì biết họ đến từ đâu, vào trang
+   * nào — mà không phải lưu thêm gì về khách ngoài bản ghi 2 ngày tự xoá này.
+   */
+  nhom?: string;
+  vao?: string;
   createdAt: Date;
 }
 
 const visitLogSchema = new Schema<IVisitLog>(
   {
     key:       { type: String, required: true, unique: true },
+    nhom:      { type: String },
+    vao:       { type: String },
     // TTL: tự xoá sau 2 ngày (172800s) — chỉ dùng để chống trùng trong ngày.
     createdAt: { type: Date, default: Date.now, expires: 172800 },
   },
@@ -73,8 +82,13 @@ export const VisitorDaily = mongoose.model<IVisitorDaily>("VisitorDaily", visito
  */
 export interface IVisitorAgg extends Document {
   day: string; // YYYY-MM-DD
-  dim: string; // "source" | "device"
-  key: string; // "facebook" | "google" | "mobile" | ...
+  /**
+   * "source" | "device" | "path" | "bot"
+   * | "vao-trang"  (khoá `${nhóm nguồn}|${trang vào đầu tiên}`, mỗi khách 1 lần/ngày)
+   * | "hanh-dong"  (khoá `${hành động}|${nhóm nguồn}|${trang vào}|${trang bấm}`, mỗi khách 1 lần/ngày/hành động)
+   */
+  dim: string;
+  key: string; // "facebook" | "google" | "mobile" | "google|/su-kien/hoi-nghi" | ...
   count: number;
 }
 

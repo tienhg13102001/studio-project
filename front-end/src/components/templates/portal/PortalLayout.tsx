@@ -9,6 +9,7 @@ import { cn } from "#lib/utils";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { DUONG_DAN_CHI_QUAN_TRI } from "#hooks/useVaiTro";
+import { danhDauMayNoiBoLanDau } from "#lib/mayNoiBo";
 
 /**
  * Protected shell for all /portal/* routes (except /portal login itself).
@@ -40,6 +41,10 @@ const PortalLayout = () => {
     }
     try {
       setUser(JSON.parse(raw) as PortalUser);
+      // Máy đã vào Portal là máy của team ⇒ từ giờ bộ đếm khách bỏ qua máy này
+      // (đợt C, lib/mayNoiBo.ts). Không bỏ đánh dấu khi đăng xuất: máy vẫn là máy nhà.
+      // Chỉ lần đầu: ai đã chọn "Đếm lại máy này" ở trang Analytics thì giữ nguyên.
+      danhDauMayNoiBoLanDau();
     } catch {
       clearSession();
       navigate("/portal", { replace: true });

@@ -6,6 +6,7 @@ import requireAuth from "../middleware/requireAuth.ts";
 import { nhanDienBot } from "../lib/nhan-dien-bot.ts";
 import { daTaiTrang, choDauVet } from "../lib/dau-vet-tai-trang.ts";
 import { layIpKhach } from "../lib/ip-khach.ts";
+import { parseSource, nhomNguon } from "../lib/nguon-khach.ts";
 
 const router = Router();
 
@@ -33,28 +34,9 @@ function visitKey(ip: string, day: string): string {
   return `${ipHash}:${day}`;
 }
 
-/**
- * Phân loại nguồn traffic. `utm_source` (khi gắn tag link marketing) là chuẩn
- * xác nhất nên được ưu tiên; nếu không có thì suy ra từ referrer. Referrer nội
- * bộ (điều hướng trong site) coi như "direct".
- */
-function parseSource(referrer?: string, utm?: string): string {
-  if (utm && utm.trim()) return utm.trim().toLowerCase().slice(0, 40);
-  if (!referrer) return "direct";
-  try {
-    const host = new URL(referrer).hostname.replace(/^www\./, "").toLowerCase();
-    if (host.includes("beezvn")) return "direct"; // điều hướng nội bộ
-    if (/(^|\.)facebook\.|(^|\.)fb\.|fb\.me/.test(host)) return "facebook";
-    if (host.includes("instagram")) return "instagram";
-    if (host.includes("google")) return "google";
-    if (host.includes("tiktok")) return "tiktok";
-    if (host.includes("youtu")) return "youtube";
-    if (host.includes("zalo")) return "zalo";
-    if (/(^|\.)t\.co$|twitter|x\.com/.test(host)) return "twitter";
-    return host.slice(0, 40); // nguồn ngoài khác → giữ hostname
-  } catch {
-    return "direct";
-  }
+/** Ngày hôm qua theo giờ VN — khách mở web trước 0h, bấm Zalo sau 0h vẫn tra được nguồn. */
+function homQuaVN(): string {
+  return new Date(Date.now() + LECH_GIO_VN_MS - 86_400_000).toISOString().slice(0, 10);
 }
 
 /**
@@ -198,22 +180,57 @@ router.get("/daily", requireAuth, async (req, res, next) => {
   }
 });
 
-/** GET /api/visitors/breakdown?dim=source&days=30 — phân rã theo nguồn/thiết bị/trang. */
+/**
+ * Số dòng tối đa trả về cho mỗi chiều.
+ *
+ * Nguồn trả gần hết (không cắt 20 như trước): trang Analytics gộp theo nhóm, cắt
+ * bớt dòng nhỏ thì tổng nhóm "Khác", "Mạng xã hội khác" sẽ thiếu. Hai chiều ghép
+ * nguồn × trang cũng vậy — giao diện tự lọc và cộng. Số khoá của cả ba đều chặn
+ * trên được (xem `nhomNguon`, `parsePath`).
+ */
+const SO_DONG: Record<string, number> = {
+  source: 200,
+  device: 20,
+  path: 20,
+  "vao-trang": 500,
+  "hanh-dong": 500,
+};
+
+/** GET /api/visitors/breakdown?dim=source&days=30 — phân rã theo nguồn/thiết bị/trang/trang vào/hành động. */
 router.get("/breakdown", requireAuth, async (req, res, next) => {
   try {
-    const dimHopLe = ["source", "device", "path"];
-    const dim = dimHopLe.includes(String(req.query.dim)) ? String(req.query.dim) : "source";
+    const dim = String(req.query.dim) in SO_DONG ? String(req.query.dim) : "source";
     const days = parseDays(req.query.days);
     const rows = await VisitorAgg.aggregate<{ _id: string; count: number }>([
       { $match: { dim, day: { $gte: cutoffDay(days) } } },
       { $group: { _id: "$key", count: { $sum: "$count" } } },
-      { $sort: { count: -1 } },
-      { $limit: 20 },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: SO_DONG[dim]! },
     ]);
     sendSuccess(
       res,
-      rows.map((r) => ({ key: r._id, count: r.count })),
+      rows.map((r) =>
+        // Nhóm tính ở máy chủ để giao diện không phải chép lại luật phân loại.
+        dim === "source" ? { key: r._id, count: r.count, nhom: nhomNguon(r._id) } : { key: r._id, count: r.count },
+      ),
     );
+  } catch (e) {
+    next(e);
+  }
+});
+
+/**
+ * GET /api/visitors/bat-dau?dim=vao-trang — ngày đầu tiên chiều đó có số.
+ *
+ * Trang vào đầu tiên và hành động liên hệ chỉ bắt đầu ghi từ đợt C (12/2026).
+ * Chọn "90 ngày" mà không nói rõ điều này thì người đọc tưởng 90 ngày chỉ có chừng
+ * ấy khách bấm Zalo.
+ */
+router.get("/bat-dau", requireAuth, async (req, res, next) => {
+  try {
+    const dim = String(req.query.dim) in SO_DONG ? String(req.query.dim) : "source";
+    const dau = await VisitorAgg.findOne({ dim }).sort({ day: 1 }).select("day").lean();
+    sendSuccess(res, { day: dau?.day ?? null });
   } catch (e) {
     next(e);
   }
@@ -269,8 +286,17 @@ router.post("/", async (req, res, next) => {
 
     const key = visitKey(ip, day);
 
+    const body = (req.body ?? {}) as { referrer?: string; utm?: string; path?: unknown };
+    const ua = req.headers["user-agent"];
+    const source = parseSource(body.referrer, body.utm, ua);
+    const nhom = nhomNguon(source);
+    // Trang khách mở đầu tiên. Trình duyệt còn giữ bản web cũ (trước đợt C, chưa tải
+    // lại) không gửi đường dẫn ở lệnh này ⇒ "khong-ro"; trang nội bộ (parsePath trả
+    // null) cũng vậy.
+    const vao = body.path === undefined ? "khong-ro" : (parsePath(body.path) ?? "khong-ro");
+
     try {
-      await VisitLog.create({ key });
+      await VisitLog.create({ key, nhom, vao });
       // Ghi mới thành công → khách chưa được tính hôm nay → cộng dồn mọi bộ đếm.
       const stat = await VisitorStat.findOneAndUpdate(
         { key: "global" },
@@ -278,11 +304,16 @@ router.post("/", async (req, res, next) => {
         { new: true, upsert: true, setDefaultsOnInsert: true },
       );
 
-      const body = (req.body ?? {}) as { referrer?: string; utm?: string };
-      const source = parseSource(body.referrer, body.utm);
-      const device = parseDevice(req.headers["user-agent"]);
+      const device = parseDevice(ua);
 
       await Promise.all([
+        // Ghép nhóm nguồn với trang vào ĐẦU TIÊN (đợt C): biết khách Google, khách
+        // AI vào trang nào. Hai chiều "source" và "path" riêng rẽ không trả lời được.
+        VisitorAgg.updateOne(
+          { day, dim: "vao-trang", key: `${nhom}|${vao}` },
+          { $inc: { count: 1 } },
+          { upsert: true },
+        ),
         VisitorDaily.updateOne({ day }, { $inc: { count: 1 } }, { upsert: true }),
         VisitorAgg.updateOne(
           { day, dim: "source", key: source },
@@ -345,6 +376,82 @@ router.post("/page", async (req, res, next) => {
       { upsert: true },
     );
     sendSuccess(res, { recorded: true });
+  } catch (e) {
+    next(e);
+  }
+});
+
+/**
+ * Hành động liên hệ đếm được (đợt C, 14/12/2026). "form" chỉ do máy chủ tự ghi khi
+ * form liên hệ lưu thành công (routes/contact.ts), giao diện không gửi được.
+ */
+const HANH_DONG_TU_TRANG = ["zalo", "goi", "email", "ho-so"] as const;
+export type HanhDong = (typeof HANH_DONG_TU_TRANG)[number] | "form";
+
+/**
+ * Ghi một hành động liên hệ: khách bấm Zalo, gọi điện, gửi email, tải hồ sơ năng
+ * lực, gửi form.
+ *
+ * VÌ SAO: đếm khách chỉ trả lời "có bao nhiêu người vào", không trả lời "bao nhiêu
+ * người hỏi việc, và họ tới từ đâu". Đây là con số gần với doanh thu nhất.
+ *
+ * NGUỒN LẤY TỪ PHÍA MÁY CHỦ, không tin giao diện gửi lên: tra bản ghi khách của
+ * hôm nay (hoặc hôm qua, nếu khách mở web trước 0h) đã lưu nhóm nguồn và trang
+ * vào đầu tiên. Không tìm thấy nghĩa là địa chỉ này chưa từng được đếm là khách
+ * thật — lọt qua hai lớp lọc bot rồi mới tới đây — nên KHÔNG ghi, chỉ đếm vào
+ * chiều "bot" để còn nhìn thấy nếu lọc nhầm.
+ *
+ * MỖI KHÁCH MỘT LẦN / NGÀY / HÀNH ĐỘNG: bấm Zalo ba lần vẫn là một khách bấm Zalo.
+ * Con số vì thế đọc được là "số khách", so được với số khách trong ngày.
+ */
+export async function ghiHanhDong(req: Request, hanhDong: HanhDong, trangRaw: unknown): Promise<boolean> {
+  const ip = layIpKhach(req);
+  const day = homNayVN();
+  const khach =
+    (await VisitLog.findOne({ key: visitKey(ip, day) }).lean()) ??
+    (await VisitLog.findOne({ key: visitKey(ip, homQuaVN()) }).lean());
+  if (!khach) {
+    await VisitorAgg.updateOne(
+      { day, dim: "bot", key: "hanh-dong-khong-thay-khach" },
+      { $inc: { count: 1 } },
+      { upsert: true },
+    );
+    return false;
+  }
+
+  const ipHash = visitKey(ip, day).split(":")[0];
+  try {
+    await VisitLog.create({ key: `hd:${ipHash}:${day}:${hanhDong}` });
+  } catch (err) {
+    if ((err as { code?: number }).code === 11000) return false; // đã ghi hành động này hôm nay
+    throw err;
+  }
+
+  // Bản ghi khách cũ (trước đợt C) không có nhóm/trang vào → "khong-ro".
+  const nhom = khach.nhom ?? "khong-ro";
+  const vao = khach.vao ?? "khong-ro";
+  const trang = parsePath(trangRaw) ?? "khong-ro";
+  await VisitorAgg.updateOne(
+    { day, dim: "hanh-dong", key: `${hanhDong}|${nhom}|${vao}|${trang}` },
+    { $inc: { count: 1 } },
+    { upsert: true },
+  );
+  return true;
+}
+
+/** POST /api/visitors/hanh-dong — { hanhDong: "zalo"|"goi"|"email"|"ho-so", path } */
+router.post("/hanh-dong", async (req, res, next) => {
+  try {
+    const body = (req.body ?? {}) as { hanhDong?: unknown; path?: unknown };
+    const hanhDong = HANH_DONG_TU_TRANG.find((h) => h === body.hanhDong);
+    if (!hanhDong) return sendSuccess(res, { recorded: false });
+
+    const ua = String(req.headers["user-agent"] ?? "");
+    if (/bot|crawl|spider|slurp|headless|preview|monitor/i.test(ua)) {
+      return sendSuccess(res, { recorded: false });
+    }
+
+    sendSuccess(res, { recorded: await ghiHanhDong(req, hanhDong, body.path) });
   } catch (e) {
     next(e);
   }
