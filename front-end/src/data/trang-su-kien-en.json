@@ -1,0 +1,796 @@
+{
+  "_ghi_chu": "Bản tiếng Anh của trang-su-kien.json (đợt AK, 15/12/2026), chỉ gồm phần chữ; ảnh, dự án, bài viết lấy từ tệp tiếng Việt. Sửa câu/giá ở tệp Việt thì sửa cả ở đây, giữ đúng số mục và thứ tự. Khoá _nhan: nhãn cố định trên trang bản Anh (cùng khoá với _nhan của tệp Việt); tenDichVu phải khớp tên tiếng Anh của dịch vụ Sự kiện trên Portal.",
+  "_nhan": {
+    "tenDichVu": "Event Photography & Videography",
+    "giaThamKhao": "Reference prices",
+    "duAnDaLam": "Projects Bee Z has worked on",
+    "docThem": "Read more",
+    "baiViet": "Article",
+    "loaiKhac": "Other event type",
+    "chanTrang": "Event coverage",
+    "chanTrangAria": "Filming & photography by event type",
+    "xemRieng": "By event type:"
+  },
+  "hoi-nghi": {
+    "ten": "Conferences",
+    "tieuDeSeo": "Conference filming & photography in Hanoi & HCMC | Bee Z",
+    "moTaSeo": "Conference and seminar filming & photos in Hanoi, Ho Chi Minh City and provinces: 2 cameras for one stage, from VND 5,000,000 each per session. Livestream too.",
+    "h1": "Conference and seminar filming & photography",
+    "dongVang": "in Hanoi and Ho Chi Minh City",
+    "moDau": "Conferences, seminars and anniversary ceremonies have one thing in common: the program follows a script and nothing is performed twice. Bee Z sets camera positions against the script before the shoot day, gives each camera its own job, records to two memory cards simultaneously, and sends photos the same day when your communications team needs to post early.",
+    "gia": {
+      "dong": [
+        {
+          "ten": "1 camera",
+          "gia": "VND 5,000,000 per 4-hour session · VND 7,000,000 per 8-hour day"
+        },
+        {
+          "ten": "2 cameras, suited to a single-stage conference",
+          "gia": "VND 10,000,000 per session · VND 14,000,000 per day"
+        },
+        {
+          "ten": "3 cameras",
+          "gia": "VND 15,000,000 per session · VND 21,000,000 per day"
+        },
+        {
+          "ten": "4 or more cameras",
+          "gia": "Quoted separately"
+        },
+        {
+          "ten": "Photography",
+          "gia": "From VND 5,000,000 per session"
+        },
+        {
+          "ten": "60–90 second recap edit",
+          "gia": "VND 2,500,000 for each camera's footage"
+        },
+        {
+          "ten": "Photo + video combo, recap included",
+          "gia": "From VND 15,000,000 per session"
+        },
+        {
+          "ten": "Livestream",
+          "gia": "From VND 10,000,000"
+        },
+        {
+          "ten": "Same-day photo delivery, instant photos",
+          "gia": "Add VND 1,500,000 per photographer"
+        }
+      ],
+      "ghiChu": "Prices exclude VAT. Example: a half-day conference with 2 cameras and a recap: VND 10,000,000 + VND 5,000,000 = VND 15,000,000 excluding VAT."
+    },
+    "muc": [
+      {
+        "h": "How many cameras does a conference need?",
+        "p": [
+          "A single-stage conference should have 2 cameras. One holds the wide shot of the stage, the screen and the hall. The other follows whoever is speaking and uses the transitions to catch the audience's reactions. In the edit, there is always a wide angle to set the scene and a close angle to show faces.",
+          "Events with several areas running at once (check-in, stage, exhibition area) need 3 cameras or more. Ceremonies that cannot be reshot and panel discussions with several speakers should have 4 cameras: at the ceremony marking 80 years of the People's Security forces, Bee Z ran 4 cameras with 6 people; at a talk show with several speakers, cameras were assigned per person so whoever was speaking already had a close-up."
+        ]
+      },
+      {
+        "h": "How Bee Z films a conference",
+        "y": [
+          {
+            "t": "Survey and set positions in advance.",
+            "d": "For programs that cannot be reshot, Bee Z does a site survey and sets each camera's position against the script, as at the ceremony marking 80 years of the People's Security forces. On the day, nobody had to look for a place to stand while the ceremony was underway."
+          },
+          {
+            "t": "No moving during speeches.",
+            "d": "Cameras stay in place while the speaker is talking, and the framing changes through focal length. Moves are saved for the transitions between segments."
+          },
+          {
+            "t": "Photos processed alongside the program.",
+            "d": "At the Lynk & Co and Masterise events, photos were selected and edited while the event was still running and sent area by area as each one was finished, so the communications team could post the same day."
+          },
+          {
+            "t": "No lost data.",
+            "d": "Cameras record to two memory cards simultaneously, and footage is backed up right away to hard drives and cloud storage."
+          },
+          {
+            "t": "The right dress.",
+            "d": "The crew wears smart black uniforms, or follows the organizer's required dress code exactly."
+          }
+        ]
+      },
+      {
+        "h": "What you get, and how soon",
+        "p": [
+          "Photos are delivered after 48 hours and video after 5–7 days; exact deadlines are set in the contract. The ceremony marking 80 years of the People's Security forces had its full film delivered after 4 days. Same-day photos, or instant photos sent while the conference is still running, add VND 1,500,000 per photographer.",
+          "The most common deliverable is a 60–90 second recap video. A film that covers every speech in full is quoted by length and number of cameras, because a full-length film is edited from several cameras' footage. If you only need the raw footage to edit yourself or to archive, Bee Z delivers the footage."
+        ]
+      },
+      {
+        "h": "Conferences in Ho Chi Minh City and the provinces",
+        "p": [
+          "Bee Z has a crew in Ho Chi Minh City, so conferences there are priced the same as in Hanoi, with no need to fly people in from Hanoi. Vietnam EduFest 2026, organized in Ho Chi Minh City by the Ministry of Education and Training and RMIT University Vietnam, is one program Bee Z has worked on.",
+          "In other provinces, venues more than 50 km from Hanoi add VND 200,000, and more than 150 km add VND 500,000, per crew member per day. The ceremony in Phu Tho marking the 72nd anniversary of President Ho Chi Minh's visit to the Hung Kings Temple is one program Bee Z has photographed."
+        ]
+      }
+    ],
+    "hoiDap": [
+      {
+        "q": "How much does conference filming in Hanoi cost?",
+        "a": "One camera is VND 5,000,000 per 4-hour session or VND 7,000,000 per 8-hour day. A single-stage conference usually uses 2 cameras: VND 10,000,000 per session. A 60–90 second recap edit adds VND 2,500,000 for each camera's footage. Prices exclude VAT."
+      },
+      {
+        "q": "How many cameras does a half-day conference need?",
+        "a": "For a single stage, 2 cameras are enough: one holds the wide shot, one follows the speaker. One camera can work when the program is short and you accept fewer audience shots, but while it changes batteries or memory cards there is no backup angle."
+      },
+      {
+        "q": "Does Bee Z livestream conferences?",
+        "a": "Yes. Livestreaming starts from VND 10,000,000 for 1–2 cameras over 4 hours, streamed to Facebook, YouTube, TikTok, Zoom, Microsoft Teams or your own platform, with your logo, speaker names and a news ticker on screen, and the recording delivered after the session. Send Bee Z the number of cameras, the platform you want to stream on and the venue for an exact quote."
+      },
+      {
+        "q": "Does Bee Z film and livestream shareholder meetings?",
+        "a": "Yes. General shareholder meetings are filmed at the conference rates above. To stream online for shareholders who cannot attend, add livestreaming from VND 10,000,000 for 1–2 cameras over 4 hours, streamed to Zoom, Microsoft Teams, YouTube or your own platform, with the recording delivered after the session."
+      },
+      {
+        "q": "What if we need photos to post while the conference is still running?",
+        "a": "Tell us in advance so the crew can arrange instant photos: photos are selected and edited on site and sent section by section as the program goes. Same-day photo delivery adds VND 1,500,000 per photographer. If there is no rush, photos are delivered after 48 hours."
+      },
+      {
+        "q": "How do you film a panel discussion with several speakers?",
+        "a": "It should have 4 cameras, assigned per person rather than by wide or tight framing: whoever is speaking already has a close-up, and the people listening have reaction shots too."
+      },
+      {
+        "q": "Do we need a site survey before the shoot day?",
+        "a": "For a program that cannot be reshot, you should have one. At the ceremony marking 80 years of the People's Security forces, Bee Z surveyed the site in advance and set the positions of all 4 cameras against the script."
+      },
+      {
+        "q": "How is a conference in Ho Chi Minh City or another province priced?",
+        "a": "Bee Z has a crew in Ho Chi Minh City, so conferences there are priced the same as in Hanoi, with no need to fly people in from Hanoi. For events in other provinces, venues more than 50 km from Hanoi add VND 200,000, and more than 150 km add VND 500,000, per crew member per day; flights and accommodation for the crew are booked by you, or booked by Bee Z and added to the quote at actual cost."
+      },
+      {
+        "q": "What if the conference runs over time?",
+        "a": "Overtime is VND 500,000 per hour per crew member. A one-session package that runs more than 2 hours over is charged at the one-day rate. Hours count from the crew's scheduled call time, including setup, until wrap."
+      },
+      {
+        "q": "How does payment work when booking conference filming?",
+        "a": "A 50% deposit when the contract is signed, and the remaining 50% after sign-off. For example, a half-day conference with 2 cameras and a recap at VND 15,000,000 means a deposit of VND 7,500,000. If you send no written revision request within 7 days of delivery, the work is considered signed off."
+      },
+      {
+        "q": "What if the conference is postponed or the date changes?",
+        "a": "Rescheduling with at least 5 days' notice is free, once at most. A second change or later notice incurs 20% of the deposit paid, minimum VND 1,000,000. If you cancel, the deposit is not refunded."
+      },
+      {
+        "q": "Does Bee Z issue VAT invoices?",
+        "a": "Yes. Prices on this page exclude VAT; tax is added on top at the rate in force when the invoice is issued."
+      },
+      {
+        "q": "How soon can I get a quote for conference filming?",
+        "a": "The same day. Send Bee Z the date and time, the venue, the number of photographers and cameras, and whether you need a recap; if you need a livestream, add the platform you want to stream on."
+      },
+      {
+        "q": "Is there a surcharge for conferences in the evening, at weekends or on public holidays?",
+        "a": "It depends on the project and the timing. Send Bee Z the date, time and venue, and this will be stated in the quote; quotes are sent the same day."
+      },
+      {
+        "q": "Will Bee Z sign an NDA for an internal conference?",
+        "a": "Yes. Bee Z signs a non-disclosure agreement (NDA) when you request one; just mention it when you ask for a quote."
+      }
+    ]
+  },
+  "concert": {
+    "ten": "Concerts and festivals",
+    "tieuDeSeo": "Concert & music festival filming in Hanoi & HCMC | Bee Z",
+    "moTaSeo": "Concert, music festival and fan meeting filming & photos in Hanoi, Ho Chi Minh City: 6–7 cameras, set roles, film in 2–3 days. Sync Fest, Genfest, Dương Domic.",
+    "h1": "Filming concerts, music festivals",
+    "dongVang": "and fan meetings in Hanoi and Ho Chi Minh City",
+    "moDau": "Concerts and festivals differ from conferences in three ways: the program runs for hours, the stage lighting changes constantly, and the moments that matter happen on stage and in the crowd at the same time. Bee Z usually runs 6–7 cameras, gives each camera its role before the show, and color-matches and time-syncs them at the start so the film comes out fast.",
+    "gia": {
+      "dong": [
+        {
+          "ten": "1 camera",
+          "gia": "VND 5,000,000 per 4-hour session · VND 7,000,000 per 8-hour day"
+        },
+        {
+          "ten": "3 cameras",
+          "gia": "VND 15,000,000 per session · VND 21,000,000 per day"
+        },
+        {
+          "ten": "4 or more cameras (concerts usually use 6–7)",
+          "gia": "Quoted separately by number of cameras and duration"
+        },
+        {
+          "ten": "Photography",
+          "gia": "From VND 5,000,000 per session"
+        },
+        {
+          "ten": "60–90 second recap edit",
+          "gia": "VND 2,500,000 for each camera's footage"
+        },
+        {
+          "ten": "Drone · FPV",
+          "gia": "From VND 4,000,000 · from VND 5,000,000 per session"
+        },
+        {
+          "ten": "Livestream",
+          "gia": "From VND 10,000,000"
+        },
+        {
+          "ten": "Overtime",
+          "gia": "VND 500,000 per hour per crew member"
+        }
+      ],
+      "ghiChu": "Prices exclude VAT."
+    },
+    "muc": [
+      {
+        "h": "How many cameras does a concert need?",
+        "p": [
+          "Festivals and concerts that run for hours usually need 6–7 cameras, so there is always an angle left when one camera is changing batteries or gets blocked. Sync Fest ran 6 cameras, and Dương Domic's fan meeting ran 7.",
+          "On a tight budget, 1 camera can still do the job if the crew knows the program's flow well. At Genfest (VEC Exhibition Center, Dong Anh), the camera left the stage only during transitions and was back in time for the next peak. A single camera also means no color matching across several sources, so the film could be delivered within 3 days."
+        ]
+      },
+      {
+        "h": "How Bee Z films concerts and festivals",
+        "y": [
+          {
+            "t": "Roles assigned before the show.",
+            "d": "At Sync Fest, one camera held the wide shot without leaving it, one took only close-ups, and one was dedicated to finding reactions in the audience. Every moment has at least one wide angle and one close angle, so the edit always has a way to cut."
+          },
+          {
+            "t": "Covering both sides.",
+            "d": "At Dương Domic's fan meeting, the 7 cameras were split into two groups: one stayed on the artist, the other faced back toward the audience and stayed with individual faces, so both ends of the same moment were covered."
+          },
+          {
+            "t": "Battery swaps planned around the program.",
+            "d": "On programs that run for hours, battery and memory card swaps are scheduled around each camera's lulls, and two cameras never swap at the same time. Cameras move into position for the finale earlier than needed, because the ending is what the audience remembers most."
+          },
+          {
+            "t": "Working alongside live TV.",
+            "d": "The arts program “Kết nối yêu thương” (Connecting Love) at the Hồ Gươm Theatre was broadcast live on VTV. Bee Z ran 2 cameras and 3 photographers alongside the broadcaster's cameras."
+          },
+          {
+            "t": "Keeping quiet for symphonic concerts.",
+            "d": "At Concert of Childhood Memory, camera positions were set in advance and stayed still while the orchestra was playing. Framing changed through focal length, and all movement was saved for the pauses between pieces."
+          },
+          {
+            "t": "Color-matched and synced from the start.",
+            "d": "The six camera sources at Sync Fest were matched to each other during the shoot, so the film came out after 2–3 days instead of untangling each mismatch in post-production."
+          }
+        ]
+      },
+      {
+        "h": "Drone, FPV and livestream",
+        "p": [
+          "Drone from VND 4,000,000 per session, FPV from VND 5,000,000 per session, including equipment and pilot. In restricted airspace, Bee Z helps apply for permission, with costs charged at actual cost and notified in advance. Livestream from VND 10,000,000."
+        ]
+      },
+      {
+        "h": "What you get, and how soon",
+        "p": [
+          "The standard timeline is video after 5–7 days and photos after 48 hours, set out in the contract. In practice, Sync Fest had its film after 2–3 days, and Genfest after 3 days. Same-day photos, or instant photos sent during the show, add VND 1,500,000 per photographer."
+        ]
+      }
+    ],
+    "hoiDap": [
+      {
+        "q": "How many cameras does concert filming need?",
+        "a": "Concerts and festivals that run for hours usually need 6–7 cameras so there is always an angle when one camera changes batteries. Sync Fest ran 6 cameras, Dương Domic's fan meeting 7. For a short program on a tight budget, 1–3 cameras can still work if the roles are clearly split."
+      },
+      {
+        "q": "How much does concert filming cost?",
+        "a": "For 4 or more cameras, Bee Z quotes separately by number of cameras and duration. As a reference: 1 camera is VND 5,000,000 per 4-hour session, 3 cameras VND 15,000,000 per session. A 60–90 second recap edit adds VND 2,500,000 for each camera's footage. Prices exclude VAT."
+      },
+      {
+        "q": "What if the show runs over time?",
+        "a": "Overtime is VND 500,000 per hour per crew member. A one-session package that runs more than 2 hours over is charged at the one-day rate, and a one-day package that runs more than 4 hours over is charged as 2 days."
+      },
+      {
+        "q": "Does filming a symphonic concert make noise in the hall?",
+        "a": "Bee Z avoids it: camera positions are set in advance and barely change while the orchestra is playing, framing changes through focal length, and movement is saved for the pauses between pieces. That is how it was done at Concert of Childhood Memory."
+      },
+      {
+        "q": "Do you film the audience and fans?",
+        "a": "Yes. At Dương Domic's fan meeting, one group of cameras faced back toward the audience and stayed with individual faces instead of panning across rows of seats, so the shift in emotion shows."
+      },
+      {
+        "q": "Can you fly a drone at an outdoor festival?",
+        "a": "Yes. Drone from VND 4,000,000, FPV from VND 5,000,000 per session, including equipment and pilot. In restricted airspace, Bee Z helps apply for permission, with costs charged at actual cost and notified in advance."
+      },
+      {
+        "q": "How soon is the concert film ready?",
+        "a": "The standard timeline is 5–7 days, set out in the contract. Sync Fest had its film after 2–3 days because all 6 cameras were color-matched and time-synced at the start; Genfest was shot on 1 camera and delivered after 3 days."
+      },
+      {
+        "q": "Does Bee Z livestream concerts?",
+        "a": "Yes. Livestreaming starts from VND 10,000,000 for 1–2 cameras over 4 hours, streamed to Facebook, YouTube, TikTok, Zoom, Microsoft Teams or your own platform, with your logo, speaker names and a news ticker on screen, and the recording delivered after the session. Send Bee Z the number of cameras, the platform you want to stream on and the venue for an exact quote."
+      },
+      {
+        "q": "How is a concert in Ho Chi Minh City or another province priced?",
+        "a": "Bee Z has a crew in Ho Chi Minh City, so concerts and festivals there are priced the same as in Hanoi, with no need to fly people in from Hanoi. For events in other provinces, venues more than 50 km from Hanoi add VND 200,000, and more than 150 km add VND 500,000, per crew member per day; flights and accommodation for the crew are booked by you, or booked by Bee Z and added to the quote at actual cost."
+      },
+      {
+        "q": "What if an outdoor festival is postponed because of rain?",
+        "a": "A postponement due to weather or force majeure uses the same free reschedule: at least 5 days' notice, once at most. If the crew is already at the venue, crew time is charged at 50% of the booked package price. A second change or later notice incurs 20% of the deposit paid, minimum VND 1,000,000."
+      },
+      {
+        "q": "Do you charge for the crew's transport and meals?",
+        "a": "If you arrange transport and meals for the crew, there is no charge. If not, an equipment vehicle is VND 2,000,000 per package and meals are VND 250,000 per person per day; for a 6-person crew, meals come to VND 1,500,000 per day."
+      },
+      {
+        "q": "How many revisions does the concert film get?",
+        "a": "Each delivered product includes 3 free revision rounds; each round combines all feedback in a single submission, sent within 7 days of the latest delivery. From the 4th round, the charge is 15% of that product's price; for example, for a recap edited from 6 cameras' footage priced at VND 15,000,000, each extra round is VND 2,250,000."
+      },
+      {
+        "q": "How does payment work when booking concert filming?",
+        "a": "A 50% deposit when the contract is signed, and the remaining 50% after sign-off. Concerts with 4 or more cameras are quoted separately, and quotes are valid for 30 days from the date of issue."
+      },
+      {
+        "q": "Is there a surcharge for shows at weekends or on public holidays?",
+        "a": "It depends on the project and the timing. Send Bee Z the date, time and venue, and this will be stated in the quote; quotes are sent the same day."
+      },
+      {
+        "q": "Does Bee Z sign an NDA?",
+        "a": "Yes. Bee Z signs a non-disclosure agreement (NDA) when you request one; just mention it when you ask for a quote."
+      }
+    ]
+  },
+  "ra-mat-san-pham": {
+    "ten": "Product launches",
+    "tieuDeSeo": "Product launch filming & photography in Hanoi & HCMC | Bee Z",
+    "moTaSeo": "Product launch, signing ceremony and brand event filming & photos: 3 cameras for one stage, same-day photos, recap after 2 days. Lynk & Co, Masterise, Parasola.",
+    "h1": "Product launch and signing ceremony filming & photography",
+    "dongVang": "in Hanoi and Ho Chi Minh City",
+    "moDau": "A launch event has two overlapping jobs: capture a lively, crowded occasion, and make the product and its message stand out within it. Bee Z assigns cameras by area and by task before the opening, films the product where real people are picking it up to look at it, and selects and edits photos while the event is still running so your communications team can post the same day.",
+    "gia": {
+      "dong": [
+        {
+          "ten": "1 camera",
+          "gia": "VND 5,000,000 per 4-hour session · VND 7,000,000 per 8-hour day"
+        },
+        {
+          "ten": "3 cameras, suited to a single-stage launch",
+          "gia": "VND 15,000,000 per session · VND 21,000,000 per day"
+        },
+        {
+          "ten": "4 or more cameras",
+          "gia": "Quoted separately"
+        },
+        {
+          "ten": "Photography",
+          "gia": "From VND 5,000,000 per session"
+        },
+        {
+          "ten": "60–90 second recap edit",
+          "gia": "VND 2,500,000 for each camera's footage"
+        },
+        {
+          "ten": "Photo + video combo, recap included",
+          "gia": "From VND 15,000,000 per session"
+        },
+        {
+          "ten": "Same-day photo delivery, instant photos",
+          "gia": "Add VND 1,500,000 per photographer"
+        },
+        {
+          "ten": "Livestream",
+          "gia": "From VND 10,000,000"
+        }
+      ],
+      "ghiChu": "Prices exclude VAT. Example: a half-day launch with 3 cameras and a recap: VND 15,000,000 + VND 7,500,000 = VND 22,500,000 excluding VAT."
+    },
+    "muc": [
+      {
+        "h": "How is filming a launch different from a regular event?",
+        "p": [
+          "At the launch of the Parasola sunscreen line (an L'Officiel event), the product was a small tube of cream in a large hall. Film the crowd and you lose the product; film the product and it turns into a commercial. Bee Z filmed the product in the display area, where lighting was already set up and guests were picking the product up to look at it. The stage and the crowd were filmed like a regular event, and in the edit the product shots were slotted into the transitions.",
+          "A product that doesn't move needs a real person reacting to it. At the launch of T SPACE tiles in a large interior showroom, the guests touching the tile surface are what holds the whole film together. The film's thread was assembled in the edit, and it was a project where editing time far exceeded shooting time."
+        ]
+      },
+      {
+        "h": "How many cameras does a launch event need?",
+        "p": [
+          "A single-stage launch takes 3 cameras: the event runs only once, and the most valuable moment often lands right when one camera is changing position. The Lynk & Co car launch ran 3 cameras.",
+          "When several areas open at the same time, cameras are split by area rather than all placed on the stage. The Masterise event had 6 areas (check-in, the main stage and 4 booths) covered by 3 cameras: one held the stage all session because that part does not repeat, and two circulated between the booths, following wherever people were. The Esthe Pro Labo signing ceremony and brand launch had a 5-person crew: 3 camera operators and 2 photographers."
+        ]
+      },
+      {
+        "h": "How Bee Z films a launch",
+        "y": [
+          {
+            "t": "Cameras assigned by task before the opening.",
+            "d": "Which camera holds the stage, which covers the booths and which gets the product shots are all decided in advance, so no area is left uncovered."
+          },
+          {
+            "t": "Filming the space before guests arrive.",
+            "d": "The stage, lighting and décor are filmed separately while the space is still intact and empty, as at the event for Kosmos Event. Organizers need exactly those frames to pitch to future clients."
+          },
+          {
+            "t": "True color for the product.",
+            "d": "For cosmetics and skincare, color is kept true in shots with the product and with skin. Pushing the colors to make them sparkle ruins exactly what is being introduced."
+          },
+          {
+            "t": "Photos processed alongside the program.",
+            "d": "At Lynk & Co and Masterise, photos were pulled and edited segment by segment through the program and sent area by area as each one was finished. By the time guests were leaving, a postable set was ready."
+          },
+          {
+            "t": "Slow, steady camera movement.",
+            "d": "In a capability film for an event organizer, the smoothness of the camera work is itself a testimony; shaky footage makes viewers doubt the content even when it is right."
+          }
+        ]
+      },
+      {
+        "h": "What you get, and how soon",
+        "p": [
+          "Same-day photos and a recap video after 2 days is the timeline delivered for Lynk & Co and Masterise. The standard timeline is photos after 48 hours and video after 5–7 days, set out in the contract. Same-day photo delivery adds VND 1,500,000 per photographer."
+        ]
+      },
+      {
+        "h": "Working with agencies and event organizers",
+        "p": [
+          "Many launch events are run by an agency or an event company, and Bee Z is used to that role. The Esthe Pro Labo signing ceremony was organized by HKK Vietnam, and Bee Z was hired by Damproduction to film it. Bee Z worked on Techcombank Investment Summit 2026 with the agency DreamX. Bee Z has also shot a capability film for an event company itself, Kosmos Event."
+        ]
+      }
+    ],
+    "hoiDap": [
+      {
+        "q": "How much does product launch filming cost?",
+        "a": "One camera is VND 5,000,000 per 4-hour session. A single-stage launch usually uses 3 cameras: VND 15,000,000 per session or VND 21,000,000 per day. A 60–90 second recap edit adds VND 2,500,000 for each camera's footage. Photography from VND 5,000,000 per session. Prices exclude VAT."
+      },
+      {
+        "q": "How many cameras does a launch event need?",
+        "a": "For one stage, 3 cameras, so there is still an angle when one camera changes position. When several areas open at once, cameras are split by area: the Masterise event had 6 areas covered by 3 cameras, one holding the stage and two circulating between the booths."
+      },
+      {
+        "q": "Can we get photos on the launch day itself?",
+        "a": "Yes. Photos are selected and edited while the event is running and sent segment by segment, as at Lynk & Co and Masterise. Same-day photo delivery adds VND 1,500,000 per photographer."
+      },
+      {
+        "q": "How do you film a small product clearly in a large hall?",
+        "a": "Film the product in the display area, where lighting is already set up and guests are picking it up to look at it, then slot those shots into the transitions in the edit. This keeps the atmosphere of the event while the message still appears enough times."
+      },
+      {
+        "q": "How soon is the launch recap video ready?",
+        "a": "Lynk & Co and Masterise received their recap after 2 days. The standard timeline is 5–7 days, set out in the contract."
+      },
+      {
+        "q": "Does Bee Z work for agencies and event organizers?",
+        "a": "Yes. Bee Z filmed the Esthe Pro Labo signing ceremony for Damproduction, and worked on Techcombank Investment Summit 2026 with DreamX. The crew wears smart black uniforms, or follows the organizer's required dress code exactly."
+      },
+      {
+        "q": "Can you livestream the launch?",
+        "a": "Yes. Livestreaming starts from VND 10,000,000 for 1–2 cameras over 4 hours, streamed to Facebook, YouTube, TikTok, Zoom, Microsoft Teams or your own platform, with your logo, speaker names and a news ticker on screen, and the recording delivered after the session. Send Bee Z the number of cameras, the platform you want to stream on and the venue for an exact quote."
+      },
+      {
+        "q": "How is an event in Ho Chi Minh City or another province priced?",
+        "a": "Bee Z has a crew in Ho Chi Minh City, so events there are priced the same as in Hanoi, with no need to fly people in from Hanoi; Vietnam EduFest 2026 in Ho Chi Minh City is one program Bee Z has worked on. For events in other provinces, venues more than 50 km from Hanoi add VND 200,000, and more than 150 km add VND 500,000, per crew member per day; flights and accommodation for the crew are booked by you, or booked by Bee Z and added to the quote at actual cost."
+      },
+      {
+        "q": "What if the launch runs over time?",
+        "a": "Overtime is VND 500,000 per hour per crew member, with hours counted from the crew's scheduled call time, including setup. For example, 3 cameras on a VND 15,000,000 session package that runs 1 hour over add 3 × VND 500,000 = VND 1,500,000. More than 2 hours over is charged at the one-day rate, VND 21,000,000 for 3 cameras."
+      },
+      {
+        "q": "How many revisions does the launch recap video get?",
+        "a": "3 free rounds; each round combines all feedback in a single submission, sent within 7 days of the latest delivery. From the 4th round, the charge is 15% of that product's price: for a recap edited from 3 cameras' footage at VND 7,500,000, each extra round is VND 1,125,000."
+      },
+      {
+        "q": "What if the launch date moves?",
+        "a": "Rescheduling with at least 5 days' notice is free, once at most. A second change or later notice incurs 20% of the deposit paid, minimum VND 1,000,000. If you cancel, the deposit is not refunded."
+      },
+      {
+        "q": "How long do the prices on this page apply?",
+        "a": "Until 31 December 2027. The price list was drawn up in August 2026; if prices change before then, new prices only apply to projects requested after the announcement date, and signed contracts keep their prices."
+      },
+      {
+        "q": "Is there a surcharge for launches in the evening, at weekends or on public holidays?",
+        "a": "It depends on the project and the timing. Send Bee Z the date, time and venue, and this will be stated in the quote; quotes are sent the same day."
+      },
+      {
+        "q": "Will Bee Z sign an NDA for an unannounced product?",
+        "a": "Yes. Bee Z signs a non-disclosure agreement (NDA) when you request one; just mention it when you ask for a quote."
+      }
+    ]
+  },
+  "livestream": {
+    "ten": "Livestreams",
+    "tieuDeSeo": "Event & conference livestreaming in Hanoi & HCMC | Bee Z",
+    "moTaSeo": "Event & conference livestreams to Facebook, YouTube, TikTok, Zoom: from VND 10,000,000 for 1–2 cameras, 4 hours. Logo, speaker names, backup network, recording.",
+    "h1": "Event, conference and seminar livestreaming",
+    "dongVang": "in Hanoi and Ho Chi Minh City",
+    "moDau": "A livestream is the only part of an event with no post-production: what goes out on air is exactly what remote viewers see. Bee Z streams to the platform you need, puts your logo, speaker names and a news ticker on screen live, keeps a backup internet connection, delivers the recording after the session, and can still film a recap and take photos at the same time with the same crew.",
+    "gia": {
+      "dong": [
+        {
+          "ten": "Livestream, 1–2 cameras, up to 4 hours",
+          "gia": "From VND 10,000,000"
+        },
+        {
+          "ten": "3 or more cameras, or longer than 4 hours",
+          "gia": "Quoted by number of cameras and duration"
+        },
+        {
+          "ten": "Extra camera for a recap",
+          "gia": "VND 5,000,000 per camera per 4-hour session · VND 7,000,000 per 8-hour day"
+        },
+        {
+          "ten": "60–90 second recap edit",
+          "gia": "VND 2,500,000 for each camera's footage"
+        },
+        {
+          "ten": "Photography",
+          "gia": "From VND 5,000,000 per session"
+        },
+        {
+          "ten": "Same-day photo delivery, instant photos",
+          "gia": "Add VND 1,500,000 per photographer"
+        }
+      ],
+      "ghiChu": "Prices exclude VAT. Livestreams in Ho Chi Minh City are priced the same as in Hanoi. Example: a half-day seminar with a 2-camera livestream plus 1 extra camera for a recap: VND 10,000,000 + VND 5,000,000 + VND 2,500,000 = from VND 17,500,000 excluding VAT."
+    },
+    "muc": [
+      {
+        "h": "Where can you stream, and what can go on screen?",
+        "p": [
+          "Facebook, YouTube, TikTok, Zoom, Microsoft Teams, or your own platform. Bee Z streams to whichever channel you choose.",
+          "Your logo, speaker names and a news ticker appear on screen. Send the logo and the list of speakers in program order in advance, so the graphics are prepared and appear right as each person takes the stage."
+        ]
+      },
+      {
+        "h": "How many cameras does a livestream need?",
+        "p": [
+          "The package from VND 10,000,000 covers 1–2 cameras over 4 hours. One camera suits a session with one speaker and a fixed view of the stage. With two cameras, the stream can switch between the wide shot of the stage and a close-up of the speaker, so remote viewers are not watching one frame for hours.",
+          "At Vietnam EduFest 2026 in Ho Chi Minh City, two livestream cameras broadcast the program live for remote viewers, while more than 1,000 teachers, education administrators and guests from 34 provinces and cities attended in person. For 3 or more cameras, or programs longer than 4 hours, Bee Z quotes by number of cameras and duration."
+        ]
+      },
+      {
+        "h": "Livestream, recap and photos at the same time",
+        "p": [
+          "At EduFest, the livestream cameras and the recap cameras were separate: the crew had 7 positions, with 2 livestream cameras, 3 photographers and 2 recap cameras. The livestream ran during the day, the highlight video was delivered after 3 hours and photos the same day, followed by a full recap running 3 minutes 34 seconds.",
+          "At Techcombank Investment Summit 2026 at the Fairmont Hanoi, Bee Z worked with the agency DreamX and handled almost all of the visual side: filming, photography, LiveLED, livestreaming and post-production, for both the morning and afternoon sessions. Three recap videos were delivered within two days, and the full-program recap within a week."
+        ]
+      },
+      {
+        "h": "How Bee Z prepares a livestream",
+        "y": [
+          {
+            "t": "Rehearse first.",
+            "d": "At Techcombank Investment Summit 2026, Bee Z joined the rehearsal on 18 September, a day before the event. A livestream has no second take, so a test run beforehand is the surest approach."
+          },
+          {
+            "t": "A backup internet connection.",
+            "d": "Besides the venue's network, Bee Z always has a backup connection, so the stream does not depend on a single line."
+          },
+          {
+            "t": "Graphics prepared in advance.",
+            "d": "Logo, speaker names and the news ticker are prepared in program order and go on air at the right moment, with no typing during the session."
+          },
+          {
+            "t": "Recording delivered.",
+            "d": "The livestream recording is delivered after the event, so you can repost it, archive it or cut it into short clips."
+          },
+          {
+            "t": "The right dress.",
+            "d": "The crew wears smart black uniforms, or follows the organizer's required dress code exactly."
+          }
+        ]
+      },
+      {
+        "h": "Livestreams in Ho Chi Minh City and the provinces",
+        "p": [
+          "Bee Z has a crew in Ho Chi Minh City, so livestreams there are priced the same as in Hanoi, with no need to fly people in from Hanoi. Vietnam EduFest 2026 in Ho Chi Minh City is a program Bee Z livestreamed. For events in other provinces, venues more than 50 km from Hanoi add VND 200,000, and more than 150 km add VND 500,000, per crew member per day; flights and accommodation for the crew are booked by you, or booked by Bee Z and added to the quote at actual cost."
+        ]
+      }
+    ],
+    "hoiDap": [
+      {
+        "q": "How much does event livestreaming cost?",
+        "a": "From VND 10,000,000 for 1–2 cameras over 4 hours. For 3 or more cameras, or programs longer than 4 hours, the quote is based on number of cameras and duration. An extra camera for a recap is VND 5,000,000 per camera per session, and a 60–90 second recap edit adds VND 2,500,000 for each camera's footage. Prices exclude VAT."
+      },
+      {
+        "q": "How much does conference livestreaming in Ho Chi Minh City cost?",
+        "a": "The same as in Hanoi: from VND 10,000,000 for 1–2 cameras over 4 hours, excluding VAT. Bee Z has a crew in Ho Chi Minh City, so there is no need to fly people in from Hanoi; Vietnam EduFest 2026 in Ho Chi Minh City ran 2 livestream cameras."
+      },
+      {
+        "q": "Which platforms can you stream to?",
+        "a": "Facebook, YouTube, TikTok, Zoom, Microsoft Teams, or your own platform."
+      },
+      {
+        "q": "Does Bee Z livestream shareholder meetings?",
+        "a": "Yes. General shareholder meetings use the same livestream package: from VND 10,000,000 for 1–2 cameras over 4 hours, streamed to Zoom, Microsoft Teams, YouTube or your own platform, with your logo and speaker names on screen and the recording delivered after the session. Bee Z handles filming and streaming; shareholder registration, verification and online voting are handled by your meeting platform."
+      },
+      {
+        "q": "Can you put our logo and speaker names on screen?",
+        "a": "Yes. Your logo, speaker names and a news ticker appear on screen live. Send the logo and the list of speakers in program order in advance so the graphics are ready."
+      },
+      {
+        "q": "What if the venue's internet is weak?",
+        "a": "Besides the venue's network, Bee Z always has a backup connection, so the stream does not depend on a single line."
+      },
+      {
+        "q": "Do we get the livestream recording afterwards?",
+        "a": "Yes. The livestream recording is delivered after the event."
+      },
+      {
+        "q": "Can you livestream and also film a recap and take photos?",
+        "a": "Yes, with the same crew. At Vietnam EduFest 2026, Bee Z ran 2 livestream cameras, 3 photographers and 2 recap cameras: the highlight video was delivered after 3 hours and photos the same day. At Techcombank Investment Summit 2026, Bee Z ran both the livestream and LiveLED for the morning and afternoon sessions."
+      },
+      {
+        "q": "Do we need a rehearsal before the livestream?",
+        "a": "You should, because a livestream has no second take. At Techcombank Investment Summit 2026, Bee Z joined the rehearsal on 18 September, a day before the event."
+      },
+      {
+        "q": "How does payment work when booking a livestream?",
+        "a": "A 50% deposit when the contract is signed, and the remaining 50% after sign-off. For example, a VND 10,000,000 livestream package means a deposit of VND 5,000,000."
+      },
+      {
+        "q": "How soon can I get a livestream quote?",
+        "a": "The same day. Send Bee Z the date and time, the venue, the platform you want to stream on, the number of cameras and the length of the program."
+      },
+      {
+        "q": "Does Bee Z issue VAT invoices?",
+        "a": "Yes. Prices on this page exclude VAT; tax is added on top at the rate in force when the invoice is issued."
+      },
+      {
+        "q": "What happens to the livestream package if the event is postponed?",
+        "a": "Rescheduling with at least 5 days' notice is free, once at most; a second change or later notice incurs 20% of the deposit paid, minimum VND 1,000,000. If the event is postponed for force majeure after the crew has arrived at the venue, crew time is charged at 50% of the booked package price."
+      },
+      {
+        "q": "Is there a surcharge for livestreams in the evening, at weekends or on public holidays?",
+        "a": "It depends on the project and the timing. Send Bee Z the date, time and venue, and this will be stated in the quote; quotes are sent the same day."
+      },
+      {
+        "q": "Will Bee Z sign an NDA for an internal livestream or a shareholder meeting?",
+        "a": "Yes. Bee Z signs a non-disclosure agreement (NDA) when you request one; just mention it when you ask for a quote."
+      }
+    ]
+  },
+  "le-ky-niem": {
+    "ten": "Anniversary ceremonies",
+    "tieuDeSeo": "Anniversary filming & photography in Hanoi & HCMC | Bee Z",
+    "moTaSeo": "Anniversary, inauguration and arts program filming & photos: camera positions set by the script, 4–6 cameras for ceremonies with no retakes. From VND 5,000,000.",
+    "h1": "Filming & photography for anniversary ceremonies",
+    "dongVang": "inaugurations and arts programs in Hanoi and Ho Chi Minh City",
+    "moDau": "Anniversary ceremonies, inaugurations and arts programs run to a fixed script: the ceremony happens once, on time, and no shot can be redone. Bee Z does a site survey, sets each camera's position against the script before the shoot day, and plans the number of cameras so every important moment is captured from more than one angle.",
+    "gia": {
+      "dong": [
+        {
+          "ten": "1 camera",
+          "gia": "VND 5,000,000 per 4-hour session · VND 7,000,000 per 8-hour day"
+        },
+        {
+          "ten": "2 cameras",
+          "gia": "VND 10,000,000 per session · VND 14,000,000 per day"
+        },
+        {
+          "ten": "3 cameras",
+          "gia": "VND 15,000,000 per session · VND 21,000,000 per day"
+        },
+        {
+          "ten": "4 or more cameras, suited to ceremonies with no retakes",
+          "gia": "Quoted separately"
+        },
+        {
+          "ten": "Photography",
+          "gia": "From VND 5,000,000 per session"
+        },
+        {
+          "ten": "60–90 second recap edit",
+          "gia": "VND 2,500,000 for each camera's footage"
+        },
+        {
+          "ten": "Photo + video combo, recap included",
+          "gia": "From VND 15,000,000 per session"
+        },
+        {
+          "ten": "Livestream",
+          "gia": "From VND 10,000,000"
+        },
+        {
+          "ten": "Same-day photo delivery, instant photos",
+          "gia": "Add VND 1,500,000 per photographer"
+        }
+      ],
+      "ghiChu": "Prices exclude VAT. For ceremonies that need 4 or more cameras, Bee Z quotes by number of cameras and program length."
+    },
+    "muc": [
+      {
+        "h": "How is filming an anniversary ceremony different from a regular event?",
+        "p": [
+          "A national-level event such as the ceremony marking 80 years of the People's Security forces happens exactly once, to a fixed script. The crew cannot interrupt the ceremony or stand in the wrong place, yet still has to capture moments that last only a few seconds. Miss a shot and it is gone for good; post-production cannot fix it.",
+          "Large ceremonies often also have TV broadcast cameras and other filming crews. The arts program “Kết nối yêu thương” (Connecting Love) at the Hồ Gươm Theatre was broadcast live on VTV: the Bee Z crew worked alongside the broadcaster's cameras with no chance to redo any shot."
+        ]
+      },
+      {
+        "h": "How many cameras does an anniversary ceremony need?",
+        "p": [
+          "When a ceremony cannot be reshot, every important moment should have more than one angle, in case one camera misses the beat or gets blocked. The ceremony marking 80 years of the People's Security forces ran 4 cameras with 6 people.",
+          "Programs that run for hours need extra cameras for endurance: batteries, memory cards and operators all have limits. At the program “Bông Hoa Ánh Thép”, 6 cameras stayed on it from start to finish so there was always a spare angle while one camera was changing batteries. Arts programs that need both film and photos split the crew by task: “Kết nối yêu thương” had 5 people, 2 on camera and 3 on photos."
+        ]
+      },
+      {
+        "h": "How Bee Z films an anniversary ceremony",
+        "y": [
+          {
+            "t": "Site survey, positions set in advance.",
+            "d": "Each camera's position is set against the program's script before the shoot day, as at the ceremony marking 80 years of the People's Security forces. On the day, nobody had to look for a place to stand while the ceremony was underway, because moving at that point risks both missing a shot and walking into another crew's frame."
+          },
+          {
+            "t": "Battery and card swaps planned around the program.",
+            "d": "On a long program such as “Bông Hoa Ánh Thép”, each camera swaps batteries and cards during its own lull, and two cameras never swap at the same time."
+          },
+          {
+            "t": "The ending prepared in advance.",
+            "d": "Cameras move into position for the finale earlier than needed, accepting the loss of a few shots just before it, because the ending is what the audience remembers most."
+          },
+          {
+            "t": "Working with broadcasters and organizers.",
+            "d": "The Bee Z crew works alongside the broadcaster's cameras, as at “Kết nối yêu thương”, broadcast live on VTV, and takes on exactly the part the organizer assigns: at the ceremony marking the 72nd anniversary of President Ho Chi Minh's visit to the Hung Kings Temple, Bee Z was hired by Hòa Quang Event for the photography."
+          }
+        ]
+      },
+      {
+        "h": "What you get, and how soon",
+        "p": [
+          "Photos are delivered after 48 hours and video after 5–7 days; exact deadlines are set in the contract. The ceremony marking 80 years of the People's Security forces had its full film delivered 4 days after the event ended. Same-day photos, or instant photos sent while the program is still running, add VND 1,500,000 per photographer."
+        ]
+      },
+      {
+        "h": "Anniversary ceremonies in the provinces and in Ho Chi Minh City",
+        "p": [
+          "The ceremony marking the 72nd anniversary of President Ho Chi Minh's visit to the Hung Kings Temple, together with the inauguration of the monument “Bác Hồ với ngày hội non sông” (Uncle Ho and the Nation's Festival Day), took place on the morning of 19 September 2026 at the Hung Kings Temple Special National Historic Site in Phu Tho. Events in provinces more than 50 km from Hanoi add VND 200,000, and more than 150 km add VND 500,000, per crew member per day.",
+          "Bee Z has a crew in Ho Chi Minh City, so anniversary ceremonies there are priced the same as in Hanoi, with no need to fly people in from Hanoi."
+        ]
+      }
+    ],
+    "hoiDap": [
+      {
+        "q": "How much does anniversary ceremony filming cost?",
+        "a": "One camera is VND 5,000,000 per 4-hour session or VND 7,000,000 per 8-hour day. Ceremonies with no retakes usually need 4 or more cameras; for 4 or more cameras, Bee Z quotes separately by number of cameras and duration. A 60–90 second recap edit adds VND 2,500,000 for each camera's footage. Photography from VND 5,000,000 per session. Prices exclude VAT."
+      },
+      {
+        "q": "How many cameras does an anniversary ceremony need?",
+        "a": "When a ceremony cannot be reshot, every important moment should have more than one angle: the ceremony marking 80 years of the People's Security forces ran 4 cameras with 6 people. Programs that run for hours need more, such as “Bông Hoa Ánh Thép” with 6 cameras, so there is always a spare angle while one camera changes batteries."
+      },
+      {
+        "q": "Do we need a site survey before the shoot day?",
+        "a": "You should. At the ceremony marking 80 years of the People's Security forces, Bee Z surveyed the site in advance and set the positions of all 4 cameras against the script, so nobody had to move while the ceremony was underway."
+      },
+      {
+        "q": "How does Bee Z work on a live TV broadcast?",
+        "a": "The Bee Z crew works alongside the broadcaster's cameras. The arts program “Kết nối yêu thương” at the Hồ Gươm Theatre was broadcast live on VTV; Bee Z ran 2 cameras and 3 photographers, and no shot could be redone."
+      },
+      {
+        "q": "How soon do we get the film and photos?",
+        "a": "Photos after 48 hours and video after 5–7 days, set out in the contract. The ceremony marking 80 years of the People's Security forces received its full film after 4 days. Same-day photos add VND 1,500,000 per photographer."
+      },
+      {
+        "q": "Does Bee Z work for event organizers?",
+        "a": "Yes. Bee Z was hired by Hòa Quang Event for both the ceremony marking the 72nd anniversary of President Ho Chi Minh's visit to the Hung Kings Temple and the arts program “Kết nối yêu thương”. The crew wears smart black uniforms, or follows the organizer's required dress code exactly."
+      },
+      {
+        "q": "Can you livestream an anniversary ceremony?",
+        "a": "Yes. Livestreaming starts from VND 10,000,000 for 1–2 cameras over 4 hours, streamed to Facebook, YouTube, TikTok, Zoom, Microsoft Teams or your own platform, with your logo, speaker names and a news ticker on screen, and the recording delivered after the session."
+      },
+      {
+        "q": "How is an anniversary ceremony in another province or in Ho Chi Minh City priced?",
+        "a": "Bee Z has a crew in Ho Chi Minh City, so anniversary ceremonies there are priced the same as in Hanoi. In other provinces, venues more than 50 km from Hanoi add VND 200,000, and more than 150 km add VND 500,000, per crew member per day; the ceremony in Phu Tho marking the 72nd anniversary of President Ho Chi Minh's visit to the Hung Kings Temple is one program Bee Z has photographed."
+      },
+      {
+        "q": "What if the ceremony runs over time?",
+        "a": "Overtime is VND 500,000 per hour per crew member. For example, 2 cameras on a VND 10,000,000 session package that runs 1 hour over comes to VND 11,000,000. A one-session package that runs more than 2 hours over is charged at the one-day rate, and a one-day package that runs more than 4 hours over is charged as 2 days."
+      },
+      {
+        "q": "How does payment work when booking anniversary filming?",
+        "a": "A 50% deposit when the contract is signed, and the remaining 50% after sign-off. Ceremonies with 4 or more cameras are quoted separately, and quotes are valid for 30 days from the date of issue."
+      },
+      {
+        "q": "Does Bee Z issue VAT invoices?",
+        "a": "Yes. Prices on this page exclude VAT; tax is added on top at the rate in force when the invoice is issued."
+      },
+      {
+        "q": "What if an outdoor ceremony is postponed because of rain?",
+        "a": "A postponement due to weather or force majeure uses the same free reschedule: at least 5 days' notice, once at most. If the crew is already at the venue, crew time is charged at 50% of the booked package price."
+      },
+      {
+        "q": "Is there a surcharge for ceremonies in the evening, at weekends or on public holidays?",
+        "a": "It depends on the project and the timing. Send Bee Z the date, time and venue, and this will be stated in the quote; quotes are sent the same day."
+      },
+      {
+        "q": "Does Bee Z sign an NDA?",
+        "a": "Yes. Bee Z signs a non-disclosure agreement (NDA) when you request one; just mention it when you ask for a quote."
+      }
+    ]
+  }
+}

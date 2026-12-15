@@ -60,6 +60,10 @@ const SUFFIX = " — Bee Z Production";
 const DU_LIEU_SU_KIEN = JSON.parse(
   fs.readFileSync(path.resolve(process.cwd(), "src/data/trang-su-kien.json"), "utf8"),
 );
+// Bản Anh của 5 trang /su-kien (đợt AK, 15/12/2026): chỉ phần chữ, cùng khoá.
+const DU_LIEU_SU_KIEN_EN = JSON.parse(
+  fs.readFileSync(path.resolve(process.cwd(), "src/data/trang-su-kien-en.json"), "utf8"),
+);
 const SLUG_DICH_VU_SU_KIEN = "quay-phim-chup-anh-su-kien";
 
 /**
@@ -514,12 +518,13 @@ function duLieuCoCauTruc(route) {
     khoi.push({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Trang chủ", item: SITE + "/" },
-        { "@type": "ListItem", position: 2, name: "Dịch vụ", item: SITE + "/service" },
-        { "@type": "ListItem", position: 3, name: "Quay phim & chụp ảnh sự kiện", item: SITE + "/service/quay-phim-chup-anh-su-kien" },
-        { "@type": "ListItem", position: 4, name: route.tenThat, item: url },
-      ],
+      // Nấc đường dẫn theo ngôn ngữ (bản Anh từ đợt AK) — khớp LoaiSuKienPage.tsx.
+      itemListElement: route.vetBanh.map((x, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: x.name,
+        item: SITE + x.path,
+      })),
     });
     if (route.hoiDap?.length) {
       khoi.push({
@@ -1583,50 +1588,75 @@ for (const route of routeBaiAnh) {
 /*
  * TRANG THEO LOẠI SỰ KIỆN (/su-kien/<loai>) — đợt X, 06/12/2026, phiếu M mục S1.
  * Chữ lấy từ src/data/trang-su-kien.json, cùng tệp LoaiSuKienPage.tsx đọc, nên
- * bot thấy đúng chữ khách thấy. Chỉ tiếng Việt (không cặp hreflang). Dự án và
- * bài viết đã xoá thì tự rơi khỏi danh sách link, như trên giao diện.
+ * bot thấy đúng chữ khách thấy. Dự án và bài viết đã xoá thì tự rơi khỏi danh
+ * sách link, như trên giao diện.
+ * Bản Anh /en/su-kien/<loai> từ đợt AK (15/12/2026): chữ ở trang-su-kien-en.json,
+ * dự án lấy chung với bản Việt (trỏ /en/du-an/…), không có bài viết (chỉ tiếng
+ * Việt); hai bản khai cặp hreflang qua `cap`.
  * (DU_LIEU_SU_KIEN đọc ở đầu tệp — trang dịch vụ Sự kiện cũng dùng.)
  */
 const LOAI_SU_KIEN = Object.keys(DU_LIEU_SU_KIEN).filter((k) => !k.startsWith("_"));
 const tenLoai = (t) => `${t.h1}, ${t.dongVang}`;
-const routeSuKien = LOAI_SU_KIEN.map((loai) => {
-  const t = DU_LIEU_SU_KIEN[loai];
-  const duAnViet = (s) => details.find((r) => r.loai === "du-an" && (r.lang ?? "vi") === "vi" && r.path === `/du-an/${s}`);
-  const duAnCua = t.duAn.map(duAnViet).filter(Boolean);
-  const bai = t.baiViet.map((s) => dsBai.find((b) => b.slug === s)).filter(Boolean);
+const dungTrangSuKien = (loai, lang) => {
+  const en = lang === "en";
+  const tien = en ? "/en" : "";
+  const D = en ? DU_LIEU_SU_KIEN_EN : DU_LIEU_SU_KIEN;
+  const N = D._nhan;
+  const goc = DU_LIEU_SU_KIEN[loai]; // ảnh, dự án, bài viết: chung cho hai bản
+  const t = D[loai];
+  const duAnCua1 = (s) => details.find((r) => r.loai === "du-an" && (r.lang ?? "vi") === lang && r.path === `${tien}/du-an/${s}`);
+  const duAnCua = goc.duAn.map(duAnCua1).filter(Boolean);
+  const bai = en ? [] : goc.baiViet.map((s) => dsBai.find((b) => b.slug === s)).filter(Boolean);
+  const duongDv = `${tien}/service/${SLUG_DICH_VU_SU_KIEN}`;
   const docThem = [
     ...bai.map((b) => `<li><a href="/bai-viet/${esc(b.slug)}">${esc(b.tieuDe)}</a></li>`),
-    ...LOAI_SU_KIEN.filter((k) => k !== loai).map(
-      (k) => `<li><a href="/su-kien/${k}">${esc(tenLoai(DU_LIEU_SU_KIEN[k]))}</a></li>`,
+    ...LOAI_SU_KIEN.filter((k) => k !== loai && D[k]).map(
+      (k) => `<li><a href="${tien}/su-kien/${k}">${esc(tenLoai(D[k]))}</a></li>`,
     ),
-    `<li><a href="/service/quay-phim-chup-anh-su-kien">Quay phim &amp; chụp ảnh sự kiện</a></li>`,
+    `<li><a href="${duongDv}">${esc(N.tenDichVu)}</a></li>`,
   ].join("");
+  const duong = `${tien}/su-kien/${loai}`;
   return {
-    path: `/su-kien/${loai}`,
+    path: duong,
     title: t.tieuDeSeo,
     khongThemDuoi: true,
     description: t.moTaSeo,
-    image: duAnViet(t.anhDuAn)?.image,
+    image: (duAnCua1(goc.anhDuAn) ?? details.find((r) => r.loai === "du-an" && r.path === `/du-an/${goc.anhDuAn}`))?.image,
     loai: "su-kien",
     tenThat: t.h1,
+    vetBanh: [
+      { name: en ? "Home" : "Trang chủ", path: en ? "/en" : "/" },
+      { name: en ? "Services" : "Dịch vụ", path: `${tien}/service` },
+      { name: N.tenDichVu, path: duongDv },
+      { name: t.h1, path: duong },
+    ],
     hoiDap: t.hoiDap.map((x) => ({ question: x.q, answer: x.a })),
-    nhomDuAn: [{ nhan: "Dự án Bee Z đã làm", ds: duAnCua.map((r) => ({ path: r.path, title: r.tenThat ?? r.title })) }],
+    nhomDuAn: [{ nhan: N.duAnDaLam, ds: duAnCua.map((r) => ({ path: r.path, title: r.tenThat ?? r.title })) }],
+    ...(en ? { lang: "en" } : {}),
+    // Cặp hreflang chỉ khi có bản Anh — không khai cặp trỏ sang trang 404.
+    ...(DU_LIEU_SU_KIEN_EN[loai] ? { cap: { vi: `/su-kien/${loai}`, en: `/en/su-kien/${loai}` } } : {}),
     noiDungDayDu:
       khoiTrang({
         h1: tenLoai(t),
         // Câu số liệu chung (đợt AJ, B1) — trên trang nằm dưới tiêu đề "Dự án Bee Z đã làm".
-        doan: [t.moDau, DU_LIEU_SU_KIEN._uyTin],
+        doan: [t.moDau, en ? DU_LIEU_SU_KIEN._uyTinEn : DU_LIEU_SU_KIEN._uyTin],
         muc: [
-          { h: "Giá tham khảo", p: [...t.gia.dong.map((d) => `${d.ten}: ${d.gia}.`), t.gia.ghiChu].join("\n\n") },
+          { h: N.giaThamKhao, p: [...t.gia.dong.map((d) => `${d.ten}: ${d.gia}.`), t.gia.ghiChu].join("\n\n") },
           ...t.muc.map((m) => ({ h: m.h, p: [...(m.p ?? []), ...(m.y ?? []).map((y) => `${y.t} ${y.d}`)].join("\n\n") })),
         ],
         hoiDap: t.hoiDap,
-        lang: "vi",
-      }) + `<nav aria-label="Đọc thêm"><h2>Đọc thêm</h2><ul>${docThem}</ul></nav>`,
+        lang,
+      }) + `<nav aria-label="${esc(N.docThem)}"><h2>${esc(N.docThem)}</h2><ul>${docThem}</ul></nav>`,
   };
-});
+};
+const routeSuKien = LOAI_SU_KIEN.map((loai) => dungTrangSuKien(loai, "vi"));
+// Loại nào chưa có bản dịch thì không dựng /en (giao diện cũng trả 404 cho loại đó).
+const routeSuKienEn = LOAI_SU_KIEN.filter((loai) => DU_LIEU_SU_KIEN_EN[loai]).map((loai) => dungTrangSuKien(loai, "en"));
 for (const route of routeSuKien) {
   console.log(`✓ dist${route.path}/index.html — "${renderPage(route, dsDichVu, dsDuAn)}"`);
+}
+for (const route of routeSuKienEn) {
+  console.log(`✓ dist${route.path}/index.html — "${renderPage(route, dsDichVuEn, dsDuAnEn)}"`);
 }
 
 /*
@@ -1788,7 +1818,7 @@ try {
   warnings++;
 }
 
-console.log(`\nĐã sinh ${ROUTES.length + ROUTES_EN.length + 1 + routeBaiViet.length + routeBaiAnh.length + routeSuKien.length + 1 + details.length} trang có thẻ mô tả riêng.`);
+console.log(`\nĐã sinh ${ROUTES.length + ROUTES_EN.length + 1 + routeBaiViet.length + routeBaiAnh.length + routeSuKien.length + routeSuKienEn.length + 1 + details.length} trang có thẻ mô tả riêng.`);
 if (warnings > 0) {
   // Dòng này KHÔNG được đoán nguyên nhân. Trước đây nó khẳng định luôn "mẫu HTML
   // đã đổi", mà giờ cảnh báo còn đến từ chỗ khác (API chạy cũ hơn) — đoán sai

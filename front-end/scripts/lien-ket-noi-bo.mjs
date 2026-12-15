@@ -54,10 +54,13 @@ const SLUG_DICH_VU_CUOI = "quay-phim-chup-anh-cuoi";
  * (ServicePage.tsx). Đọc cùng tệp dữ liệu với giao diện để link bot thấy khớp.
  */
 const SLUG_DICH_VU_SU_KIEN = "quay-phim-chup-anh-su-kien";
-const TRANG_SU_KIEN = JSON.parse(
-  fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/data/trang-su-kien.json"), "utf8"),
-);
-const LOAI_SU_KIEN = Object.keys(TRANG_SU_KIEN).filter((k) => !k.startsWith("_"));
+const docDuLieu = (ten) =>
+  JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/data/" + ten), "utf8"));
+// Bản Anh (đợt AK, 15/12/2026): chỉ phần chữ, cùng khoá với tệp Việt.
+const TRANG_SU_KIEN = { vi: docDuLieu("trang-su-kien.json"), en: docDuLieu("trang-su-kien-en.json") };
+const LOAI_SU_KIEN = Object.keys(TRANG_SU_KIEN.vi).filter((k) => !k.startsWith("_"));
+/** Các loại có trang ở ngôn ngữ này (bản Anh thiếu loại nào thì bỏ loại đó — trang /en đó là 404). */
+const loaiCo = (lang) => LOAI_SU_KIEN.filter((k) => TRANG_SU_KIEN[lang][k]);
 
 const CHU = {
   vi: {
@@ -76,6 +79,7 @@ const CHU = {
     baiViet: "Bài viết",
     nhanBaiLienQuan: "Bài viết liên quan",
     giaCuoi: "Xem bảng giá cưới",
+    nhanTheoLoai: "Theo loại sự kiện",
   },
   en: {
     tien: "/en",
@@ -94,6 +98,7 @@ const CHU = {
     baiViet: "Blog",
     nhanBaiLienQuan: "Related articles",
     giaCuoi: "See wedding prices",
+    nhanTheoLoai: "By event type",
   },
 };
 
@@ -133,14 +138,17 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
       chinh.map((x) => `<li>${x}</li>`).join("") +
       `</ul></nav>`,
   );
-  // Bốn trang loại sự kiện ở chân trang bản Việt (đợt AH, 13/12/2026) — khớp khối
-  // "Quay chụp sự kiện" trong Footer.tsx. Trang dịch vụ Sự kiện có thêm danh sách
-  // đầy đủ tên + dòng vàng ở dưới (khối "Theo loại sự kiện"), không lặp ở đây.
-  if (lang === "vi" && !(loai === "dich-vu" && duongDanHienTai === "/service/" + SLUG_DICH_VU_SU_KIEN)) {
-    const ds = LOAI_SU_KIEN.filter((k) => duongDanHienTai !== "/su-kien/" + k)
-      .map((k) => `<li>${a("/su-kien/" + k, TRANG_SU_KIEN[k].ten)}</li>`)
+  // Các trang loại sự kiện ở chân trang (đợt AH, 13/12/2026; bản Anh từ đợt AK,
+  // 15/12/2026) — khớp khối "Quay chụp sự kiện" trong Footer.tsx. Trang dịch vụ
+  // Sự kiện có thêm danh sách đầy đủ tên + dòng vàng ở dưới (khối "Theo loại sự
+  // kiện"), không lặp ở đây.
+  if (!(loai === "dich-vu" && duongDanHienTai === C.tien + "/service/" + SLUG_DICH_VU_SU_KIEN)) {
+    const nhan = esc(TRANG_SU_KIEN[lang]._nhan.chanTrang);
+    const ds = loaiCo(lang)
+      .filter((k) => duongDanHienTai !== C.tien + "/su-kien/" + k)
+      .map((k) => `<li>${a(C.tien + "/su-kien/" + k, TRANG_SU_KIEN[lang][k].ten)}</li>`)
       .join("");
-    phan.push(`<nav aria-label="Quay chụp sự kiện"><h2>Quay chụp sự kiện</h2><ul>${ds}</ul></nav>`);
+    phan.push(`<nav aria-label="${nhan}"><h2>${nhan}</h2><ul>${ds}</ul></nav>`);
   }
 
   // Sáu trang dịch vụ — có mặt ở mọi trang, đúng như một thanh menu thật.
@@ -181,9 +189,12 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
     if (duongDanHienTai === C.tien + "/service/" + SLUG_DICH_VU_CUOI) {
       phan.push(`<p>${a(C.tien + "/bang-gia-psc/", C.giaCuoi)}</p>`);
     }
-    if (lang === "vi" && duongDanHienTai === "/service/" + SLUG_DICH_VU_SU_KIEN) {
-      const ds = LOAI_SU_KIEN.map((k) => `<li>${a("/su-kien/" + k, TRANG_SU_KIEN[k].h1 + ", " + TRANG_SU_KIEN[k].dongVang)}</li>`).join("");
-      phan.push(`<nav aria-label="Theo loại sự kiện"><h2>Theo loại sự kiện</h2><ul>${ds}</ul></nav>`);
+    if (duongDanHienTai === C.tien + "/service/" + SLUG_DICH_VU_SU_KIEN) {
+      const T = TRANG_SU_KIEN[lang];
+      const ds = loaiCo(lang)
+        .map((k) => `<li>${a(C.tien + "/su-kien/" + k, T[k].h1 + ", " + T[k].dongVang)}</li>`)
+        .join("");
+      phan.push(`<nav aria-label="${C.nhanTheoLoai}"><h2>${C.nhanTheoLoai}</h2><ul>${ds}</ul></nav>`);
     }
   }
 

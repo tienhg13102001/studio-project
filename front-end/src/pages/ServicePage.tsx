@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
   LOAI_SU_KIEN,
+  NHAN_SU_KIEN,
   SLUG_DICH_VU_SU_KIEN,
-  TRANG_SU_KIEN,
   UY_TIN_SU_KIEN,
   UY_TIN_SU_KIEN_EN,
+  trangSuKienTheo,
 } from "#lib/trangSuKien";
 import {
   ArrowLeftIcon,
@@ -505,21 +506,24 @@ const ServicePage: React.FC = () => {
               mảng cưới có link sang /bang-gia-psc/ (bản Anh /en/bang-gia-psc/, đợt U).
               Thẻ <a> thường vì đó là web tĩnh ngoài React. Khối link cho bot trong
               scripts/prerender-meta.mjs có đúng link này — sửa một chỗ thì sửa cả hai. */}
-          {/* Mảng sự kiện: lối sang trang riêng từng loại (đợt X, 06/12/2026). Chỉ
-              bản Việt — các trang đó chưa có tiếng Anh. Khối link cho bot trong
-              scripts/lien-ket-noi-bo.mjs có đúng các link này. */}
-          {service.slug === SLUG_DICH_VU_SU_KIEN && lang === "vi" && (
+          {/* Mảng sự kiện: lối sang trang riêng từng loại (đợt X, 06/12/2026; bản Anh
+              trỏ sang /en/su-kien/<loai> từ đợt AK, 15/12/2026). Khối link cho bot
+              trong scripts/lien-ket-noi-bo.mjs có đúng các link này. */}
+          {service.slug === SLUG_DICH_VU_SU_KIEN && (
             <p className={`text-muted-foreground mt-2 flex flex-wrap items-center justify-center gap-x-4 text-sm ${reveal("delay-500")}`}>
-              <span>Xem riêng:</span>
-              {LOAI_SU_KIEN.map((k) => (
-                <Link
-                  key={k}
-                  to={`/su-kien/${k}`}
-                  className="hover:text-primary inline-flex min-h-11 items-center underline underline-offset-4 transition-colors"
-                >
-                  {TRANG_SU_KIEN[k].ten}
-                </Link>
-              ))}
+              <span>{NHAN_SU_KIEN[lang].xemRieng}</span>
+              {LOAI_SU_KIEN.map((k) => {
+                const tr = trangSuKienTheo(k, lang);
+                return tr ? (
+                  <Link
+                    key={k}
+                    to={dd(`/su-kien/${k}`)}
+                    className="hover:text-primary inline-flex min-h-11 items-center underline underline-offset-4 transition-colors"
+                  >
+                    {tr.ten}
+                  </Link>
+                ) : null;
+              })}
             </p>
           )}
           {service.slug === SLUG_DICH_VU_CUOI && (

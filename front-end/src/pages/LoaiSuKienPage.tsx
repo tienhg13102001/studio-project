@@ -6,18 +6,20 @@ import Seo from "#components/Seo";
 import { Button } from "#components/ui/button";
 import CTASection from "#components/organisms/CTASection";
 import NotFoundPage from "./NotFoundPage";
-import { useTranslation } from "#i18n";
+import { useLanguage, useTranslation } from "#i18n";
 import { useProjects } from "#hooks/useProjects";
 import { useBaiViet } from "#hooks/useBaiViet";
 import { resolveAssetUrl, srcSetAnh } from "#lib/api";
 import { localized } from "#lib/localized";
-import { giuLienCum, phuDeLapTen } from "#lib/hienThiChu";
+import { doanGia, giuLienCum, phuDeLapTen } from "#lib/hienThiChu";
 import { breadcrumbSchema, faqSchema, serviceSchema } from "#lib/structuredData";
 import {
   LOAI_SU_KIEN,
+  NHAN_SU_KIEN,
   SLUG_DICH_VU_SU_KIEN as SLUG_DICH_VU,
-  TRANG_SU_KIEN as TRANG,
   UY_TIN_SU_KIEN,
+  UY_TIN_SU_KIEN_EN,
+  trangSuKienTheo,
 } from "#lib/trangSuKien";
 
 /**
@@ -34,16 +36,19 @@ import {
  * API để tồn tại (chữ có sẵn trong mã), nên API hỏng chỉ làm thiếu lưới dự án và
  * khối bài viết, không bao giờ biến trang thành "không tìm thấy".
  *
- * CHỈ TIẾNG VIỆT, như bài viết (xem CHI_TIENG_VIET trong i18n/duongDan.ts).
+ * Hai ngôn ngữ từ đợt AK (15/12/2026): /en/su-kien/<loai> dùng chữ trong
+ * src/data/trang-su-kien-en.json, ảnh và dự án lấy chung với bản Việt. Bài viết
+ * chỉ có tiếng Việt nên bản Anh không hiện khối bài viết, chỉ các loại sự kiện khác.
  */
-const TEN_DICH_VU = "Quay phim & chụp ảnh sự kiện";
 
 const LoaiSuKienPage = () => {
   const { loai = "" } = useParams<{ loai: string }>();
-  const trang = LOAI_SU_KIEN.includes(loai) ? TRANG[loai] : undefined;
+  const { lang, dd } = useLanguage();
+  const trang = trangSuKienTheo(loai, lang);
+  const nhan = NHAN_SU_KIEN[lang];
   const t = useTranslation();
   const navigate = useNavigate();
-  const { raw } = useProjects("vi");
+  const { raw } = useProjects(lang);
   const { data: dsBai } = useBaiViet();
   const [moHoi, setMoHoi] = useState<number | null>(0);
 
@@ -60,10 +65,16 @@ const LoaiSuKienPage = () => {
     const p = tatCaDuAn.find((x) => x.slug === trang.anhDuAn);
     return p ? resolveAssetUrl(p.thumbnailImage) : undefined;
   })();
-  const bai = trang.baiViet
-    .map((s) => (dsBai ?? []).find((b) => b.slug === s))
-    .filter((b): b is NonNullable<typeof b> => !!b);
-  const loaiKhac = LOAI_SU_KIEN.filter((k) => k !== loai);
+  // Bài viết chỉ có tiếng Việt: bản Anh không gắn link sang bài Việt.
+  const bai =
+    lang === "vi"
+      ? trang.baiViet
+          .map((s) => (dsBai ?? []).find((b) => b.slug === s))
+          .filter((b): b is NonNullable<typeof b> => !!b)
+      : [];
+  const loaiKhac = LOAI_SU_KIEN.filter((k) => k !== loai)
+    .map((k) => ({ k, tr: trangSuKienTheo(k, lang) }))
+    .filter((x): x is { k: string; tr: NonNullable<typeof x.tr> } => !!x.tr);
   const faqLd = faqSchema(trang.hoiDap.map((x) => ({ question: x.q, answer: x.a })));
 
   return (
@@ -75,12 +86,12 @@ const LoaiSuKienPage = () => {
         path={duong}
         image={anhNen}
         jsonLd={[
-          serviceSchema({ name: trang.h1, description: trang.moTaSeo, path: duong, image: anhNen }),
+          serviceSchema({ name: trang.h1, description: trang.moTaSeo, path: dd(duong), image: anhNen }),
           breadcrumbSchema([
-            { name: t.nav.home, path: "/" },
-            { name: t.nav.services, path: "/service" },
-            { name: TEN_DICH_VU, path: `/service/${SLUG_DICH_VU}` },
-            { name: trang.h1, path: duong },
+            { name: t.nav.home, path: dd("/") },
+            { name: t.nav.services, path: dd("/service") },
+            { name: nhan.tenDichVu, path: dd(`/service/${SLUG_DICH_VU}`) },
+            { name: trang.h1, path: dd(duong) },
           ]),
           ...(faqLd ? [faqLd] : []),
         ]}
@@ -109,11 +120,11 @@ const LoaiSuKienPage = () => {
           {/* Đường lên trang mảng cha: người vào thẳng từ Google còn lối sang các
               loại sự kiện khác và trang dịch vụ đầy đủ. */}
           <Link
-            to={`/service/${SLUG_DICH_VU}`}
+            to={dd(`/service/${SLUG_DICH_VU}`)}
             className="text-foreground/85 hover:text-primary -my-3 mb-3 inline-flex min-h-11 items-center gap-1.5 py-3 text-sm transition-colors"
           >
             <ArrowLeftIcon size={14} />
-            {TEN_DICH_VU}
+            {nhan.tenDichVu}
           </Link>
           <h1 className="text-foreground text-4xl font-bold tracking-tight text-balance md:text-6xl">
             {giuLienCum(trang.h1)}
@@ -129,7 +140,7 @@ const LoaiSuKienPage = () => {
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Button
-              onClick={() => navigate("/contact")}
+              onClick={() => navigate(dd("/contact"))}
               className="bg-primary text-primary-foreground hover:bg-primary/90 h-auto min-h-11 gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
             >
               <RocketLaunchIcon size={18} weight="fill" />
@@ -159,17 +170,17 @@ const LoaiSuKienPage = () => {
       {/* ── Giá tham khảo ── */}
       <section className="mx-auto max-w-3xl px-6 py-10">
         <Reveal>
-          <h2 className="text-foreground mb-6 text-2xl font-bold text-balance md:text-3xl">Giá tham khảo</h2>
+          <h2 className="text-foreground mb-6 text-2xl font-bold text-balance md:text-3xl">{nhan.giaThamKhao}</h2>
           <dl className="border-border bg-card divide-border divide-y rounded-2xl border">
             {trang.gia.dong.map((d) => (
               <div key={d.ten} className="grid gap-1 px-5 py-3.5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] sm:gap-6">
                 <dt className="text-muted-foreground text-sm">{d.ten}</dt>
-                <dd className="text-foreground text-[15px] font-semibold tabular-nums sm:text-sm">
-                  {/* Chỉ xuống dòng ở dấu "·": "14.000.000đ | một ngày" đọc thành hai giá (AC2-01). */}
+                <dd className="text-foreground text-[15px] font-semibold text-pretty tabular-nums sm:text-sm">
+                  {/* Xuống dòng ở dấu "·"; đoạn dài mới được xuống dòng bên trong (xem doanGia). */}
                   {d.gia.split(" · ").map((g, i) => (
                     <Fragment key={i}>
                       {i > 0 && " · "}
-                      <span className="whitespace-nowrap">{g}</span>
+                      {doanGia(g)}
                     </Fragment>
                   ))}
                 </dd>
@@ -205,9 +216,9 @@ const LoaiSuKienPage = () => {
       {duAn.length > 0 && (
         <section id="du-an" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
           <Reveal>
-            <h2 className="text-foreground mb-3 text-center text-2xl font-bold text-balance md:text-3xl">Dự án Bee Z đã làm</h2>
+            <h2 className="text-foreground mb-3 text-center text-2xl font-bold text-balance md:text-3xl">{nhan.duAnDaLam}</h2>
             <p className="text-muted-foreground mx-auto mb-10 max-w-160 text-center text-base leading-relaxed text-pretty">
-              {UY_TIN_SU_KIEN}
+              {lang === "en" ? UY_TIN_SU_KIEN_EN : UY_TIN_SU_KIEN}
             </p>
           </Reveal>
           <div className="flex flex-wrap justify-center gap-4">
@@ -218,7 +229,7 @@ const LoaiSuKienPage = () => {
                 className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-5rem)/6)]"
               >
                 <Link
-                  to={`/du-an/${p.slug}`}
+                  to={dd(`/du-an/${p.slug}`)}
                   className="group border-border bg-muted relative block aspect-9/16 w-full overflow-hidden rounded-2xl border"
                 >
                   <img
@@ -233,8 +244,8 @@ const LoaiSuKienPage = () => {
                   <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/15 to-transparent" />
                   <div className="absolute right-0 bottom-0 left-0 p-3">
                     <p className="line-clamp-2 text-sm font-semibold text-white">{p.title.trim()}</p>
-                    {!phuDeLapTen(p.title, localized(p.subtitle, "vi")) && (
-                      <p className="line-clamp-1 text-xs text-white/70">{localized(p.subtitle, "vi")}</p>
+                    {!phuDeLapTen(p.title, localized(p.subtitle, lang)) && (
+                      <p className="line-clamp-1 text-xs text-white/70">{localized(p.subtitle, lang)}</p>
                     )}
                   </div>
                 </Link>
@@ -280,7 +291,7 @@ const LoaiSuKienPage = () => {
       {(bai.length > 0 || loaiKhac.length > 0) && (
         <section className="mx-auto max-w-5xl px-6 py-12">
           <Reveal>
-            <h2 className="text-foreground mb-8 text-2xl font-bold text-balance md:text-3xl">Đọc thêm</h2>
+            <h2 className="text-foreground mb-8 text-2xl font-bold text-balance md:text-3xl">{nhan.docThem}</h2>
           </Reveal>
           <div className="grid gap-4 md:grid-cols-2">
             {bai.map((b, i) => (
@@ -289,7 +300,7 @@ const LoaiSuKienPage = () => {
                   to={`/bai-viet/${b.slug}`}
                   className="group border-border bg-card hover:border-primary/50 flex h-full flex-col gap-2 rounded-2xl border p-6 transition-colors"
                 >
-                  <span className="text-muted-foreground text-xs tracking-wide">Bài viết</span>
+                  <span className="text-muted-foreground text-xs tracking-wide">{nhan.baiViet}</span>
                   <h3 className="text-foreground group-hover:text-primary text-base leading-snug font-semibold text-balance transition-colors">
                     {b.tieuDe}
                   </h3>
@@ -297,15 +308,15 @@ const LoaiSuKienPage = () => {
                 </Link>
               </Reveal>
             ))}
-            {loaiKhac.map((k, i) => (
+            {loaiKhac.map(({ k, tr }, i) => (
               <Reveal key={k} delay={(bai.length + i) * 60} className="h-full">
                 <Link
-                  to={`/su-kien/${k}`}
+                  to={dd(`/su-kien/${k}`)}
                   className="group border-border bg-card hover:border-primary/50 flex h-full flex-col gap-2 rounded-2xl border p-6 transition-colors"
                 >
-                  <span className="text-muted-foreground text-xs tracking-wide">Loại sự kiện khác</span>
+                  <span className="text-muted-foreground text-xs tracking-wide">{nhan.loaiKhac}</span>
                   <h3 className="text-foreground group-hover:text-primary inline-flex items-center gap-2 text-base leading-snug font-semibold text-balance transition-colors">
-                    {TRANG[k].h1}, {TRANG[k].dongVang}
+                    {tr.h1}, {tr.dongVang}
                     <ArrowRightIcon size={14} className="shrink-0" />
                   </h3>
                 </Link>

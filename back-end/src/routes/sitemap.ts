@@ -41,7 +41,17 @@ const TINH_CO_BAN_ANH = new Set([
   "/", "/service", "/portfolio", "/team", "/contact", "/chinh-sach-bao-mat",
   // Bảng giá cưới: bản Anh dựng lúc build (scripts/dien-chu-bang-gia-psc.mjs), đợt U 03/12/2026.
   "/bang-gia-psc/", "/bang-gia-psc/bao-gia.html",
+  // Trang theo loại sự kiện: bản Anh /en/su-kien/<loai> từ đợt AK (15/12/2026).
+  "/su-kien/hoi-nghi", "/su-kien/concert", "/su-kien/ra-mat-san-pham", "/su-kien/livestream", "/su-kien/le-ky-niem",
 ]);
+
+/**
+ * Ngày sửa chữ gần nhất của 5 trang /su-kien (lastmod trong sitemap, đợt AK).
+ * Chữ nằm trong front-end/src/data/trang-su-kien.json (+ -en.json) mà back-end
+ * không đọc được (hai bản Docker dựng riêng), nên ghi tay: SỬA CHỮ TRANG NÀO
+ * Ở ĐÓ THÌ ĐỔI NGÀY NÀY. Ngày sai còn hại hơn không có ngày — Google thôi tin lastmod.
+ */
+const NGAY_SUA_TRANG_SU_KIEN = "2026-12-15";
 
 /**
  * Nhân đôi một mục thành hai bản Việt + Anh, cả hai mang cùng cặp `cap`.
@@ -76,14 +86,15 @@ const STATIC: Entry[] = [
   { loc: "/bang-gia-psc/bao-gia.html", changefreq: "monthly", priority: "0.5" },
   { loc: "/contact", changefreq: "monthly", priority: "0.7" },
   { loc: "/chinh-sach-bao-mat", changefreq: "yearly", priority: "0.3" },
-  // Trang theo loại sự kiện (đợt X, 06/12/2026): chỉ tiếng Việt nên không vào
-  // TINH_CO_BAN_ANH. Danh sách PHẢI KHỚP khoá trong front-end/src/data/trang-su-kien.json
-  // (back-end không đọc được tệp của front-end) và map $la_trang_spa trong nginx.conf.
-  { loc: "/su-kien/hoi-nghi", changefreq: "monthly", priority: "0.8" },
-  { loc: "/su-kien/concert", changefreq: "monthly", priority: "0.8" },
-  { loc: "/su-kien/ra-mat-san-pham", changefreq: "monthly", priority: "0.8" },
-  { loc: "/su-kien/livestream", changefreq: "monthly", priority: "0.8" },
-  { loc: "/su-kien/le-ky-niem", changefreq: "monthly", priority: "0.8" },
+  // Trang theo loại sự kiện (đợt X, 06/12/2026; bản Anh + lastmod từ đợt AK,
+  // 15/12/2026 — có trong TINH_CO_BAN_ANH ở trên). Danh sách PHẢI KHỚP khoá trong
+  // front-end/src/data/trang-su-kien.json (back-end không đọc được tệp của front-end)
+  // và map $la_trang_spa trong nginx.conf.
+  { loc: "/su-kien/hoi-nghi", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
+  { loc: "/su-kien/concert", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
+  { loc: "/su-kien/ra-mat-san-pham", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
+  { loc: "/su-kien/livestream", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
+  { loc: "/su-kien/le-ky-niem", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
   // Trang Về Bee Z (đợt Y, 06/12/2026), chỉ tiếng Việt.
   { loc: "/ve-bee-z", changefreq: "monthly", priority: "0.7" },
 ];

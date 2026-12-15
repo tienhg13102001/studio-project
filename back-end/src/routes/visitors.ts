@@ -120,7 +120,8 @@ export function parsePath(raw?: unknown): string | null {
   if (/^\/(en\/)?du-an\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
   if (/^\/bai-viet\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
   if (/^\/en\/articles\/[a-z0-9][a-z0-9-]{0,80}$/.test(p)) return p;
-  if (/^\/su-kien\/[a-z0-9][a-z0-9-]{0,40}$/.test(p)) return p;
+  // Bản Anh /en/su-kien/<loai> từ đợt AK (15/12/2026).
+  if (/^\/(en\/)?su-kien\/[a-z0-9][a-z0-9-]{0,40}$/.test(p)) return p;
 
   // Còn lại chủ yếu là đường gõ sai (trang 404).
   return "khac";

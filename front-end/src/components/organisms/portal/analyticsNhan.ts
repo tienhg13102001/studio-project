@@ -114,9 +114,11 @@ export function nhanDuongDan(key: string): string {
   for (const [dau, nhan] of tienTo) {
     if (key.startsWith(dau)) return `${nhan} · ${chu(key.slice(dau.length))}`;
   }
-  if (key.startsWith("/su-kien/")) {
-    const loai = key.slice(9);
-    return `Trang sự kiện · ${TRANG_SU_KIEN[loai]?.ten ?? chu(loai)}`;
+  // Trang theo loại sự kiện; bản Anh /en/su-kien/<loai> từ đợt AK (15/12/2026).
+  const suKien = /^\/(en\/)?su-kien\/(.+)$/.exec(key);
+  if (suKien) {
+    const loai = suKien[2];
+    return `Trang sự kiện${suKien[1] ? " (tiếng Anh)" : ""} · ${TRANG_SU_KIEN[loai]?.ten ?? chu(loai)}`;
   }
   return key;
 }

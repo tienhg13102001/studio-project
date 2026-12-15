@@ -75,8 +75,9 @@ export const router = createBrowserRouter([
       // /en/bai-viet… về đây).
       { path: "bai-viet", element: withSuspense(BaiVietListPage) },
       { path: "bai-viet/:slug", element: withSuspense(BaiVietPage) },
-      // Trang theo loại sự kiện (đợt X, 06/12/2026) — cũng chỉ tiếng Việt. Loại
-      // nào có trang do src/data/trang-su-kien.json quyết; loại lạ ra trang 404.
+      // Trang theo loại sự kiện (đợt X, 06/12/2026). Loại nào có trang do
+      // src/data/trang-su-kien.json quyết; loại lạ ra trang 404. Có bản Anh từ
+      // đợt AK (15/12/2026), gắn riêng dưới "/en" bên dưới.
       { path: "su-kien/:loai", element: withSuspense(LoaiSuKienPage) },
       // Trang Về Bee Z (đợt Y, 06/12/2026) — chỉ tiếng Việt.
       { path: "ve-bee-z", element: withSuspense(VeBeeZPage) },
@@ -94,6 +95,9 @@ export const router = createBrowserRouter([
       // 07/12/2026). Đường riêng "articles" để không đụng luật nginx chuyển
       // /en/bai-viet… về bản Việt.
       { path: "articles/:slug", element: withSuspense(BaiVietPage) },
+      // Bản Anh của trang theo loại sự kiện (đợt AK, 15/12/2026): giữ slug Việt
+      // như /en/service, /en/du-an. Chữ ở src/data/trang-su-kien-en.json.
+      { path: "su-kien/:loai", element: withSuspense(LoaiSuKienPage) },
       { path: "*", element: withSuspense(NotFoundPage) },
     ],
   },

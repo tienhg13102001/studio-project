@@ -15,8 +15,10 @@
  */
 import type { Lang } from "./LanguageContext";
 
-// su-kien: trang theo loại sự kiện (đợt X), ve-bee-z: trang Về Bee Z (đợt Y) — 06/12/2026, chỉ có tiếng Việt như bài viết.
-const CHI_TIENG_VIET = /^\/(bai-viet|portal|su-kien|ve-bee-z)(\/|$|\?|#)/;
+// ve-bee-z: trang Về Bee Z (đợt Y, 06/12/2026), chỉ có tiếng Việt như bài viết.
+// Trang theo loại sự kiện /su-kien/<loai> có bản Anh từ đợt AK (15/12/2026):
+// /en/su-kien/<loai>, giữ slug Việt như /en/service và /en/du-an.
+const CHI_TIENG_VIET = /^\/(bai-viet|portal|ve-bee-z)(\/|$|\?|#)/;
 
 // Bài viết CHỈ có tiếng Anh (đợt AC, 07/12/2026): không có bản Việt tương ứng.
 const CHI_TIENG_ANH = /^\/en\/articles(\/|$|\?|#)/;

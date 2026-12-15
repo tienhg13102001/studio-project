@@ -31,6 +31,24 @@ export function giuLienCum(chu: string): ReactNode {
   return phan.map((p, i) => (i % 2 === 1 ? createElement("span", { key: i, className: "whitespace-nowrap" }, p) : p));
 }
 
+/**
+ * Một đoạn giá trong bảng "Giá tham khảo" (phần giữa hai dấu "·").
+ *
+ * Đoạn NGẮN giữ nguyên một dòng (mục AC2-01: "14.000.000đ | một ngày" bẻ đôi đọc
+ * thành hai giá). Đoạn DÀI thì không ép được: bản tiếng Anh (đợt AK, 15/12/2026)
+ * có đoạn tới 50 ký tự, ép một dòng thì lòi khỏi thẻ ở điện thoại 360–390px (đo
+ * được tới 133px). Nên đoạn dài được xuống dòng, chỉ giữ số tiền dính với chữ đứng
+ * ngay sau nó ("VND 2,500,000 for", "1.500.000đ mỗi") — không dòng nào kết thúc
+ * bằng một con số trơ trọi. 30 ký tự vừa một dòng ở 360px (đo 15/12/2026).
+ * Chữ máy đọc (textContent) không đổi, khớp bản dựng sẵn cho bot.
+ */
+const DOAN_GIA_NGAN = 30;
+const RE_TIEN = /((?:VND )?\d[\d.,]*\d(?:đ)?(?: \S+)?)/u;
+export function doanGia(g: string): ReactNode {
+  if (g.length <= DOAN_GIA_NGAN) return createElement("span", { className: "whitespace-nowrap" }, g);
+  return g.split(RE_TIEN).map((p, i) => (i % 2 === 1 ? createElement("span", { key: i, className: "whitespace-nowrap" }, p) : p));
+}
+
 const chuan = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
 
 /**
