@@ -37,8 +37,9 @@ import {
  * khối bài viết, không bao giờ biến trang thành "không tìm thấy".
  *
  * Hai ngôn ngữ từ đợt AK (15/12/2026): /en/su-kien/<loai> dùng chữ trong
- * src/data/trang-su-kien-en.json, ảnh và dự án lấy chung với bản Việt. Bài viết
- * chỉ có tiếng Việt nên bản Anh không hiện khối bài viết, chỉ các loại sự kiện khác.
+ * src/data/trang-su-kien-en.json, ảnh và dự án lấy chung với bản Việt. Từ đợt AL
+ * (23/12/2026) bản Anh hiện bài CHỈ tiếng Anh (/en/articles/<slug>) theo khoá
+ * `baiViet` của tệp Anh: khách ChatGPT đọc trang tiếng Anh là chính.
  */
 
 const LoaiSuKienPage = () => {
@@ -49,7 +50,7 @@ const LoaiSuKienPage = () => {
   const t = useTranslation();
   const navigate = useNavigate();
   const { raw } = useProjects(lang);
-  const { data: dsBai } = useBaiViet();
+  const { data: dsBai } = useBaiViet(false, lang);
   const [moHoi, setMoHoi] = useState<number | null>(0);
 
   if (!trang) return <NotFoundPage />;
@@ -65,13 +66,12 @@ const LoaiSuKienPage = () => {
     const p = tatCaDuAn.find((x) => x.slug === trang.anhDuAn);
     return p ? resolveAssetUrl(p.thumbnailImage) : undefined;
   })();
-  // Bài viết chỉ có tiếng Việt: bản Anh không gắn link sang bài Việt.
-  const bai =
-    lang === "vi"
-      ? trang.baiViet
-          .map((s) => (dsBai ?? []).find((b) => b.slug === s))
-          .filter((b): b is NonNullable<typeof b> => !!b)
-      : [];
+  // Bản Anh đọc bài tiếng Anh (useBaiViet theo `lang`), không bao giờ gắn link sang bài Việt.
+  // Bài chưa đăng hoặc đã xoá thì tự rơi khỏi danh sách.
+  const bai = trang.baiViet
+    .map((s) => (dsBai ?? []).find((b) => b.slug === s))
+    .filter((b): b is NonNullable<typeof b> => !!b);
+  const duongBai = (slug: string) => (lang === "en" ? `/en/articles/${slug}` : `/bai-viet/${slug}`);
   const loaiKhac = LOAI_SU_KIEN.filter((k) => k !== loai)
     .map((k) => ({ k, tr: trangSuKienTheo(k, lang) }))
     .filter((x): x is { k: string; tr: NonNullable<typeof x.tr> } => !!x.tr);
@@ -297,7 +297,7 @@ const LoaiSuKienPage = () => {
             {bai.map((b, i) => (
               <Reveal key={b.id} delay={i * 60} className="h-full">
                 <Link
-                  to={`/bai-viet/${b.slug}`}
+                  to={duongBai(b.slug)}
                   className="group border-border bg-card hover:border-primary/50 flex h-full flex-col gap-2 rounded-2xl border p-6 transition-colors"
                 >
                   <span className="text-muted-foreground text-xs tracking-wide">{nhan.baiViet}</span>

@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Bản tiếng Anh của trang-su-kien.json (đợt AK, 15/12/2026), chỉ gồm phần chữ; ảnh, dự án, bài viết lấy từ tệp tiếng Việt. Sửa câu/giá ở tệp Việt thì sửa cả ở đây, giữ đúng số mục và thứ tự. Khoá _nhan: nhãn cố định trên trang bản Anh (cùng khoá với _nhan của tệp Việt); tenDichVu phải khớp tên tiếng Anh của dịch vụ Sự kiện trên Portal.",
+  "_ghi_chu": "Bản tiếng Anh của trang-su-kien.json (đợt AK, 15/12/2026), chỉ gồm phần chữ; ảnh và dự án lấy từ tệp tiếng Việt. Khoá baiViet (đợt AL, 23/12/2026) là slug bài CHỈ tiếng Anh ở /en/articles/<slug>, khác danh sách bài Việt; bài chưa đăng thì tự rơi khỏi khối Read more. Sửa câu/giá ở tệp Việt thì sửa cả ở đây, giữ đúng số mục và thứ tự. Khoá _nhan: nhãn cố định trên trang bản Anh (cùng khoá với _nhan của tệp Việt); tenDichVu phải khớp tên tiếng Anh của dịch vụ Sự kiện trên Portal.",
   "_nhan": {
     "tenDichVu": "Event Photography & Videography",
     "giaThamKhao": "Reference prices",
@@ -107,6 +107,7 @@
         ]
       }
     ],
+    "baiViet": ["event-videography-photography-prices-vietnam", "agm-livestream-vietnam", "event-videography-photography-ho-chi-minh-city"],
     "hoiDap": [
       {
         "q": "How much does conference filming in Hanoi cost?",
@@ -264,6 +265,7 @@
         ]
       }
     ],
+    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city"],
     "hoiDap": [
       {
         "q": "How many cameras does concert filming need?",
@@ -424,6 +426,7 @@
         ]
       }
     ],
+    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city"],
     "hoiDap": [
       {
         "q": "How much does product launch filming cost?",
@@ -573,6 +576,7 @@
         ]
       }
     ],
+    "baiViet": ["agm-livestream-vietnam", "event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city"],
     "hoiDap": [
       {
         "q": "How much does event livestreaming cost?",
@@ -734,6 +738,7 @@
         ]
       }
     ],
+    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city"],
     "hoiDap": [
       {
         "q": "How much does anniversary ceremony filming cost?",

@@ -32,7 +32,8 @@ const SITE = "https://www.beezvn.com";
  * bản Anh /en/bang-gia-psc/ từ đợt U (03/12/2026) — cặp hreflang khớp thẻ trong chính HTML.
  * /bang-gia và /en/bang-gia đã gỡ khỏi sitemap 03/12/2026 (ẩn khỏi web, chỉ gửi link riêng).
  */
-type Entry = { loc: string; changefreq: string; priority: string; lastmod?: string; cap?: { vi: string; en: string } };
+/** `lastmodEn`: ngày riêng cho bản /en khi chỉ bản Anh đổi chữ (haiBan dùng). Không ghi ra XML. */
+type Entry = { loc: string; changefreq: string; priority: string; lastmod?: string; lastmodEn?: string; cap?: { vi: string; en: string } };
 
 /** Đường Việt → đường Anh. */
 const sangEn = (p: string) => (p === "/" ? "/en" : `/en${p}`);
@@ -52,6 +53,11 @@ const TINH_CO_BAN_ANH = new Set([
  * Ở ĐÓ THÌ ĐỔI NGÀY NÀY. Ngày sai còn hại hơn không có ngày — Google thôi tin lastmod.
  */
 const NGAY_SUA_TRANG_SU_KIEN = "2026-12-15";
+/**
+ * Bản /en của 5 trang đó đổi riêng (đợt AL, 23/12/2026: khối "Read more" hiện bài
+ * tiếng Anh). Bản Việt không đổi chữ nên giữ ngày cũ, không báo Google sửa khống.
+ */
+const NGAY_SUA_TRANG_SU_KIEN_EN = "2026-12-23";
 
 /**
  * Nhân đôi một mục thành hai bản Việt + Anh, cả hai mang cùng cặp `cap`.
@@ -61,7 +67,7 @@ function haiBan(e: Entry): Entry[] {
   const cap = { vi: e.loc, en: sangEn(e.loc) };
   return [
     { ...e, cap },
-    { ...e, loc: cap.en, cap, priority: (Math.max(0.1, Number(e.priority) - 0.1)).toFixed(1) },
+    { ...e, loc: cap.en, cap, lastmod: e.lastmodEn ?? e.lastmod, priority: (Math.max(0.1, Number(e.priority) - 0.1)).toFixed(1) },
   ];
 }
 
@@ -90,11 +96,11 @@ const STATIC: Entry[] = [
   // 15/12/2026 — có trong TINH_CO_BAN_ANH ở trên). Danh sách PHẢI KHỚP khoá trong
   // front-end/src/data/trang-su-kien.json (back-end không đọc được tệp của front-end)
   // và map $la_trang_spa trong nginx.conf.
-  { loc: "/su-kien/hoi-nghi", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
-  { loc: "/su-kien/concert", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
-  { loc: "/su-kien/ra-mat-san-pham", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
-  { loc: "/su-kien/livestream", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
-  { loc: "/su-kien/le-ky-niem", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN },
+  { loc: "/su-kien/hoi-nghi", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN, lastmodEn: NGAY_SUA_TRANG_SU_KIEN_EN },
+  { loc: "/su-kien/concert", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN, lastmodEn: NGAY_SUA_TRANG_SU_KIEN_EN },
+  { loc: "/su-kien/ra-mat-san-pham", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN, lastmodEn: NGAY_SUA_TRANG_SU_KIEN_EN },
+  { loc: "/su-kien/livestream", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN, lastmodEn: NGAY_SUA_TRANG_SU_KIEN_EN },
+  { loc: "/su-kien/le-ky-niem", changefreq: "monthly", priority: "0.8", lastmod: NGAY_SUA_TRANG_SU_KIEN, lastmodEn: NGAY_SUA_TRANG_SU_KIEN_EN },
   // Trang Về Bee Z (đợt Y, 06/12/2026), chỉ tiếng Việt.
   { loc: "/ve-bee-z", changefreq: "monthly", priority: "0.7" },
 ];

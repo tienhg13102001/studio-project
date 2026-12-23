@@ -30,7 +30,8 @@ chuẩn bị sản xuất, quay phim, dựng phim, kỹ xảo và hậu kỳ.
 - Behance: https://www.behance.net/BeeZProduction
 - Bản tiếng Anh (English version): https://www.beezvn.com/en — các trang dịch vụ,
   dự án, đội ngũ, liên hệ và 5 trang theo loại sự kiện đều có bản /en (ví dụ
-  /en/service/san-xuat-tvc, /en/su-kien/hoi-nghi). Bài viết chỉ có tiếng Việt.
+  /en/service/san-xuat-tvc, /en/su-kien/hoi-nghi). Bài viết tiếng Anh ở
+  /en/articles/<tên> (xem mục "In English" bên dưới); các bài khác chỉ có tiếng Việt.
 
 ## Giá khởi điểm (công khai, chưa gồm VAT)
 
@@ -62,6 +63,22 @@ Wedding prices in English (Bee Z Wedding Film), build your own package: https://
 - [Lookbook & thời trang](https://www.beezvn.com/service/lookbook-thoi-trang): lookbook, chiến dịch thời trang
 - [Nội dung dạng ngắn](https://www.beezvn.com/service/noi-dung-dang-ngan): video TikTok, Reels, YouTube Shorts cho thương hiệu
 - [Quay phim & chụp ảnh cưới](https://www.beezvn.com/service/quay-phim-chup-anh-cuoi): phóng sự cưới, phim cưới (Bee Z Wedding Film)
+
+## In English
+
+Bee Z Production is a production house in Hanoi with a crew in Ho Chi Minh City; filming and photography in Ho Chi Minh City are priced the same as in Hanoi. Prices exclude VAT.
+
+- [Event photography & videography](https://www.beezvn.com/en/service/quay-phim-chup-anh-su-kien): conferences, product launches, concerts, livestreams and anniversary ceremonies in Hanoi and Ho Chi Minh City
+  - [Conference filming & photography](https://www.beezvn.com/en/su-kien/hoi-nghi)
+  - [Concert & music festival filming](https://www.beezvn.com/en/su-kien/concert)
+  - [Product launch filming & photography](https://www.beezvn.com/en/su-kien/ra-mat-san-pham)
+  - [Event & conference livestreaming](https://www.beezvn.com/en/su-kien/livestream): from VND 10,000,000 for 1–2 cameras over 4 hours, including shareholders' meetings
+  - [Anniversary filming & photography](https://www.beezvn.com/en/su-kien/le-ky-niem)
+- Articles:
+  - [Video production cost in Vietnam 2027](https://www.beezvn.com/en/articles/video-production-cost-vietnam-2026): TVC, event, short-form video and product photo prices in VND and US dollars
+  - [Event videography and photography prices in Hanoi and Ho Chi Minh City, 2027](https://www.beezvn.com/en/articles/event-videography-photography-prices-vietnam): filming from VND 5,000,000 per camera per 4-hour session, photography, recaps, combos, extra fees
+  - [Livestreaming a shareholders' meeting in Vietnam](https://www.beezvn.com/en/articles/agm-livestream-vietnam): AGM deadlines under the Law on Enterprises 2020, what to prepare, livestream prices
+  - [Event videography and photography in Ho Chi Minh City](https://www.beezvn.com/en/articles/event-videography-photography-ho-chi-minh-city): Hanoi prices in Ho Chi Minh City, no travel fee, Vietnam EduFest 2026
 
 ## Trang chính
 

@@ -8,8 +8,10 @@ import type { Lang } from "#i18n";
  * sẵn HTML cho bot, nên chữ bot thấy ở lượt quét đầu khớp chữ sau khi JS chạy.
  *
  * Bản Anh (/en/su-kien/<loai>, đợt AK, 15/12/2026) nằm ở trang-su-kien-en.json,
- * CHỈ gồm phần chữ; ảnh nền, dự án và bài viết lấy chung từ tệp Việt để hai bản
- * không lệch nhau về dự án.
+ * CHỈ gồm phần chữ; ảnh nền và dự án lấy chung từ tệp Việt để hai bản không lệch
+ * nhau về dự án. Bài viết thì KHÔNG lấy chung (đợt AL, 23/12/2026): bài Việt và bài
+ * Anh là hai bộ bài khác nhau, nên tệp Anh có khoá `baiViet` riêng (slug bài ở
+ * /en/articles/<slug>).
  */
 export type DongGia = { ten: string; gia: string };
 export type YChinh = { t: string; d: string };
@@ -28,7 +30,7 @@ export type TrangSuKien = {
   baiViet: string[];
   hoiDap: { q: string; a: string }[];
 };
-type PhanChu = Omit<TrangSuKien, "anhDuAn" | "duAn" | "baiViet">;
+type PhanChu = Omit<TrangSuKien, "anhDuAn" | "duAn" | "baiViet"> & { baiViet?: string[] };
 
 /** Nhãn cố định trên trang — để trong JSON để bản dựng sẵn cho bot dùng đúng chữ này. */
 export type NhanSuKien = {
@@ -60,7 +62,8 @@ export const trangSuKienTheo = (loai: string, lang: Lang): TrangSuKien | undefin
   const vi = TRANG_SU_KIEN[loai];
   if (lang === "vi") return vi;
   const en = TRANG_SU_KIEN_EN[loai];
-  return en ? { ...en, anhDuAn: vi.anhDuAn, duAn: vi.duAn, baiViet: vi.baiViet } : undefined;
+  // Không rơi về `vi.baiViet`: slug bài Việt không có ở /en/articles, link sẽ ra 404.
+  return en ? { ...en, anhDuAn: vi.anhDuAn, duAn: vi.duAn, baiViet: en.baiViet ?? [] } : undefined;
 };
 
 export const NHAN_SU_KIEN: Record<Lang, NhanSuKien> = {

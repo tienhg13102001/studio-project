@@ -238,12 +238,15 @@ const markdownSangHtml = (s) => {
  */
 function replaceMeta(html, attr, name, value, label) {
   const re = new RegExp(`(<meta\\b[^>]*\\b${attr}="${name}"[^>]*\\bcontent=")[^"]*(")`, "i");
-  if (re.test(html)) return html.replace(re, `$1${esc(value)}$2`);
+  // Thay bằng HÀM, không bằng chuỗi: chuỗi thay thế hiểu "$1", "$&"… là lệnh chèn, nên mô tả có
+  // "US$190" thành "US" + nhóm 1 + "90" và vỡ thẻ (bắt được ở đợt AL, 23/12/2026: bài tiếng Anh
+  // có giá đô trong mô tả). Mọi chỗ chèn chữ động trong tệp này đều dùng hàm vì lý do đó.
+  if (re.test(html)) return html.replace(re, (_, dau, cuoi) => `${dau}${esc(value)}${cuoi}`);
 
   // Trường hợp `content` đứng trước `name`/`property`.
   const reSwapped = new RegExp(`<meta\\b[^>]*\\bcontent="[^"]*"[^>]*\\b${attr}="${name}"[^>]*>`, "i");
   const m = html.match(reSwapped);
-  if (m) return html.replace(m[0], m[0].replace(/content="[^"]*"/i, `content="${esc(value)}"`));
+  if (m) return html.replace(m[0], () => m[0].replace(/content="[^"]*"/i, () => `content="${esc(value)}"`));
 
   console.warn(`  ! Bỏ qua ${label}: không tìm thấy trong dist/index.html`);
   warnings++;
@@ -596,7 +599,7 @@ function nhetJsonLd(html, khoi) {
     warnings++;
     return html;
   }
-  return html.replace(/<\/head>/i, `${the}
+  return html.replace(/<\/head>/i, () => `${the}
   </head>`);
 }
 
@@ -794,7 +797,7 @@ function nhetDuLieuSan(html, goi) {
     warnings++;
     return sach;
   }
-  return sach.replace("</body>", `  ${theDuLieuSan(goi)}\n  </body>`);
+  return sach.replace("</body>", () => `  ${theDuLieuSan(goi)}\n  </body>`);
 }
 
 function renderPage(route, dsDichVu = [], dsDuAn = []) {
@@ -822,11 +825,11 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
     html = replaceMeta(html, "property", "og:locale:alternate", TU.en.khac, "og:locale:alternate");
   }
   // Cặp hreflang cho mọi trang có hai bản (không khai ở trang bản sao mã máy).
-  if (route.cap && !route.canonicalTo) html = html.replace("</head>", `${theHreflang(route.cap.vi, route.cap.en)}  </head>`);
+  if (route.cap && !route.canonicalTo) html = html.replace("</head>", () => `${theHreflang(route.cap.vi, route.cap.en)}  </head>`);
 
   // <title>
   if (/<title>[^<]*<\/title>/i.test(html)) {
-    html = html.replace(/<title>[^<]*<\/title>/i, `<title>${esc(fullTitle)}</title>`);
+    html = html.replace(/<title>[^<]*<\/title>/i, () => `<title>${esc(fullTitle)}</title>`);
   } else {
     console.warn("  ! Bỏ qua <title>: không tìm thấy");
     warnings++;
@@ -925,7 +928,7 @@ function renderPage(route, dsDichVu = [], dsDuAn = []) {
     // đầu tiên luôn là dấu đóng của chính #root.)
     const reRoot = /<div id="root">[\s\S]*?<\/div>/i;
     if (reRoot.test(html)) {
-      html = html.replace(reRoot, `<div id="root">${lienKet}</div>`);
+      html = html.replace(reRoot, () => `<div id="root">${lienKet}</div>`);
     } else {
       console.warn("  ! Bỏ qua link nội bộ: không tìm thấy #root rỗng");
       warnings++;
@@ -1591,8 +1594,9 @@ for (const route of routeBaiAnh) {
  * bot thấy đúng chữ khách thấy. Dự án và bài viết đã xoá thì tự rơi khỏi danh
  * sách link, như trên giao diện.
  * Bản Anh /en/su-kien/<loai> từ đợt AK (15/12/2026): chữ ở trang-su-kien-en.json,
- * dự án lấy chung với bản Việt (trỏ /en/du-an/…), không có bài viết (chỉ tiếng
- * Việt); hai bản khai cặp hreflang qua `cap`.
+ * dự án lấy chung với bản Việt (trỏ /en/du-an/…); bài viết theo khoá `baiViet`
+ * RIÊNG của tệp Anh, là bài CHỈ tiếng Anh ở /en/articles/… (đợt AL, 23/12/2026),
+ * khớp LoaiSuKienPage.tsx. Hai bản khai cặp hreflang qua `cap`.
  * (DU_LIEU_SU_KIEN đọc ở đầu tệp — trang dịch vụ Sự kiện cũng dùng.)
  */
 const LOAI_SU_KIEN = Object.keys(DU_LIEU_SU_KIEN).filter((k) => !k.startsWith("_"));
@@ -1606,10 +1610,13 @@ const dungTrangSuKien = (loai, lang) => {
   const t = D[loai];
   const duAnCua1 = (s) => details.find((r) => r.loai === "du-an" && (r.lang ?? "vi") === lang && r.path === `${tien}/du-an/${s}`);
   const duAnCua = goc.duAn.map(duAnCua1).filter(Boolean);
-  const bai = en ? [] : goc.baiViet.map((s) => dsBai.find((b) => b.slug === s)).filter(Boolean);
+  const bai = en
+    ? (t.baiViet ?? []).map((s) => dsBaiAnh.find((b) => b.slug === s)).filter(Boolean)
+    : goc.baiViet.map((s) => dsBai.find((b) => b.slug === s)).filter(Boolean);
+  const duongBai = en ? "/en/articles/" : "/bai-viet/";
   const duongDv = `${tien}/service/${SLUG_DICH_VU_SU_KIEN}`;
   const docThem = [
-    ...bai.map((b) => `<li><a href="/bai-viet/${esc(b.slug)}">${esc(b.tieuDe)}</a></li>`),
+    ...bai.map((b) => `<li><a href="${duongBai}${esc(b.slug)}">${esc(b.tieuDe)}</a></li>`),
     ...LOAI_SU_KIEN.filter((k) => k !== loai && D[k]).map(
       (k) => `<li><a href="${tien}/su-kien/${k}">${esc(tenLoai(D[k]))}</a></li>`,
     ),
@@ -1741,9 +1748,9 @@ if (lienKetTrangChu) {
     // đầu tiên luôn là dấu đóng của chính #root.)
     const reRoot = /<div id="root">[\s\S]*?<\/div>/i;
   if (reRoot.test(goc)) {
-    let moi = goc.replace(reRoot, `<div id="root">${lienKetTrangChu}</div>`);
+    let moi = goc.replace(reRoot, () => `<div id="root">${lienKetTrangChu}</div>`);
     // Cặp hreflang của trang chủ (chạy lại nhiều lần không nhân đôi).
-    if (!moi.includes('hreflang="en"')) moi = moi.replace("</head>", `${theHreflang("/", "/en")}  </head>`);
+    if (!moi.includes('hreflang="en"')) moi = moi.replace("</head>", () => `${theHreflang("/", "/en")}  </head>`);
     fs.writeFileSync(indexPath, moi);
     console.log("✓ dist/index.html — đã thêm link nội bộ cho trang chủ");
   } else {

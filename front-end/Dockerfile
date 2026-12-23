@@ -22,6 +22,9 @@ ADD https://www.beezvn.com/api/services?limit=100 /tmp/lam-moi/services.json
 ADD https://www.beezvn.com/api/projects /tmp/lam-moi/projects.json
 ADD https://www.beezvn.com/api/landing?lang=vi /tmp/lam-moi/landing.json
 ADD https://www.beezvn.com/api/bai-viet /tmp/lam-moi/bai-viet.json
+# Danh sách trên chỉ có bài Việt: thiếu dòng này thì đăng hay sửa bài tiếng Anh
+# (/en/articles, đợt AC) mà không đổi code thì HTML cho bot vẫn là bản cũ (đợt AL, 23/12/2026).
+ADD https://www.beezvn.com/api/bai-viet?ngonNgu=en /tmp/lam-moi/bai-viet-en.json
 
 # Sinh thêm thẻ mô tả riêng cho từng trang (xem scripts/prerender-meta.mjs).
 # Không có bước này thì mọi đường dẫn đều trả về thẻ của trang chủ với máy tìm kiếm.
