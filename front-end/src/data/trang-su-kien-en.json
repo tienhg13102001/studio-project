@@ -107,7 +107,7 @@
         ]
       }
     ],
-    "baiViet": ["event-videography-photography-prices-vietnam", "agm-livestream-vietnam", "event-videography-photography-ho-chi-minh-city"],
+    "baiViet": ["event-videography-photography-prices-vietnam", "agm-livestream-vietnam", "event-videography-photography-ho-chi-minh-city", "video-production-cost-vietnam-2026"],
     "hoiDap": [
       {
         "q": "How much does conference filming in Hanoi cost?",
@@ -265,7 +265,7 @@
         ]
       }
     ],
-    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city"],
+    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city", "video-production-cost-vietnam-2026"],
     "hoiDap": [
       {
         "q": "How many cameras does concert filming need?",
@@ -426,7 +426,7 @@
         ]
       }
     ],
-    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city"],
+    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city", "video-production-cost-vietnam-2026"],
     "hoiDap": [
       {
         "q": "How much does product launch filming cost?",
@@ -576,7 +576,7 @@
         ]
       }
     ],
-    "baiViet": ["agm-livestream-vietnam", "event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city"],
+    "baiViet": ["agm-livestream-vietnam", "event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city", "video-production-cost-vietnam-2026"],
     "hoiDap": [
       {
         "q": "How much does event livestreaming cost?",
@@ -738,7 +738,7 @@
         ]
       }
     ],
-    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city"],
+    "baiViet": ["event-videography-photography-prices-vietnam", "event-videography-photography-ho-chi-minh-city", "video-production-cost-vietnam-2026"],
     "hoiDap": [
       {
         "q": "How much does anniversary ceremony filming cost?",

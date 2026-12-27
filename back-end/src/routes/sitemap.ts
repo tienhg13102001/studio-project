@@ -55,9 +55,10 @@ const TINH_CO_BAN_ANH = new Set([
 const NGAY_SUA_TRANG_SU_KIEN = "2026-12-15";
 /**
  * Bản /en của 5 trang đó đổi riêng (đợt AL, 23/12/2026: khối "Read more" hiện bài
- * tiếng Anh). Bản Việt không đổi chữ nên giữ ngày cũ, không báo Google sửa khống.
+ * tiếng Anh; đợt AN, 28/12/2026: thêm bài giá video-production-cost-vietnam-2026 vào
+ * khối đó). Bản Việt không đổi chữ nên giữ ngày cũ, không báo Google sửa khống.
  */
-const NGAY_SUA_TRANG_SU_KIEN_EN = "2026-12-23";
+const NGAY_SUA_TRANG_SU_KIEN_EN = "2026-12-28";
 
 /**
  * Nhân đôi một mục thành hai bản Việt + Anh, cả hai mang cùng cặp `cap`.
