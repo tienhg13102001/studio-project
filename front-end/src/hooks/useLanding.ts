@@ -52,9 +52,9 @@ export function useLanding(lang: Lang) {
         heroLine2: localized(raw.heroLine2, lang),
         subheading: localized(raw.subheading, lang),
         videoBackground: resolveAssetUrl(raw.videoBackground),
-        // Hiển thị kiểu "0967 33 55 77" dù Portal lưu "+84…" — xem lib/soDienThoai.ts.
-        // Portal (LandingTab) đọc `raw` nên vẫn thấy đúng số đã lưu.
-        phone: hienSoDienThoai(raw.phone),
+        // Hiển thị kiểu "0967 33 55 77" (bản Anh "+84 967 33 55 77") dù Portal lưu
+        // "+84…" — xem lib/soDienThoai.ts. Portal (LandingTab) đọc `raw` nên vẫn thấy đúng số đã lưu.
+        phone: hienSoDienThoai(raw.phone, lang),
         email: raw.email ?? "",
         address: localized(raw.address, lang),
         socials: {

@@ -55,8 +55,27 @@ export const TAC_GIA = {
   worksFor: { "@id": `${SITE_URL}/#organization` },
 };
 
-/** Một dịch vụ cụ thể (trang /service/:id). */
-export function serviceSchema(input: { name: string; description: string; path: string; image?: string }) {
+/**
+ * Giá thấp nhất của mảng sự kiện (VND, chưa VAT) — dòng "Chụp ảnh: Từ 5.000.000đ
+ * một buổi" và "Quay 1 máy: 5.000.000đ một buổi" có trên cả 5 trang /su-kien.
+ * Đợt AP (30/12/2026, mục W3): trước đó máy chỉ đọc được `priceRange` "Từ
+ * 50.000.000 ₫ (TVC)" của khối công ty, nên AI có thể đáp "quay sự kiện ở Bee Z
+ * từ 50 triệu". PHẢI giống hệt GIA_TU_SU_KIEN trong scripts/prerender-meta.mjs.
+ */
+export const GIA_TU_SU_KIEN = 5_000_000;
+
+/** Khối giá cho máy đọc: chỉ khai mức thấp nhất có thật trên trang. */
+function giaTuSchema(giaTu: number) {
+  return {
+    "@type": "AggregateOffer",
+    priceCurrency: "VND",
+    lowPrice: giaTu,
+    priceSpecification: { "@type": "UnitPriceSpecification", valueAddedTaxIncluded: false },
+  };
+}
+
+/** Một dịch vụ cụ thể (trang /service/:id). `giaTu` chỉ truyền khi trang có ghi giá. */
+export function serviceSchema(input: { name: string; description: string; path: string; image?: string; giaTu?: number }) {
   return compact({
     "@context": "https://schema.org",
     "@type": "Service",
@@ -66,6 +85,7 @@ export function serviceSchema(input: { name: string; description: string; path: 
     image: input.image,
     provider: { "@id": `${SITE_URL}/#organization` },
     areaServed: VUNG_PHUC_VU,
+    offers: input.giaTu ? giaTuSchema(input.giaTu) : undefined,
   });
 }
 

@@ -130,7 +130,9 @@ export function khoiLienKet({ dichVu, duAn, duongDanHienTai, loai, noiDung, lang
   );
   // KHÔNG còn link Bảng giá (03/12/2026): Hoàn ẩn bảng giá sản xuất khỏi web, chỉ
   // gửi link riêng cho khách — khớp menu và chân trang của giao diện.
-  if (coBaiViet) chinh.push(a("/bai-viet", C.baiViet));
+  // Bản Anh trỏ bài giá tiếng Anh thay cho /bai-viet tiếng Việt (đợt AP, K3) — khớp Footer.tsx.
+  if (lang === "en") chinh.push(a("/en/articles/event-videography-photography-prices-vietnam", "Event prices"));
+  else if (coBaiViet) chinh.push(a("/bai-viet", C.baiViet));
   // Trang Về Bee Z (đợt Y, 06/12/2026): chân trang bản Việt có link này (Footer.tsx).
   if (lang === "vi") chinh.push(a("/ve-bee-z", "Về Bee Z"));
   phan.push(
@@ -321,7 +323,7 @@ export const CHAN_TRANG_EN =
   "<footer>" +
   "<p>Bee Z Production · CÔNG TY TNHH TRUYỀN THÔNG BEE Z PRODUCTION · Tax code 0110989139</p>" +
   "<p>Address: No. 54, Lane 250 Khuong Trung, Khuong Dinh, Hanoi, Vietnam</p>" +
-  "<p>Phone / Zalo: 0967 33 55 77 · Email: BeeZ.fw@gmail.com</p>" +
+  "<p>Phone / Zalo: +84 967 33 55 77 · Email: BeeZ.fw@gmail.com</p>" +
   "<p>Working hours: Mon – Fri 9:00–18:00 · Sat 10:00–16:00 · Sun closed</p>" +
   "</footer>";
 

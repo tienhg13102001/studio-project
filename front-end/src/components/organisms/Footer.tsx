@@ -109,15 +109,27 @@ const Footer: React.FC = () => {
             ))}
             {/* Mục bài viết chỉ hiện khi đã có bài đăng — link tới một trang
                 "sắp có" trông như web làm dở. */}
-            {(baiViet?.length ?? 0) > 0 && (
+            {/* Bản Anh: "Blog" từng trỏ /bai-viet (tiếng Việt) — khách nước ngoài bấm là
+                cả web chuyển sang tiếng Việt. Đợt AP (mục K3) trỏ sang bài giá tiếng
+                Anh, bài khách hỏi nhiều nhất; không làm trang danh sách bài Anh mới.
+                Khối link bot trong scripts/lien-ket-noi-bo.mjs có đúng link này. */}
+            {lang === "en" ? (
               <li>
-                <Link
-                  to="/bai-viet"
-                  className={LINK_NHANH}
-                >
-                  {t.nav.blog}
+                <Link to="/en/articles/event-videography-photography-prices-vietnam" className={LINK_NHANH}>
+                  Event prices
                 </Link>
               </li>
+            ) : (
+              (baiViet?.length ?? 0) > 0 && (
+                <li>
+                  <Link
+                    to="/bai-viet"
+                    className={LINK_NHANH}
+                  >
+                    {t.nav.blog}
+                  </Link>
+                </li>
+              )
             )}
             {/* Trang Về Bee Z (đợt Y, 06/12/2026) — chỉ bản Việt. Khối link bot trong
                 scripts/lien-ket-noi-bo.mjs có đúng link này. */}
@@ -155,7 +167,7 @@ const Footer: React.FC = () => {
                   href={lienKetGoi(contact.phone)}
                   className="text-muted-foreground hover:text-foreground -my-3 inline-flex min-h-11 items-center transition-colors md:my-0 md:inline md:min-h-0"
                 >
-                  {hienSoDienThoai(contact.phone)}
+                  {hienSoDienThoai(contact.phone, lang)}
                 </a>
               </li>
             )}

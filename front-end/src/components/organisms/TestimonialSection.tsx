@@ -43,13 +43,18 @@ const TestimonialSection = ({ serviceId }: Props) => {
         <SectionHeader
           title={t.testimonials.sectionTitle}
           subtitle={t.testimonials.sectionSubtitle}
+          nho={!!serviceId}
         />
 
+        {/* 2 thẻ thì lưới 2 cột căn giữa (đợt AP, mục G5): lưới 3 cột để trống 1/3
+            bên phải. Cùng cách đã làm cho trường hợp 1 thẻ. */}
         <div
           className={
             items.length === 1
               ? "mx-auto max-w-2xl"
-              : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+              : items.length === 2
+                ? "mx-auto grid max-w-4xl gap-6 md:grid-cols-2"
+                : "grid gap-6 md:grid-cols-2 lg:grid-cols-3"
           }
         >
           {items.map((item, i) => (

@@ -29,6 +29,12 @@ type Props = {
    * Bee Z là ai và làm gì. Truyền một hoặc nhiều khối schema.
    */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /**
+   * Cặp trang Việt ↔ Anh KHÁC đường dẫn (bài viết: /bai-viet/<a> ↔ /en/articles/<b>,
+   * đợt AP mục W8). Có cặp thì khai hreflang theo cặp này; canonical vẫn là
+   * chính trang đang xem (`path`). PHẢI khớp `cap` của bài trong prerender-meta.mjs.
+   */
+  cap?: { vi: string; en: string };
 };
 
 const Seo: FC<Props> = ({
@@ -40,6 +46,7 @@ const Seo: FC<Props> = ({
   titleTemplate = true,
   noindex = false,
   jsonLd,
+  cap,
 }) => {
   const { lang } = useLanguage();
 
@@ -118,6 +125,9 @@ const Seo: FC<Props> = ({
       {haiBan && <link rel="alternate" hrefLang="vi" href={urlVi} />}
       {haiBan && <link rel="alternate" hrefLang="en" href={urlEn} />}
       {haiBan && <link rel="alternate" hrefLang="x-default" href={urlVi} />}
+      {cap && !noindex && !haiBan && <link rel="alternate" hrefLang="vi" href={`${SITE_URL}${cap.vi}`} />}
+      {cap && !noindex && !haiBan && <link rel="alternate" hrefLang="en" href={`${SITE_URL}${cap.en}`} />}
+      {cap && !noindex && !haiBan && <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}${cap.vi}`} />}
 
       {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </Helmet>

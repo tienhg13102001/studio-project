@@ -154,6 +154,10 @@ const vi = {
     // H1 trang /contact cố định trong code: ô heading của Contact không có đường sửa
     // nào trên Portal/API, mà H1 phải khớp với bản HTML dựng sẵn cho bot (mục N3).
     pageTitle: "Liên hệ Bee Z Production tại Hà Nội",
+    // Phụ đề dưới H1 (đợt AP, 30/12/2026, mục K2, Hoàn chốt câu H4): bản cũ lấy
+    // `subheading` của bản ghi Contact ("Bạn có dự án trong đầu?…"), Portal không có
+    // chỗ sửa, mà trang trước vừa nói có ekip ở TP.HCM. Cố định trong code như H1.
+    phuDe: "Văn phòng ở Hà Nội, có ekip tại TP. Hồ Chí Minh (Sài Gòn). Kể về dự án của bạn, Bee Z sẽ liên hệ lại.",
     intro:
       "Cần hỏi về dịch vụ, báo giá hay bất cứ điều gì, cứ nhắn. Bee Z trả lời.",
     emailLabel: "Email",

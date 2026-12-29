@@ -6,6 +6,13 @@ import type { ApiPaginatedServices, ApiService } from "#lib/apiTypes";
 
 export type ServiceDisplay = {
   id: string;
+  /**
+   * Tên đường dẫn (/service/<slug>). Thiếu ô này thì menu, thẻ dịch vụ trang chủ
+   * lùi về mã máy: /service/<mã> vẫn mở được (máy chủ trả trang rồi JS chuyển),
+   * nhưng /en/service/<mã> bị máy chủ trả 404 — Google chạy JS nhặt được 6 link
+   * 404 ở menu bản Anh (soát 30/12/2026, đợt AP mục W9).
+   */
+  slug?: string;
   thumbnailImage: string;
   title: string;
   description: string;
@@ -14,6 +21,7 @@ export type ServiceDisplay = {
 function mapService(s: ApiService, lang: Lang): ServiceDisplay {
   return {
     id: s.id,
+    slug: s.slug,
     thumbnailImage: resolveAssetUrl(s.thumbnailImage),
     title: localized(s.title, lang),
     description: localized(s.description, lang),

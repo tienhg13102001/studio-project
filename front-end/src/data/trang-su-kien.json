@@ -79,6 +79,8 @@
     "baiViet": [
       "quay-hoi-nghi-can-may-may-quay",
       "bang-gia-quay-phim-su-kien-ha-noi-2026",
+      "quay-phim-chup-anh-su-kien-tphcm",
+      "livestream-dai-hoi-co-dong",
       "chup-anh-su-kien-giao-trong-ngay"
     ],
     "hoiDap": [
@@ -102,7 +104,7 @@
   "concert": {
     "ten": "Concert, lễ hội",
     "tieuDeSeo": "Quay phim concert, lễ hội âm nhạc tại Hà Nội, TP.HCM | Bee Z",
-    "moTaSeo": "Quay phim chụp ảnh concert, lễ hội âm nhạc, fan meeting tại Hà Nội, TP.HCM: 6–7 máy chia vai từ trước, phim sau 2–3 ngày. Đã quay Sync Fest, Genfest, Dương Domic.",
+    "moTaSeo": "Quay phim chụp ảnh concert, lễ hội âm nhạc, fan meeting tại Hà Nội, TP.HCM: 6–7 máy chia vai, phim sau 2–3 ngày. Đã quay Sync Fest, Genfest, Dương Domic.",
     "h1": "Quay phim concert, lễ hội âm nhạc",
     "dongVang": "fan meeting tại Hà Nội và TP.HCM",
     "moDau": "Concert và lễ hội khác hội nghị ở ba chỗ: chương trình chạy nhiều giờ, ánh sáng sân khấu đổi liên tục, và khoảnh khắc đáng giá xảy ra cùng lúc ở cả sân khấu lẫn khán đài. Bee Z thường chạy 6–7 máy, chia vai cho từng máy trước giờ diễn, và cân màu, đồng bộ giờ ngay từ đầu buổi để phim ra nhanh.",
@@ -162,7 +164,8 @@
     ],
     "baiViet": [
       "quay-hoi-nghi-can-may-may-quay",
-      "bang-gia-quay-phim-su-kien-ha-noi-2026"
+      "bang-gia-quay-phim-su-kien-ha-noi-2026",
+      "quay-phim-chup-anh-su-kien-tphcm"
     ],
     "hoiDap": [
       { "q": "Quay phim concert cần mấy máy?", "a": "Concert, lễ hội nhiều giờ thường cần 6–7 máy để luôn còn góc khi một máy thay pin. Sync Fest chạy 6 máy, fan meeting Dương Domic 7 máy. Chương trình ngắn, ngân sách gọn thì 1–3 máy vẫn làm được nếu chia vai rõ." },
@@ -185,7 +188,7 @@
   "ra-mat-san-pham": {
     "ten": "Ra mắt sản phẩm",
     "tieuDeSeo": "Quay phim sự kiện ra mắt sản phẩm tại Hà Nội, TP.HCM | Bee Z",
-    "moTaSeo": "Quay phim chụp ảnh sự kiện ra mắt sản phẩm, lễ ký kết, sự kiện thương hiệu: 3 máy cho một sân khấu, ảnh giao trong ngày, recap sau 2 ngày. Đã làm Lynk & Co, Masterise, Parasola.",
+    "moTaSeo": "Quay phim chụp ảnh ra mắt sản phẩm, lễ ký kết tại Hà Nội, TP.HCM: 3 máy cho một sân khấu, ảnh giao trong ngày, recap sau 2 ngày. Đã làm Lynk & Co, Masterise.",
     "h1": "Quay phim, chụp ảnh sự kiện ra mắt sản phẩm",
     "dongVang": "lễ ký kết tại Hà Nội và TP.HCM",
     "moDau": "Sự kiện ra mắt có hai việc chồng lên nhau: ghi lại một buổi đông vui, và làm cho sản phẩm cùng thông điệp nổi lên giữa buổi đó. Bee Z chia máy theo khu vực và theo nhiệm vụ trước giờ khai mạc, quay sản phẩm ở nơi có người thật đang cầm lên xem, và chọn chỉnh ảnh ngay trong lúc sự kiện đang chạy để bên truyền thông đăng được trong ngày.",
@@ -251,6 +254,7 @@
     ],
     "baiViet": [
       "bang-gia-quay-phim-su-kien-ha-noi-2026",
+      "quay-phim-chup-anh-su-kien-tphcm",
       "chup-anh-su-kien-giao-trong-ngay",
       "quay-phim-chup-anh-khai-truong"
     ],
@@ -334,8 +338,10 @@
       "techcombank-investment-summit-2026"
     ],
     "baiViet": [
+      "livestream-dai-hoi-co-dong",
       "quay-hoi-nghi-can-may-may-quay",
       "bang-gia-quay-phim-su-kien-ha-noi-2026",
+      "quay-phim-chup-anh-su-kien-tphcm",
       "quay-gala-dinner-year-end-party"
     ],
     "hoiDap": [
@@ -386,7 +392,7 @@
       { "h": "Lễ kỷ niệm ở tỉnh và ở TP.HCM", "p": ["Lễ kỷ niệm 72 năm Ngày Bác Hồ về thăm Đền Hùng và khánh thành Tượng đài “Bác Hồ với ngày hội non sông” diễn ra sáng 19/9/2026 tại Khu di tích lịch sử quốc gia đặc biệt Đền Hùng, Phú Thọ. Sự kiện ở tỉnh cách Hà Nội trên 50km cộng 200.000đ, trên 150km cộng 500.000đ, mỗi nhân sự mỗi ngày.", "Bee Z có ekip tại TP. Hồ Chí Minh (Sài Gòn), nên lễ kỷ niệm tại TP.HCM tính giá như ở Hà Nội, không phải bay người từ Hà Nội vào."] }
     ],
     "duAn": ["80-nam-an-ninh-nhan-dan", "chuong-trinh-nghe-thuat-ket-noi-yeu-thuong", "le-ky-niem-72-nam-ngay-bac-ho", "bong-hoa-anh-thep"],
-    "baiViet": ["quay-hoi-nghi-can-may-may-quay", "bang-gia-quay-phim-su-kien-ha-noi-2026", "chup-anh-su-kien-giao-trong-ngay"],
+    "baiViet": ["quay-hoi-nghi-can-may-may-quay", "bang-gia-quay-phim-su-kien-ha-noi-2026", "quay-phim-chup-anh-su-kien-tphcm", "chup-anh-su-kien-giao-trong-ngay"],
     "hoiDap": [
       { "q": "Quay phim lễ kỷ niệm giá bao nhiêu?", "a": "Một máy quay 5.000.000đ một buổi 4 giờ, 7.000.000đ một ngày 8 giờ. Nghi lễ không làm lại thường cần từ 4 máy; từ 4 máy Bee Z báo giá riêng theo số máy và thời lượng. Dựng recap 60–90 giây cộng 2.500.000đ cho tư liệu mỗi máy. Chụp ảnh từ 5.000.000đ một buổi. Giá chưa gồm VAT." },
       { "q": "Lễ kỷ niệm cần mấy máy quay?", "a": "Nghi lễ không quay lại được thì mỗi khoảnh khắc quan trọng nên có hơn một góc: lễ 80 năm An ninh Nhân dân chạy 4 máy với 6 người. Chương trình dài nhiều giờ cần nhiều hơn, như Bông Hoa Ánh Thép với 6 máy, để lúc nào cũng dư một góc khi một máy thay pin." },

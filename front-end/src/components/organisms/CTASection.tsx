@@ -33,7 +33,8 @@ const CTASection = ({ title: tieuDe, subtitle: phuDe, slug }: Props) => {
           </h2>
           <p className="text-muted-foreground mt-3 text-base">{subtitle || t.service.ctaSubtitle}</p>
           <Button
-            onClick={() => navigate(dd("/contact"))}
+            // Có mảng thì mang theo để trang Liên hệ chọn sẵn dịch vụ (đợt AP, K1).
+            onClick={() => navigate(dd(slug ? `/contact?dich-vu=${slug}` : "/contact"))}
             className="bg-primary text-primary-foreground hover:bg-primary/90 mt-8 h-auto min-h-11 gap-2 rounded-xl px-8 py-3 text-sm font-semibold"
           >
             <ChartLineUpIcon size={18} weight="bold" />

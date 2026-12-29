@@ -28,7 +28,8 @@ const SITE = "https://www.beezvn.com";
 /**
  * `cap`: trang có bản tiếng Anh (đợt J, 25/11/2026) — khai thêm cặp
  * xhtml:link hreflang vi/en/x-default, khớp thẻ trong HTML (Seo.tsx và
- * scripts/prerender-meta.mjs). Bài viết chỉ có tiếng Việt: không có cap. /bang-gia-psc/ có
+ * scripts/prerender-meta.mjs). Bài viết: chỉ 3 cặp Việt ↔ Anh cùng nội dung có cap
+ * (CAP_BAI_VIET, đợt AP 30/12/2026), các bài còn lại không có. /bang-gia-psc/ có
  * bản Anh /en/bang-gia-psc/ từ đợt U (03/12/2026) — cặp hreflang khớp thẻ trong chính HTML.
  * /bang-gia và /en/bang-gia đã gỡ khỏi sitemap 03/12/2026 (ẩn khỏi web, chỉ gửi link riêng).
  */
@@ -52,14 +53,37 @@ const TINH_CO_BAN_ANH = new Set([
  * không đọc được (hai bản Docker dựng riêng), nên ghi tay: SỬA CHỮ TRANG NÀO
  * Ở ĐÓ THÌ ĐỔI NGÀY NÀY. Ngày sai còn hại hơn không có ngày — Google thôi tin lastmod.
  * Đợt AO (29/12/2026): cả 5 trang thêm "TP. Hồ Chí Minh (Sài Gòn)"; /su-kien/ra-mat-san-pham thêm thẻ dự án Maserati.
+ * Đợt AP (30/12/2026): cả 5 trang thêm bài TP.HCM vào khối "Đọc thêm", 2 trang rút mô tả.
+ * ĐỔI THÀNH NGÀY ĐẨY nếu đợt AP không đẩy trong ngày 30/12.
  */
-const NGAY_SUA_TRANG_SU_KIEN = "2026-12-29";
+const NGAY_SUA_TRANG_SU_KIEN = "2026-12-30";
 /**
  * Bản /en của 5 trang đó đổi riêng (đợt AL, 23/12/2026: khối "Read more" hiện bài
  * tiếng Anh; đợt AN, 28/12/2026: thêm bài giá video-production-cost-vietnam-2026 vào
  * khối đó). Bản Việt không đổi chữ nên giữ ngày cũ, không báo Google sửa khống.
  */
-const NGAY_SUA_TRANG_SU_KIEN_EN = "2026-12-28";
+// Đợt AP (30/12/2026): bản Anh cả 5 trang thêm "(Saigon)" — ĐỔI THÀNH NGÀY ĐẨY như trên.
+const NGAY_SUA_TRANG_SU_KIEN_EN = "2026-12-30";
+
+/**
+ * Ngày sửa chữ trang chủ (/ và /en) — đợt AP (30/12/2026) thêm câu định nghĩa Bee Z
+ * dưới khối dịch vụ. Trang chủ còn hiện dự án nên lastmod lấy ngày MUỘN HƠN giữa
+ * ngày này và ngày sửa dự án mới nhất. Các trang tĩnh khác (team, contact…) chưa
+ * biết ngày sửa chữ thật nên vẫn để trống — ngày đoán còn hại hơn không ngày.
+ * ĐỔI THÀNH NGÀY ĐẨY nếu đợt AP không đẩy trong ngày 30/12.
+ */
+const NGAY_SUA_TRANG_CHU = "2026-12-30";
+
+/**
+ * Cặp bài Việt ↔ Anh cùng nội dung (đợt AP, W8): slug Việt → slug Anh. BẢN CHÉP của
+ * front-end/src/data/cap-bai-viet.json (back-end không đọc được tệp front-end) —
+ * sửa một chỗ thì sửa cả hai. Chỉ khai khi cả hai bài đang đăng.
+ */
+const CAP_BAI_VIET: Record<string, string> = {
+  "quay-phim-chup-anh-su-kien-tphcm": "event-videography-photography-ho-chi-minh-city",
+  "bang-gia-quay-phim-su-kien-ha-noi-2026": "event-videography-photography-prices-vietnam",
+  "livestream-dai-hoi-co-dong": "agm-livestream-vietnam",
+};
 
 /**
  * Nhân đôi một mục thành hai bản Việt + Anh, cả hai mang cùng cặp `cap`.
@@ -157,6 +181,15 @@ router.get("/", async (_req, res, next) => {
     // khai cặp hreflang, và không tính vào danh sách /bai-viet.
     const baiAnh = baiViet.filter((b) => (b as { ngonNgu?: string }).ngonNgu === "en");
     const baiVietChiViet = baiViet.filter((b) => (b as { ngonNgu?: string }).ngonNgu !== "en");
+    const slugViet = new Set(baiVietChiViet.map((b) => (b as { slug: string }).slug));
+    const slugAnh = new Set(baiAnh.map((b) => (b as { slug: string }).slug));
+    // Cặp chỉ khai khi CẢ HAI bài đang đăng — cặp trỏ sang trang 404 thì Google bỏ cả cặp.
+    const capBai = (viSlug?: string) => {
+      const enSlug = viSlug ? CAP_BAI_VIET[viSlug] : undefined;
+      return viSlug && enSlug && slugViet.has(viSlug) && slugAnh.has(enSlug)
+        ? { vi: `/bai-viet/${viSlug}`, en: `/en/articles/${enSlug}` }
+        : undefined;
+    };
 
     // Ngày sửa gần nhất của bất kỳ dự án nào — dùng cho trang portfolio.
     const latestProject = projects
@@ -196,9 +229,14 @@ router.get("/", async (_req, res, next) => {
     });
 
     const entries: Entry[] = [
-      ...STATIC.map((e) =>
-        e.loc === "/portfolio" ? { ...e, lastmod: day(latestProject as Date) } : e,
-      ).flatMap((e) => (TINH_CO_BAN_ANH.has(e.loc) ? haiBan(e) : [e])),
+      ...STATIC.map((e) => {
+        if (e.loc === "/portfolio") return { ...e, lastmod: day(latestProject as Date) };
+        if (e.loc === "/") {
+          const duAn = day(latestProject as Date);
+          return { ...e, lastmod: duAn && duAn > NGAY_SUA_TRANG_CHU ? duAn : NGAY_SUA_TRANG_CHU };
+        }
+        return e;
+      }).flatMap((e) => (TINH_CO_BAN_ANH.has(e.loc) ? haiBan(e) : [e])),
       // Ưu tiên tên đường dẫn; mã cũ chỉ dùng khi chưa kịp điền tên, để sitemap
       // không bao giờ rỗng dù việc điền tên có trục trặc.
       ...services.flatMap((s) =>
@@ -225,6 +263,7 @@ router.get("/", async (_req, res, next) => {
               changefreq: "monthly",
               priority: "0.6",
               lastmod: day((b as { updatedAt?: Date }).updatedAt),
+              cap: capBai((b as { slug: string }).slug),
             })),
           ]
         : []),
@@ -233,6 +272,7 @@ router.get("/", async (_req, res, next) => {
         changefreq: "monthly",
         priority: "0.6",
         lastmod: day((b as { updatedAt?: Date }).updatedAt),
+        cap: capBai(Object.keys(CAP_BAI_VIET).find((k) => CAP_BAI_VIET[k] === (b as { slug: string }).slug)),
       })),
     ];
 

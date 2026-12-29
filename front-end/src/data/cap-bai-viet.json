@@ -1,0 +1,8 @@
+{
+  "_ghi_chu": "Cặp bài Việt ↔ Anh cùng nội dung (đợt AP, 30/12/2026, mục W8): khoá = slug bài Việt (/bai-viet/<slug>), giá trị = slug bài Anh (/en/articles/<slug>). Hai bài khai hreflang trỏ sang nhau để Google đưa đúng bản cho đúng người tìm. Bài Anh đợt AL là bản dịch của 3 bài này. BaiVietPage.tsx, scripts/prerender-meta.mjs đọc tệp này; back-end/src/routes/sitemap.ts có bản chép (CAP_BAI_VIET) — sửa một chỗ thì sửa cả hai.",
+  "cap": {
+    "quay-phim-chup-anh-su-kien-tphcm": "event-videography-photography-ho-chi-minh-city",
+    "bang-gia-quay-phim-su-kien-ha-noi-2026": "event-videography-photography-prices-vietnam",
+    "livestream-dai-hoi-co-dong": "agm-livestream-vietnam"
+  }
+}

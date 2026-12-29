@@ -190,10 +190,15 @@ const neoMoi = (chu) => {
 };
 const chuONhan = (s) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim();
 const SO_DI_DONG = /(?<!\d|\d[.,])0[35789]\d(?:[ .]?\d){7}(?!\d|[.,]\d)/g;
+// Link gọi kèm mã nước +84 (đợt AP, K3) — khớp lienKetGoi trong src/lib/soDienThoai.ts.
+const lienKetGoi = (so) => {
+  const tron = so.replace(/\D/g, "");
+  return /^0\d{9}$/.test(tron) ? `tel:+84${tron.slice(1)}` : `tel:${tron}`;
+};
 const soThanhLinkGoi = (html) =>
   html
     .split(/(<a\b[\s\S]*?<\/a>|<[^>]+>)/)
-    .map((manh, i) => (i % 2 === 1 ? manh : manh.replace(SO_DI_DONG, (so) => `<a href="tel:${so.replace(/\D/g, "")}">${so}</a>`)))
+    .map((manh, i) => (i % 2 === 1 ? manh : manh.replace(SO_DI_DONG, (so) => `<a href="${lienKetGoi(so)}">${so}</a>`)))
     .join("");
 
 const md = new Marked({
@@ -347,6 +352,16 @@ const VUNG_PHUC_VU = [
   { "@type": "City", name: "Thành phố Hồ Chí Minh" },
   { "@type": "Country", name: "Việt Nam" },
 ];
+// Giá thấp nhất của mảng sự kiện, khai `offers` cho trang /su-kien và trang dịch
+// vụ Sự kiện (đợt AP, 30/12/2026, mục W3). PHẢI giống hệt GIA_TU_SU_KIEN và
+// giaTuSchema trong src/lib/structuredData.ts — React thay khối này bằng khối của nó.
+const GIA_TU_SU_KIEN = 5000000;
+const giaTuSchema = (giaTu) => ({
+  "@type": "AggregateOffer",
+  priceCurrency: "VND",
+  lowPrice: giaTu,
+  priceSpecification: { "@type": "UnitPriceSpecification", valueAddedTaxIncluded: false },
+});
 const TAC_GIA = {
   "@type": "Person",
   "@id": `${SITE}/#nguyen-hoan`,
@@ -377,6 +392,7 @@ function duLieuCoCauTruc(route) {
       ...(absUrl(route.image) ? { image: absUrl(route.image) } : {}),
       provider: { "@id": `${SITE}/#organization` },
       areaServed: VUNG_PHUC_VU,
+      ...(route.path.endsWith(`/service/${SLUG_DICH_VU_SU_KIEN}`) ? { offers: giaTuSchema(GIA_TU_SU_KIEN) } : {}),
     });
     khoi.push({
       "@context": "https://schema.org",
@@ -517,6 +533,7 @@ function duLieuCoCauTruc(route) {
       ...(absUrl(route.image) ? { image: absUrl(route.image) } : {}),
       provider: { "@id": `${SITE}/#organization` },
       areaServed: VUNG_PHUC_VU,
+      offers: giaTuSchema(GIA_TU_SU_KIEN),
     });
     khoi.push({
       "@context": "https://schema.org",
@@ -663,6 +680,10 @@ function layApiSan(duongApi) {
  * đường video GỐC trong dữ liệu dự án (chưa qua resolveAssetUrl).
  */
 const KHOA_KHO_VIDEO = "kho-video:";
+// Ảnh nền màn đầu trang /su-kien/<loai> (đợt AP, mục W10): ghi đường ảnh GỐC để
+// LoaiSuKienPage vẽ ảnh ngay, không chờ /api/projects. Giống hệt KHOA_ANH_NEN_SU_KIEN
+// trong src/lib/dungSan.ts.
+const KHOA_ANH_NEN_SU_KIEN = "anh-nen-su-kien:";
 function docTkhd(b) {
   for (let i = 4; i + 4 <= b.length; i++) {
     if (b[i] !== 0x74 || b[i + 1] !== 0x6b || b[i + 2] !== 0x68 || b[i + 3] !== 0x64) continue;
@@ -1345,7 +1366,7 @@ function khoiTrangTinh(duong, dsDV, L = "vi") {
     if (duong === "/en/contact")
       return khoiTrang({
         h1: "Contact Bee Z Production in Hanoi",
-        doan: ["Questions about services, pricing or anything else — just write. Bee Z will answer."],
+        doan: ["Office in Hanoi, with a crew in Ho Chi Minh City (Saigon). Tell us about your project and Bee Z will get back to you.", "Questions about services, pricing or anything else — just write. Bee Z will answer."],
         lang: "en",
       });
     if (duong === "/en/chinh-sach-bao-mat") return khoiTrang({ h1: "Privacy Policy", lang: "en" });
@@ -1360,7 +1381,7 @@ function khoiTrangTinh(duong, dsDV, L = "vi") {
   if (duong === "/portfolio") return khoiTrang({ h1: "Dự án TVC, sự kiện và hình ảnh Bee Z đã thực hiện", doan: ["Vài dự án và hình ảnh tiêu biểu."] });
   if (duong === "/team") return khoiTrang({ h1: "Đội ngũ sản xuất phim của Bee Z Production" });
   if (duong === "/contact")
-    return khoiTrang({ h1: "Liên hệ Bee Z Production tại Hà Nội", doan: ["Cần hỏi về dịch vụ, báo giá hay bất cứ điều gì, cứ nhắn. Bee Z trả lời."] });
+    return khoiTrang({ h1: "Liên hệ Bee Z Production tại Hà Nội", doan: ["Văn phòng ở Hà Nội, có ekip tại TP. Hồ Chí Minh (Sài Gòn). Kể về dự án của bạn, Bee Z sẽ liên hệ lại.", "Cần hỏi về dịch vụ, báo giá hay bất cứ điều gì, cứ nhắn. Bee Z trả lời."] });
   if (duong === "/chinh-sach-bao-mat") return khoiTrang({ h1: "Chính sách bảo mật" });
   return chanTrang("vi");
 }
@@ -1488,8 +1509,18 @@ const loiKhachCho = ({ idDichVu, noiBat }, lang) =>
     .filter((x) => (idDichVu ? x.service === idDichVu : noiBat ? x.featured : false))
     .map((x) => ({ loi: x.quote?.[lang] ?? "", ten: x.authorName, chucDanh: x.authorTitle }))
     .filter((x) => x.loi.trim());
+// Cặp bài Việt ↔ Anh cùng nội dung (đợt AP, W8): chỉ khai khi CẢ HAI bài đang đăng —
+// cặp trỏ sang trang 404 thì Google bỏ cả cặp. Khớp BaiVietPage.tsx và sitemap.ts.
+const CAP_BAI = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "src/data/cap-bai-viet.json"), "utf8")).cap;
+const capBai = (viSlug) => {
+  const enSlug = viSlug && CAP_BAI[viSlug];
+  return enSlug && dsBai.some((b) => b.slug === viSlug) && dsBaiAnh.some((b) => b.slug === enSlug)
+    ? { vi: `/bai-viet/${viSlug}`, en: `/en/articles/${enSlug}` }
+    : undefined;
+};
 const routeBaiViet = dsBai.map((b) => ({
   path: `/bai-viet/${b.slug}`,
+  cap: capBai(b.slug),
   // Tiêu đề riêng cho Google (Portal → Bài viết, đợt AB 07/12/2026) dùng nguyên văn,
   // không thêm đuôi. Khớp BaiVietPage.tsx; H1 trong noiDungHtml vẫn là tieuDe.
   title: b.tieuDeSeo?.trim() || b.tieuDe,
@@ -1512,6 +1543,7 @@ const routeBaiViet = dsBai.map((b) => ({
 const routeBaiAnh = dsBaiAnh.map((b) => ({
   path: `/en/articles/${b.slug}`,
   lang: "en",
+  cap: capBai(Object.keys(CAP_BAI).find((k) => CAP_BAI[k] === b.slug)),
   title: b.tieuDeSeo?.trim() || b.tieuDe,
   khongThemDuoi: Boolean(b.tieuDeSeo?.trim()),
   tieuDeBai: b.tieuDe,
@@ -1573,7 +1605,8 @@ const routeTrangChuEn = {
   nhomDuAn: nhomNoiBat("en"),
   noiDungDayDu: khoiTrang({
     h1: [landing?.heroLine1?.en, landing?.heroLine2?.en].filter(Boolean).join(" ") || "Bee Z Production",
-    doan: [landing?.subheading?.en],
+    // Câu định nghĩa (đợt AP, W5) — đúng chữ ServiceSection.tsx hiện dưới khối dịch vụ.
+    doan: [landing?.subheading?.en, SEO_TINH._dinhNghia.en],
     muc: dsDichVuEn.map((d) => ({ h: d.title, p: d.moTa })),
     loiKhach: loiKhachCho({ noiBat: true }, "en"),
     lang: "en",
@@ -1623,12 +1656,14 @@ const dungTrangSuKien = (loai, lang) => {
     `<li><a href="${duongDv}">${esc(N.tenDichVu)}</a></li>`,
   ].join("");
   const duong = `${tien}/su-kien/${loai}`;
+  const anhNen = (duAnCua1(goc.anhDuAn) ?? details.find((r) => r.loai === "du-an" && r.path === `/du-an/${goc.anhDuAn}`))?.image;
   return {
     path: duong,
     title: t.tieuDeSeo,
     khongThemDuoi: true,
     description: t.moTaSeo,
-    image: (duAnCua1(goc.anhDuAn) ?? details.find((r) => r.loai === "du-an" && r.path === `/du-an/${goc.anhDuAn}`))?.image,
+    image: anhNen,
+    ...(anhNen ? { duLieuSan: { trang: duong, duLieu: { [KHOA_ANH_NEN_SU_KIEN]: anhNen } } } : {}),
     loai: "su-kien",
     tenThat: t.h1,
     vetBanh: [
@@ -1734,7 +1769,8 @@ const lienKetTrangChu = khoiLienKet({
   nhomDuAn: nhomNoiBat("vi"),
   noiDung: khoiTrang({
     h1: [landing?.heroLine1?.vi, landing?.heroLine2?.vi].filter(Boolean).join(" ") || "Bee Z Production",
-    doan: [landing?.subheading?.vi],
+    // Câu định nghĩa (đợt AP, W5) — đúng chữ ServiceSection.tsx hiện dưới khối dịch vụ.
+    doan: [landing?.subheading?.vi, SEO_TINH._dinhNghia.vi],
     muc: dsDichVu.map((d) => ({ h: d.title, p: d.moTa })),
     loiKhach: loiKhachCho({ noiBat: true }, "vi"),
   }),

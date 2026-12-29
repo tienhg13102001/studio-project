@@ -23,6 +23,12 @@ export function seoTrangTinh(path: DuongDanTinh | "/", lang: "vi" | "en" = "vi")
   return (lang === "en" && d.en[path]) || d[path];
 }
 
+/** Câu định nghĩa Bee Z ở khối dịch vụ trang chủ (đợt AP, W5) — xem `_dinhNghia` trong tệp JSON. */
+export function dinhNghiaBeeZ(lang: "vi" | "en" = "vi"): string {
+  const d = duLieu as unknown as { _dinhNghia: { vi: string; en: string } };
+  return d._dinhNghia[lang];
+}
+
 /** Nhãn ngắn của mảng dịch vụ để gắn vào tiêu đề trang dự án. Không có thì trả "". */
 export function nhanMang(slugDichVu?: string, lang: "vi" | "en" = "vi"): string {
   const d = duLieu as unknown as { _nhanMang: Record<string, string>; _nhanMangEn: Record<string, string> };

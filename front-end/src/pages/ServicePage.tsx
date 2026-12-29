@@ -15,15 +15,17 @@ import {
   RocketLaunchIcon,
   StarIcon,
 } from "@phosphor-icons/react";
-import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, srcSetAnh } from "#lib/api";
+import { apiFetchThuLai, laKhongTimThay, resolveAssetUrl, sizesTheDoc, srcSetAnh } from "#lib/api";
 import { layDungSan } from "#lib/dungSan";
 import { useDuLieuMoi } from "#hooks/useDuLieuMoi";
 import LoiTaiNoiDung from "#components/molecules/LoiTaiNoiDung";
 import CountUp from "#components/molecules/CountUp";
+import DoanMoDauGap from "#components/molecules/DoanMoDauGap";
 import HighlightIcon from "#components/HighlightIcon";
 import { useLanguage, useTranslation, type Lang } from "#i18n";
 import { chuThuongGiuVietTat, localized, localizedOrFallback } from "#lib/localized";
-import { breadcrumbSchema, faqSchema, serviceSchema } from "#lib/structuredData";
+import { GIA_TU_SU_KIEN, breadcrumbSchema, faqSchema, serviceSchema } from "#lib/structuredData";
+import { treTheoHang } from "#lib/utils";
 import Reveal from "#components/Reveal";
 import Seo from "#components/Seo";
 import { Button } from "#components/ui/button";
@@ -94,7 +96,9 @@ const ServicePage: React.FC = () => {
   // `khongCo` = máy chủ trả 404 thật (trang "Không tìm thấy", có noindex).
   const [error, setError] = useState<string | null>(null);
   const [khongCo, setKhongCo] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  // Mở sẵn câu hỏi đầu (thường là câu giá), như trang /su-kien (đợt AP, mục K4):
+  // trước đây 13 câu đều đóng, khách vào từ menu phải cuộn ~10 màn mới thấy giá.
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   // Mount animation for the hero — flips on after first paint so the
   // staggered fade-up transitions actually play.
   const [heroIn, setHeroIn] = useState(false);
@@ -377,6 +381,8 @@ const ServicePage: React.FC = () => {
             // sẽ khai ra ".../service/undefined" cho máy tìm kiếm.
             path: dd(duongDanDichVu(service)),
             image: imageUrl,
+            // Giá chỉ khai ở trang mảng Sự kiện — trang duy nhất ghi giá (đợt AP, W3).
+            giaTu: !selectedProject && service.slug === SLUG_DICH_VU_SU_KIEN ? GIA_TU_SU_KIEN : undefined,
           }),
           breadcrumbSchema([
             { name: t.nav.home, path: dd("/") },
@@ -442,7 +448,7 @@ const ServicePage: React.FC = () => {
             còn tên dự án thì tụt xuống hàng hai. Máy tìm kiếm đọc đúng cái sai.
           */}
           <TieuDeMang
-            className={`text-foreground text-4xl font-bold tracking-tight text-balance md:text-6xl ${reveal("delay-100")}`}
+            className={`text-foreground text-4xl leading-[1.12] font-bold tracking-tight text-balance md:text-6xl ${reveal("delay-100")}`}
           >
             {title}
             {/*
@@ -453,17 +459,13 @@ const ServicePage: React.FC = () => {
               vụ, đâu là câu mô tả — trước đây hai dòng bằng nhau nên đọc lướt
               không phân biệt được.
             */}
-            <span className="from-primary via-chart-2 to-chart-4 mt-1 block bg-linear-to-r bg-clip-text text-3xl text-transparent text-balance md:text-5xl">
+            <span className="from-primary via-chart-2 to-chart-4 mt-1 block bg-linear-to-r bg-clip-text text-3xl leading-[1.12] text-transparent text-balance md:text-5xl">
               {t.service.heroAccentByTag[service.tag] ?? t.service.heroAccent}
             </span>
           </TieuDeMang>
 
-          <p
-            /* Trên điện thoại gọn 3 dòng (trước là 7 dòng chữ chiếm cả màn đầu). */
-            className={`text-muted-foreground mx-auto mt-6 line-clamp-3 max-w-2xl text-base leading-relaxed md:line-clamp-none md:text-lg ${reveal("delay-200")}`}
-          >
-            {description}
-          </p>
+          {/* Điện thoại: gập 3 dòng + nút "Xem thêm" (phiếu AP, mục G3) — xem DoanMoDauGap. */}
+          <DoanMoDauGap className={reveal("delay-200")}>{description}</DoanMoDauGap>
           <p
             className={`text-muted-foreground/70 mx-auto mt-3 hidden max-w-2xl text-sm leading-relaxed md:block ${reveal("delay-300")}`}
           >
@@ -474,7 +476,7 @@ const ServicePage: React.FC = () => {
             className={`mt-9 flex flex-wrap items-center justify-center gap-3 ${reveal("delay-500")}`}
           >
             <Button
-              onClick={() => navigate(dd("/contact"))}
+              onClick={() => navigate(dd(service.slug ? `/contact?dich-vu=${service.slug}` : "/contact"))}
               className="bg-primary text-primary-foreground hover:bg-primary/90 h-auto min-h-11 gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
             >
               <RocketLaunchIcon size={18} weight="fill" />
@@ -563,7 +565,7 @@ const ServicePage: React.FC = () => {
             {projects.map((f, i) => (
               <Reveal
                 key={f.id}
-                delay={i * 60}
+                delay={treTheoHang(i)}
                 className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/5)]"
               >
                 <button
@@ -574,7 +576,7 @@ const ServicePage: React.FC = () => {
                   <img
                     src={resolveAssetUrl(f.thumbnailImage)}
                     srcSet={srcSetAnh(resolveAssetUrl(f.thumbnailImage))}
-                    sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+                    sizes={sizesTheDoc([5, 3, 2])}
                     alt={f.title}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   
@@ -585,9 +587,12 @@ const ServicePage: React.FC = () => {
                     />
                   <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/15 to-transparent" />
 
-                  {/* Play button */}
-                  <span className="bg-primary/90 text-primary-foreground absolute top-1/2 left-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full opacity-90 shadow-lg transition-transform duration-300 group-hover:scale-110">
-                    <PlayIcon size={20} weight="fill" />
+                  {/* Nút play nhỏ ở góc (đợt AP, mục G4) — cùng kiểu thẻ "Dự án … khác"
+                      ở trang dự án. Trước đây đĩa vàng 48px nằm đúng tâm thẻ, đè lên
+                      mặt người, micro, logo; 20 thẻ là 20 chấm vàng lặp lại. Góc
+                      trên phải vì góc dưới đã có tên dự án, góc trên trái là nhãn. */}
+                  <span className="bg-primary/90 text-primary-foreground absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full shadow-lg transition-transform duration-300 group-hover:scale-110">
+                    <PlayIcon size={14} weight="fill" />
                   </span>
 
                   {/* Featured badge */}
@@ -688,9 +693,11 @@ const ServicePage: React.FC = () => {
           </Reveal>
           <div className="flex flex-col gap-3">
             {service.faqs.map((faq, i) => (
-              <Reveal key={i} delay={i * 70}>
+              <Reveal key={i} delay={treTheoHang(i, 70)}>
                 <div className="border-border bg-card overflow-hidden rounded-2xl border">
                   <button
+                    type="button"
+                    aria-expanded={openFaq === i}
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
                     className="text-foreground hover:bg-muted/50 flex w-full items-center justify-between gap-4 px-6 py-4 text-left text-sm font-medium transition-colors"
                   >

@@ -68,5 +68,10 @@
     "noi-dung-dang-ngan": "Short-form video",
     "quay-phim-chup-anh-su-kien": "Event filming & photography",
     "quay-phim-chup-anh-cuoi": "Wedding film"
+  },
+  "_dinhNghia": {
+    "_ghi_chu": "Câu 'Bee Z là ai, ở đâu, giá từ bao nhiêu' dưới tiêu đề khối dịch vụ trang chủ (đợt AP, 30/12/2026, mục W5): AI tả một đơn vị bằng mấy câu đầu trang chủ, mà câu đầu đang là khẩu hiệu. Chỉ dùng số đã có trên web (giá trang /su-kien, priceRange, câu uy tín _uyTin). ServiceSection.tsx và scripts/prerender-meta.mjs cùng đọc ở đây.",
+    "vi": "Bee Z Production là production house ở Hà Nội, có ekip tại TP. Hồ Chí Minh (Sài Gòn): quay phim, chụp ảnh sự kiện từ 5.000.000đ một máy một buổi, livestream từ 10.000.000đ, sản xuất TVC từ 50.000.000đ (giá chưa gồm VAT). Bee Z đã ghi hình hơn 200 sự kiện cho hơn 50 tập đoàn và agency.",
+    "en": "Bee Z Production is an event videography, photography and TVC production house in Hanoi, with a crew in Ho Chi Minh City (Saigon). Event filming starts at VND 5,000,000 per camera per session, livestreams at VND 10,000,000 and TVCs at VND 50,000,000 (excluding VAT). Bee Z has filmed more than 200 events for more than 50 corporations and agencies."
   }
 }

@@ -55,5 +55,13 @@ export function layDungSan<T>(duongApi: string): T | undefined {
  */
 export const KHOA_KHO_VIDEO = "kho-video:";
 
+/**
+ * Khoá ảnh nền màn đầu trang /su-kien/<loai> trong gói (đợt AP, mục W10): đường
+ * ảnh GỐC (chưa qua resolveAssetUrl) của dự án `anhDuAn`. Trang vẽ được ảnh ngay
+ * thay vì chờ /api/projects. Không phải đường API nên apiFetch không đụng tới.
+ * PHẢI giống hệt KHOA_ANH_NEN_SU_KIEN trong scripts/prerender-meta.mjs.
+ */
+export const KHOA_ANH_NEN_SU_KIEN = "anh-nen-su-kien:";
+
 /** Phát khi bản ghi sẵn của một đường API hoá ra đã cũ; `detail` là đường API đó. */
 export const SU_KIEN_DU_LIEU_MOI = "beez:du-lieu-moi";

@@ -140,6 +140,7 @@ const en = {
   contact: {
     title: "Contact",
     pageTitle: "Contact Bee Z Production in Hanoi",
+    phuDe: "Office in Hanoi, with a crew in Ho Chi Minh City (Saigon). Tell us about your project and Bee Z will get back to you.",
     intro:
       "Questions about services, pricing or anything else — just write. Bee Z will answer.",
     emailLabel: "Email",
@@ -166,7 +167,8 @@ const en = {
     loiEmail: "That email doesn't look right, e.g. name@company.com.",
     loiSdt: "That phone number looks too short.",
     loiGui: "Couldn't send. Please try again, or call us on {so}.",
-    phonePlaceholder: "09xx xxx xxx",
+    // Khách nước ngoài: số của họ có mã nước, không phải "09xx" (đợt AP, K3).
+    phonePlaceholder: "Your number, with country code",
   },
   service: {
     // Same shared number set — see vi.ts. The experience badge was removed on purpose.

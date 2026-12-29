@@ -26,6 +26,12 @@ const DEFAULT_POSTER = "/bg-main.webp";
  *
  * Tệp tĩnh trong public/ — ĐỔI video nền trong Portal thì bản dọc KHÔNG tự đổi
  * theo: phải cắt lại bằng ffmpeg (lệnh trong bàn giao đợt V).
+ *
+ * Đợt AP (30/12/2026, mục G6): đoạn cũ (giây 20–37,5) có cảnh gốc dính sọc đen
+ * trên/dưới ở giây 22,5–24, màn đầu nháy sọc ở giây thứ 3. Video gốc không có
+ * đoạn 17,5 giây nào sạch hẳn; Hoàn chọn (phiếu AP, câu H5) cắt đoạn sạch dài
+ * nhất giây 24,2–40,4 (16,2 giây, 1,97 MB) thay vì vá phóng to đoạn cũ. Lệnh cắt
+ * trong bàn giao đợt AP.
  */
 const VIDEO_DOC = "/video/nen-trang-chu-doc.mp4";
 

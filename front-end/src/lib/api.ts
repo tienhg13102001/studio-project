@@ -563,6 +563,23 @@ export default apiClient;
  * nguyên ảnh gốc). Đường dẫn TƯƠNG ĐỐI để luôn đi cùng tên miền với trang.
  */
 const CO_ANH = [320, 640, 960, 1280] as const;
+
+/**
+ * `sizes` cho ảnh bìa trong thẻ DỌC 9:16 (đợt AP, 30/12/2026, soát giao diện mục 2).
+ * Ảnh bìa là ảnh ngang 16:9, `object-cover` trong khung 9:16 nên ảnh phải rộng ≈
+ * cao thẻ × 16/9 = 3,16 lần bề ngang thẻ. Khai theo bề ngang thẻ thì trình duyệt
+ * chọn tệp 320w cho thẻ 232px rồi phóng ×2,2 — ảnh mờ. Ảnh nằm dưới màn đầu, tải
+ * lười, nên tệp lớn hơn không làm chậm lúc mở trang.
+ * `cot` = số cột ở [≥1024px, ≥640px, hẹp hơn]; khung chứa max-w-7xl (1280px) px-6,
+ * khe gap-4 (16px) — đúng như lưới ở ServicePage và LoaiSuKienPage.
+ */
+export function sizesTheDoc(cot: readonly [number, number, number]): string {
+  const HE_SO = 3.16;
+  const le = 48;
+  const the = (n: number) => `calc((100vw - ${le + (n - 1) * 16}px) / ${n} * ${HE_SO})`;
+  const tran = Math.round(((1280 - le - (cot[0] - 1) * 16) / cot[0]) * HE_SO);
+  return `(min-width: 1280px) ${tran}px, (min-width: 1024px) ${the(cot[0])}, (min-width: 640px) ${the(cot[1])}, ${the(cot[2])}`;
+}
 export function srcSetAnh(url: string | undefined | null): string | undefined {
   const m = url?.match(/\/api\/public\/uploads\/([^/?#]+\.(?:webp|jpe?g|png))$/i);
   if (!m) return undefined;

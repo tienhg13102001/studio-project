@@ -38,7 +38,11 @@ export type ApiServiceTag = {
   slug?:       string;
   tag:         string;
   title:       LocalizedString;
-  description: LocalizedString;
+  /**
+   * /api/projects KHÔNG còn trả trường này (đợt AP, 30/12/2026: thẻ dự án chỉ mang
+   * mã, tag, tên, tên đường dẫn — xem back-end/src/routes/projects.ts).
+   */
+  description?: LocalizedString;
 };
 
 export type ApiProject = {

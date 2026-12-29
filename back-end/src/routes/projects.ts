@@ -6,11 +6,20 @@ import { xepDungMang } from "../lib/mang-du-an.ts";
 
 const router = Router();
 
+/**
+ * Mỗi thẻ dự án chỉ mang 4 trường dịch vụ mà web và Portal thật sự đọc (mã, tag,
+ * tên, tên đường dẫn — useProjects, WorkLibrary, ProjectsTab, prerender-meta.mjs).
+ * Trước đợt AP (30/12/2026) populate cả trang dịch vụ (FAQ, điểm mạnh, số liệu…)
+ * lặp lại ở 73 thẻ: 1,02 MB trong 1,27 MB của đường này là dịch vụ chép lại.
+ * Cần thêm trường dịch vụ nào cho thẻ thì thêm vào đây.
+ */
+const TRUONG_DICH_VU_CHO_THE = "tag title slug";
+
 router.get("/", async (_req, res, next) => {
   try {
     const [verticalCards, horizontalCards] = await Promise.all([
-      Project.find({ layout: "vertical" }).populate("service").populate("members", "name photo"),
-      Project.find({ layout: "horizontal" }).populate("service").populate("members", "name photo"),
+      Project.find({ layout: "vertical" }).populate("service", TRUONG_DICH_VU_CHO_THE).populate("members", "name photo"),
+      Project.find({ layout: "horizontal" }).populate("service", TRUONG_DICH_VU_CHO_THE).populate("members", "name photo"),
     ]);
     sendSuccess(res, { verticalCards, horizontalCards });
   } catch (e) {

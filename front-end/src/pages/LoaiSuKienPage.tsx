@@ -2,6 +2,7 @@ import { Fragment, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeftIcon, ArrowRightIcon, PlayIcon, PlusIcon, RocketLaunchIcon } from "@phosphor-icons/react";
 import Reveal from "#components/Reveal";
+import DoanMoDauGap from "#components/molecules/DoanMoDauGap";
 import Seo from "#components/Seo";
 import { Button } from "#components/ui/button";
 import CTASection from "#components/organisms/CTASection";
@@ -9,10 +10,12 @@ import NotFoundPage from "./NotFoundPage";
 import { useLanguage, useTranslation } from "#i18n";
 import { useProjects } from "#hooks/useProjects";
 import { useBaiViet } from "#hooks/useBaiViet";
-import { resolveAssetUrl, srcSetAnh } from "#lib/api";
+import { resolveAssetUrl, sizesTheDoc, srcSetAnh } from "#lib/api";
 import { localized } from "#lib/localized";
 import { doanGia, giuLienCum, phuDeLapTen } from "#lib/hienThiChu";
-import { breadcrumbSchema, faqSchema, serviceSchema } from "#lib/structuredData";
+import { GIA_TU_SU_KIEN, breadcrumbSchema, faqSchema, serviceSchema } from "#lib/structuredData";
+import { KHOA_ANH_NEN_SU_KIEN, layDungSan } from "#lib/dungSan";
+import { treTheoHang } from "#lib/utils";
 import {
   LOAI_SU_KIEN,
   NHAN_SU_KIEN,
@@ -62,9 +65,14 @@ const LoaiSuKienPage = () => {
   const duAn = trang.duAn
     .map((s) => tatCaDuAn.find((p) => p.slug === s))
     .filter((p): p is NonNullable<typeof p> => !!p);
+  // Ảnh nền màn đầu (đợt AP, mục W10): trước đây chờ /api/projects (1,25 MB) tải
+  // xong mới biết ảnh, nên trên 4G ảnh đã tải xong lúc 2,2 s mà 5,5 s mới hiện.
+  // Bản dựng sẵn ghi đường ảnh vào HTML; có API rồi thì lấy theo API (ảnh mới nhất).
   const anhNen = (() => {
     const p = tatCaDuAn.find((x) => x.slug === trang.anhDuAn);
-    return p ? resolveAssetUrl(p.thumbnailImage) : undefined;
+    if (p) return resolveAssetUrl(p.thumbnailImage);
+    const san = layDungSan<string>(KHOA_ANH_NEN_SU_KIEN);
+    return san ? resolveAssetUrl(san) : undefined;
   })();
   // Bản Anh đọc bài tiếng Anh (useBaiViet theo `lang`), không bao giờ gắn link sang bài Việt.
   // Bài chưa đăng hoặc đã xoá thì tự rơi khỏi danh sách.
@@ -86,7 +94,7 @@ const LoaiSuKienPage = () => {
         path={duong}
         image={anhNen}
         jsonLd={[
-          serviceSchema({ name: trang.h1, description: trang.moTaSeo, path: dd(duong), image: anhNen }),
+          serviceSchema({ name: trang.h1, description: trang.moTaSeo, path: dd(duong), image: anhNen, giaTu: GIA_TU_SU_KIEN }),
           breadcrumbSchema([
             { name: t.nav.home, path: dd("/") },
             { name: t.nav.services, path: dd("/service") },
@@ -126,21 +134,19 @@ const LoaiSuKienPage = () => {
             <ArrowLeftIcon size={14} />
             {nhan.tenDichVu}
           </Link>
-          <h1 className="text-foreground text-4xl font-bold tracking-tight text-balance md:text-6xl">
+          <h1 className="text-foreground text-4xl leading-[1.12] font-bold tracking-tight text-balance md:text-6xl">
             {giuLienCum(trang.h1)}
             {/* Dấu phẩy ẩn: chữ H1 máy đọc thành "…hội nghị, hội thảo…" — khớp từng chữ
                 với H1 trong bản dựng sẵn (scripts/prerender-meta.mjs). */}
             <span className="sr-only">, </span>
-            <span className="from-primary via-chart-2 to-chart-4 mt-1 block bg-linear-to-r bg-clip-text text-3xl text-transparent text-balance md:text-5xl">
+            <span className="from-primary via-chart-2 to-chart-4 mt-1 block bg-linear-to-r bg-clip-text text-3xl leading-[1.12] text-transparent text-balance md:text-5xl">
               {giuLienCum(trang.dongVang)}
             </span>
           </h1>
-          <p className="text-muted-foreground mx-auto mt-6 line-clamp-3 max-w-2xl text-base leading-relaxed md:line-clamp-none md:text-lg">
-            {trang.moDau}
-          </p>
+          <DoanMoDauGap>{trang.moDau}</DoanMoDauGap>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Button
-              onClick={() => navigate(dd("/contact"))}
+              onClick={() => navigate(dd(`/contact?dich-vu=${SLUG_DICH_VU}`))}
               className="bg-primary text-primary-foreground hover:bg-primary/90 h-auto min-h-11 gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
             >
               <RocketLaunchIcon size={18} weight="fill" />
@@ -225,7 +231,7 @@ const LoaiSuKienPage = () => {
             {duAn.map((p, i) => (
               <Reveal
                 key={p.id}
-                delay={i * 60}
+                delay={treTheoHang(i)}
                 className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-5rem)/6)]"
               >
                 <Link
@@ -235,7 +241,7 @@ const LoaiSuKienPage = () => {
                   <img
                     src={resolveAssetUrl(p.thumbnailImage)}
                     srcSet={srcSetAnh(resolveAssetUrl(p.thumbnailImage))}
-                    sizes="(min-width: 1024px) 17vw, (min-width: 640px) 33vw, 50vw"
+                    sizes={sizesTheDoc([6, 3, 2])}
                     alt={p.title}
                     loading="lazy"
                     decoding="async"
@@ -262,7 +268,7 @@ const LoaiSuKienPage = () => {
         </Reveal>
         <div className="flex flex-col gap-3">
           {trang.hoiDap.map((x, i) => (
-            <Reveal key={x.q} delay={i * 60}>
+            <Reveal key={x.q} delay={treTheoHang(i)}>
               <div className="border-border bg-card overflow-hidden rounded-2xl border">
                 <button
                   type="button"
@@ -295,7 +301,7 @@ const LoaiSuKienPage = () => {
           </Reveal>
           <div className="grid gap-4 md:grid-cols-2">
             {bai.map((b, i) => (
-              <Reveal key={b.id} delay={i * 60} className="h-full">
+              <Reveal key={b.id} delay={treTheoHang(i)} className="h-full">
                 <Link
                   to={duongBai(b.slug)}
                   className="group border-border bg-card hover:border-primary/50 flex h-full flex-col gap-2 rounded-2xl border p-6 transition-colors"
@@ -309,7 +315,7 @@ const LoaiSuKienPage = () => {
               </Reveal>
             ))}
             {loaiKhac.map(({ k, tr }, i) => (
-              <Reveal key={k} delay={(bai.length + i) * 60} className="h-full">
+              <Reveal key={k} delay={treTheoHang(bai.length + i)} className="h-full">
                 <Link
                   to={dd(`/su-kien/${k}`)}
                   className="group border-border bg-card hover:border-primary/50 flex h-full flex-col gap-2 rounded-2xl border p-6 transition-colors"

@@ -108,6 +108,11 @@ export function dichBangGia(htmlVi, tuDien = docTuDien()) {
       .replace(/href="https:\/\/www\.beezvn\.com\/bang-gia"/, `href="${SITE}/en/bang-gia"`),
   );
 
+  // Số điện thoại bản Anh (đợt AP, 30/12/2026, câu H2): chữ "+84 967 33 55 77" và link
+  // tel:+84… để khách nước ngoài gọi được. Chữ chỉ có chữ số không đi qua từ điển nên
+  // thay riêng ở đây; link Zalo (zalo.me/0967335577) giữ nguyên.
+  html = html.replace(/href="tel:0967335577"/g, 'href="tel:+84967335577"').replace(/>0967 33 55 77</g, ">+84 967 33 55 77<");
+
   // Chip đổi ngôn ngữ (hàng chip dưới giá khởi điểm): bản Việt trỏ English,
   // bản Anh trỏ Tiếng Việt. Chạy SAU bước đổi link ở trên.
   html = html.replace(

@@ -1,4 +1,5 @@
 import { Marked } from "marked";
+import { lienKetGoi } from "#lib/soDienThoai";
 
 /**
  * Đổi thân bài (Markdown) sang HTML để hiện trên web.
@@ -96,7 +97,7 @@ function soThanhLinkGoi(html: string): string {
     .map((manh, i) =>
       i % 2 === 1
         ? manh
-        : manh.replace(SO_DI_DONG, (so) => `<a href="tel:${so.replace(/\D/g, "")}">${so}</a>`),
+        : manh.replace(SO_DI_DONG, (so) => `<a href="${lienKetGoi(so)}">${so}</a>`),
     )
     .join("");
 }

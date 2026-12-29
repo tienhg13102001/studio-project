@@ -8,6 +8,7 @@ import { useDuLieuMoi } from "#hooks/useDuLieuMoi";
 import type { ApiBaiViet } from "#lib/apiTypes";
 import { hoiDapTuMarkdown, markdownSangHtml, mucLuc, ngayAnh, ngayCapNhat, ngayViet, phutDoc } from "#lib/baiViet";
 import { ngonNguTuDuongDan } from "#i18n";
+import CAP_BAI_VIET from "../data/cap-bai-viet.json";
 import { nhanMang } from "#lib/seoTrangTinh";
 import { SITE_URL, TAC_GIA, breadcrumbSchema, faqSchema } from "#lib/structuredData";
 import { ArrowRightIcon } from "@phosphor-icons/react";
@@ -103,6 +104,12 @@ const BaiVietPage = () => {
   }
 
   const duongDan = en ? `/en/articles/${bai.slug}` : `/bai-viet/${bai.slug}`;
+  // Cặp Việt ↔ Anh cùng nội dung (đợt AP, W8) — xem src/data/cap-bai-viet.json.
+  const capBai = (() => {
+    const cap = CAP_BAI_VIET.cap as Record<string, string>;
+    const viSlug = en ? Object.keys(cap).find((k) => cap[k] === bai.slug) : cap[bai.slug] ? bai.slug : undefined;
+    return viSlug ? { vi: `/bai-viet/${viSlug}`, en: `/en/articles/${cap[viSlug]}` } : undefined;
+  })();
   const anh = bai.anhBia ? resolveAssetUrl(bai.anhBia) : "";
   const capNhat = ngayCapNhat(bai.ngayDang, bai.updatedAt, en);
   const faqLd = faqSchema(hoiDapTuMarkdown(bai.noiDung ?? ""));
@@ -117,6 +124,7 @@ const BaiVietPage = () => {
         titleTemplate={!bai.tieuDeSeo?.trim()}
         description={bai.moTa}
         path={duongDan}
+        cap={capBai}
         image={anh || undefined}
         type="article"
         jsonLd={[

@@ -29,6 +29,7 @@ import {
   SpinnerIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import LogoZalo from "../assets/icons/LogoZalo";
 import { hienSoDienThoai, lienKetGoi } from "#lib/soDienThoai";
 
@@ -60,6 +61,16 @@ const ContactPage: React.FC = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   // Lỗi từng ô, chỉ hiện sau lần bấm gửi đầu tiên (đợt V, mục C3).
   const [daBamGui, setDaBamGui] = useState(false);
+
+  // Đi từ trang một mảng (nút "Nhận báo giá" ở trang dịch vụ, trang /su-kien) thì
+  // chọn sẵn dịch vụ đó: ?dich-vu=<slug> (đợt AP, mục K1). Khách vẫn đổi được;
+  // chỉ là giá trị mặc định khi khách chưa tự chọn, không đè lựa chọn của khách.
+  // Suy ra lúc vẽ, không ghi vào state bằng effect: danh sách dịch vụ về sau
+  // nên effect sẽ phải gọi setState thêm một lượt vẽ.
+  const [thamSo] = useSearchParams();
+  const dichVuTuTrang = thamSo.get("dich-vu");
+  const dichVuSan = (dichVuTuTrang && services?.find((x) => x.slug === dichVuTuTrang)?.id) || "";
+  const dichVuChon = form.service || dichVuSan;
 
   const set =
     (field: keyof FormState) =>
@@ -98,13 +109,13 @@ const ContactPage: React.FC = () => {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await apiPost("/api/contact/inquiry", form);
+      await apiPost("/api/contact/inquiry", { ...form, service: dichVuChon });
       setSent(true);
       setForm(EMPTY_FORM);
       setDaBamGui(false);
     } catch {
       // Không in nguyên văn lỗi máy chủ (tiếng Anh, kỹ thuật) cho khách.
-      setSubmitError(t.contact.loiGui.replace("{so}", hienSoDienThoai(contact?.phone) || "0967 33 55 77"));
+      setSubmitError(t.contact.loiGui.replace("{so}", hienSoDienThoai(contact?.phone, lang) || hienSoDienThoai("0967335577", lang)));
     } finally {
       setSubmitting(false);
     }
@@ -141,7 +152,7 @@ const ContactPage: React.FC = () => {
       <Seo {...seoTrangTinh("/contact", lang)} path="/contact" />
       <PageHero
         title={t.contact.pageTitle}
-        subtitle={localized(contact.subheading, lang)}
+        subtitle={t.contact.phuDe}
       />
 
       <div className="mx-auto max-w-5xl px-6 pb-24 md:px-12">
@@ -168,7 +179,7 @@ const ContactPage: React.FC = () => {
                   {
                     icon: <PhoneIcon size={18} weight="duotone" />,
                     label: t.contact.phoneLabel,
-                    value: hienSoDienThoai(contact.phone),
+                    value: hienSoDienThoai(contact.phone, lang),
                     href: lienKetGoi(contact.phone),
                   },
                   {
@@ -251,7 +262,11 @@ const ContactPage: React.FC = () => {
           </Reveal>
 
           {/* ── Right: Form ────────────────────────────────── */}
-          <Reveal direction="left" delay={120}>
+          {/* Điện thoại: form lên TRƯỚC khối thông tin (đợt AP, mục K1). Trước đây bấm
+              "Nhận báo giá" xong, màn đầu chỉ có tiêu đề, email, địa chỉ, giờ làm việc:
+              form bắt đầu ở y=981 mà thanh liên hệ đáy che từ y=779. Máy tính vẫn
+              hai cột như cũ (thông tin trái, form phải). */}
+          <Reveal direction="left" delay={120} className="order-first lg:order-none">
             <div className="border-border bg-background/40 rounded-2xl border p-6 backdrop-blur-sm">
               <h2 className="text-foreground mb-5 text-lg font-bold">{t.contact.formTitle}</h2>
 
@@ -340,7 +355,7 @@ const ContactPage: React.FC = () => {
                   <div>
                     <Label htmlFor="lh-service" className="text-foreground mb-1.5 text-sm">{t.contact.serviceLabel}</Label>
                     <Select
-                      value={form.service}
+                      value={dichVuChon}
                       onValueChange={(v) => setForm((prev) => ({ ...prev, service: v }))}
                     >
                       {/* Cùng cao, cùng màu chữ gợi ý với các ô khác (đợt V, mục C4):
