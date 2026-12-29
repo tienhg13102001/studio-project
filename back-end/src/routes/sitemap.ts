@@ -51,8 +51,9 @@ const TINH_CO_BAN_ANH = new Set([
  * Chữ nằm trong front-end/src/data/trang-su-kien.json (+ -en.json) mà back-end
  * không đọc được (hai bản Docker dựng riêng), nên ghi tay: SỬA CHỮ TRANG NÀO
  * Ở ĐÓ THÌ ĐỔI NGÀY NÀY. Ngày sai còn hại hơn không có ngày — Google thôi tin lastmod.
+ * Đợt AO (29/12/2026): cả 5 trang thêm "TP. Hồ Chí Minh (Sài Gòn)"; /su-kien/ra-mat-san-pham thêm thẻ dự án Maserati.
  */
-const NGAY_SUA_TRANG_SU_KIEN = "2026-12-15";
+const NGAY_SUA_TRANG_SU_KIEN = "2026-12-29";
 /**
  * Bản /en của 5 trang đó đổi riêng (đợt AL, 23/12/2026: khối "Read more" hiện bài
  * tiếng Anh; đợt AN, 28/12/2026: thêm bài giá video-production-cost-vietnam-2026 vào
