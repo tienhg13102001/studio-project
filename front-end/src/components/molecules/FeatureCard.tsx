@@ -39,7 +39,11 @@ const FeatureCard: React.FC<Props> = ({ card, variant, to, state, onClick }) => 
         <img
           src={card.thumbnailImage}
           srcSet={srcSetAnh(card.thumbnailImage)}
-          sizes={isVertical ? "220px" : "380px"}
+          // Thẻ DỌC 180×250 / 220×320 mà phần lớn ảnh bìa là ảnh NGANG 16:9: object-cover
+          // phủ theo CHIỀU CAO nên tệp phải rộng ≈ cao thẻ × 16/9 (250 → 444, 320 → 569).
+          // Khai "220px" thì trình duyệt tải tệp 320w rồi phóng ×1,78 — thẻ dọc mờ hơn
+          // thẻ ngang (Hoàn hỏi 30/12/2026). Cùng lý do với `sizesTheDoc` ở lib/api.ts.
+          sizes={isVertical ? "(min-width: 768px) 569px, 444px" : "380px"}
           alt={card.title}
           loading="lazy"
           decoding="async"

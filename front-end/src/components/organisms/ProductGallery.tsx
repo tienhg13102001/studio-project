@@ -10,6 +10,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type FC } fro
 
 // Số ảnh tối đa mỗi nhóm — giữ khối gallery gọn trong khung, không dàn quá dài.
 const MAX_PER_GROUP = 12;
+// Nhóm KHÔNG hiện ở khối này: Hoàn bỏ tab "Đồ ăn & sản phẩm" (30/12/2026) vì ảnh không
+// đẹp bằng các tab khác. Chỉ ẩn ở trang chủ; ảnh vẫn nằm trong Portal và trang dự án.
+const AN_NHOM = new Set(["F&B"]);
 const GAP = 6; // khoảng cách giữa các ảnh (px) — nhỏ cho thoáng nhẹ
 // Tỉ lệ mặc định (w/h) khi chưa đo được ảnh — đa số ảnh là chân dung nên giả định dọc.
 const DEFAULT_RATIO = 0.72;
@@ -107,7 +110,8 @@ const GalleryImage: FC<{
 const ProductGallery: FC = () => {
   const t = useTranslation();
   const { lang } = useLanguage();
-  const { groups, loading } = useProjectPhotos();
+  const { groups: tatCa, loading } = useProjectPhotos();
+  const groups = useMemo(() => tatCa?.filter((g) => !AN_NHOM.has(g.tag)) ?? null, [tatCa]);
   // Tag đang chọn. null = chưa chọn → mặc định rơi về nhóm đầu tiên (xem `active`).
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
@@ -140,8 +144,15 @@ const ProductGallery: FC = () => {
     return justify(rs, width, targetHeight);
   }, [items, ratios, width]);
 
+  // GIỮ TỈ LỆ ĐO LẦN ĐẦU, không cập nhật ở các lần `load` sau.
+  // Ảnh có srcset theo bề ngang (`320w`…) thì naturalWidth/Height KHÔNG phải cỡ tệp mà là
+  // cỡ quy đổi theo `sizes`, làm tròn số nguyên ⇒ tỉ lệ đo lệch theo `sizes` (0,7534 ↔
+  // 0,7500). Mà `sizes` lại lấy theo bề ngang ô = chiều cao hàng × tỉ lệ ⇒ đổi tỉ lệ →
+  // dàn lại hàng → đổi `sizes` → trình duyệt bắn `load` lần nữa → tỉ lệ lại lệch… Vòng
+  // lặp không dừng: đo 30/12/2026 trên web thật, đứng yên 6 giây mà ảnh tải 56.000–166.000
+  // lần, bố cục nhảy qua lại giữa 2 kiểu — Hoàn thấy "rung bần bật" ở tab Đồ ăn.
   const onRatio = (src: string, ratio: number) =>
-    setRatios((prev) => (prev[src] === ratio ? prev : { ...prev, [src]: ratio }));
+    setRatios((prev) => (src in prev ? prev : { ...prev, [src]: ratio }));
 
   // Đóng lightbox bằng Escape + khoá scroll body khi đang mở.
   useEffect(() => {
