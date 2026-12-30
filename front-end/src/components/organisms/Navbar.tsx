@@ -44,9 +44,23 @@ const Navbar: React.FC<Props> = () => {
         cột giữa và nằm lửng ở tâm màn hình, bên phải trống ~120px (đo 23/11/2026).
         Nên nhóm nút được ghim cứng vào cột 3 bằng `col-start-3`.
       */}
-      <nav
-        className={`fixed top-0 left-0 z-20 grid w-full grid-cols-[1fr_auto_1fr] items-center px-6 py-4 transition-all duration-700 md:px-[max(3rem,calc(50%_-_37rem))] ${scrolled && pathname === "/" ? "bg-background/50 shadow-sm backdrop-blur-sm" : pathname !== "/" ? "bg-background/50 shadow-sm backdrop-blur-sm" : "bg-transparent"}`}
-      >
+      <nav className="fixed top-0 left-0 z-20 grid w-full grid-cols-[1fr_auto_1fr] items-center px-6 py-4 md:px-[max(3rem,calc(50%_-_37rem))]">
+        {/*
+          KÍNH CỦA THANH ĐẦU NẰM Ở LỚP NỀN RIÊNG, KHÔNG ĐẶT TRÊN CHÍNH <nav>.
+
+          Phần tử có `backdrop-filter` thành "gốc nền" (backdrop root) cho mọi con của
+          nó: kính lồng bên trong chỉ làm mờ được những gì vẽ TRONG khung cha. Menu thả
+          "Dịch vụ" là con của <nav> nhưng thò ra ngoài khung thanh đầu ⇒ trên mọi
+          trang con (và trang chủ khi đã cuộn) kính của nó không làm mờ trang phía
+          sau, chỉ phủ màu 70% — nhìn xuyên rõ chữ (Hoàn báo 30/12/2026 sau đợt AQ;
+          đo: chữ H1 trang TVC đọc được qua menu). Lớp nền là anh em của menu, không
+          phải cha, nên menu lại làm mờ được cả trang. Ngăn kéo điện thoại đo trước
+          và sau như nhau.
+        */}
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 -z-10 transition-all duration-700 ${scrolled || pathname !== "/" ? "bg-background/50 shadow-sm backdrop-blur-sm" : "bg-transparent"}`}
+        />
         {/*
           THẺ <Link> CHỨ KHÔNG PHẢI <div onClick>.
 
@@ -80,9 +94,12 @@ const Navbar: React.FC<Props> = () => {
           {/* Hotline — khách gọi trực tiếp, 1 chạm. Chỗ hẹp trên mobile nên chỉ
               hiện từ desktop; bản mobile nằm trong menu trượt. */}
           {landing?.phone && (
+            // whitespace-nowrap + shrink-0: cột phải (1fr) hẹp hơn cụm nút ở 1024–1248px và
+            // từ 1536px (menu giữa nới gap-8) nên số bị bẻ "0967 33 55 / 77", bản Anh tới 4
+            // dòng (Hoàn báo 30/12/2026). Số điện thoại không bao giờ được bẻ.
             <a
               href={lienKetGoi(landing.phone)}
-              className="text-foreground hover:text-primary focus-visible:ring-primary mr-1 ml-4 hidden items-center gap-1.5 rounded-md px-1 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none lg:inline-flex"
+              className="text-foreground hover:text-primary focus-visible:ring-primary mr-1 ml-4 hidden shrink-0 items-center gap-1.5 rounded-md px-1 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:outline-none lg:inline-flex"
             >
               <PhoneIcon size={16} weight="fill" className="text-primary" />
               {landing.phone}
