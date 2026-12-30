@@ -5,8 +5,10 @@ import Reveal from "#components/Reveal";
 import Seo from "#components/Seo";
 import { Button } from "#components/ui/button";
 import CTASection from "#components/organisms/CTASection";
+import DoanMoDauGap from "#components/molecules/DoanMoDauGap";
 import { useTranslation } from "#i18n";
 import { breadcrumbSchema, faqSchema, SITE_URL } from "#lib/structuredData";
+import { giuLienCum } from "#lib/hienThiChu";
 import duLieu from "../data/ve-bee-z.json";
 
 /**
@@ -83,8 +85,9 @@ const VeBeeZPage = () => {
               {D.dongVang}
             </span>
           </h1>
-          {/* Điện thoại gọn 3 dòng như trang dịch vụ (AC2-04): đoạn 7 dòng đẩy nút báo giá xuống tận đáy màn đầu. */}
-          <p className="text-muted-foreground mx-auto mt-6 line-clamp-3 max-w-2xl text-base leading-relaxed md:line-clamp-none md:text-lg">{D.moDau}</p>
+          {/* Điện thoại gập 3 dòng KÈM nút "Xem thêm" (đợt AQ, mục T2): trước đây cắt cứng "…"
+              giữa câu mà không mở được. Dùng chung khối với trang dịch vụ và /su-kien. */}
+          <DoanMoDauGap>{D.moDau}</DoanMoDauGap>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Button
               onClick={() => navigate("/contact")}
@@ -182,7 +185,7 @@ const VeBeeZPage = () => {
                 </button>
                 <div className={`grid transition-all duration-300 ${moHoi === i ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
                   <div className="overflow-hidden">
-                    <p className="border-border text-muted-foreground border-t px-6 py-4 text-sm leading-relaxed">{x.a}</p>
+                    <p className="border-border text-muted-foreground border-t px-6 py-4 text-sm leading-relaxed">{giuLienCum(x.a)}</p>
                   </div>
                 </div>
               </div>

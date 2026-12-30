@@ -53,13 +53,18 @@ const WhoWeAre: React.FC = () => {
       <div className="mx-auto max-w-7xl px-6 md:px-12 pb-16 pt-10 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16 items-center">
         {/* Left — featured image */}
         <Reveal direction="right">
+          {/* Đợt AQ (30/12/2026, mục M10): bỏ bóng đổ đậm + 2 ô vàng trang trí ở góc — phần
+              còn lại của web phẳng. Bo 4px như mọi ảnh (M2). */}
           <div className="relative">
-            <div className="bg-muted/40 overflow-hidden rounded-2xl shadow-2xl aspect-5/6">
+            <div className="bg-muted/40 rounded-anh overflow-hidden aspect-5/6">
               {!choNoiDung && (
                 <img
                   src={aboutImageSrc}
                   srcSet={srcSetAnh(aboutImageSrc)}
-                  sizes="(min-width: 768px) 45vw, 100vw"
+                  // Ảnh ngang 3:2 trong khung dọc 5:6: object-cover cắt theo CHIỀU CAO nên tệp
+                  // phải rộng ≈ cao khung × 1,5. Khai theo bề ngang khung thì trình duyệt chọn
+                  // tệp 640w rồi phóng ×1,57, ảnh mờ (M10).
+                  sizes="(min-width: 1280px) 1008px, (min-width: 768px) 80vw, 160vw"
                   alt="Đội ngũ Bee Z Production tại phim trường"
                   loading="lazy"
                   decoding="async"
@@ -69,9 +74,6 @@ const WhoWeAre: React.FC = () => {
                 />
               )}
             </div>
-            {/* Decorative accent */}
-            <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-2xl bg-primary/20 -z-10" />
-            <div className="absolute -top-4 -left-4 h-16 w-16 rounded-xl bg-primary/10 -z-10" />
           </div>
         </Reveal>
 
@@ -94,8 +96,8 @@ const WhoWeAre: React.FC = () => {
         </Reveal>
       </div>
 
-      {/* Stats marquee */}
-      <div className="border-y border-border/50 bg-muted/30 py-4 overflow-hidden w-2/3 md:w-1/2 max-w-7xl mx-auto">
+      {/* Stats marquee — rộng hết khung (M10): trước chỉ 640px / 260px nên cắt chữ hai đầu. */}
+      <div className="border-y border-border/50 bg-muted/30 py-4 overflow-hidden w-full max-w-7xl mx-auto">
         <MarqueeRow direction="left">
           {[...t.team.stats, ...t.team.stats, ...t.team.stats].map((stat, i) => (
             <div key={i} className="flex shrink-0 items-center gap-3">
@@ -113,21 +115,24 @@ const WhoWeAre: React.FC = () => {
           <MarqueeRow direction="right">
             {/* Đang tải Portfolio: ô trống đúng cỡ giữ chiều cao dải, không hiện ảnh dự phòng. */}
             {!galleryImages &&
-              Array.from({ length: 10 }, (_, i) => <div key={i} className="bg-muted/40 h-48 w-72 shrink-0 rounded-xl" />)}
+              Array.from({ length: 10 }, (_, i) => <div key={i} className="bg-muted/40 h-48 w-72 shrink-0 rounded-anh" />)}
             {galleryImages?.concat(galleryImages).map((src, i) => (
-              <div key={i} className="shrink-0 h-48 w-72 overflow-hidden rounded-xl shadow-md">
+              <div key={i} className="shrink-0 h-48 w-72 overflow-hidden rounded-anh shadow-md">
                 {/* Bản thu nhỏ đúng cỡ ô 288×192 (đợt V, mục T1 — trước tải 9 ảnh
                     gốc ~940 KB). */}
                 <img
                   src={src}
                   srcSet={srcSetAnh(src)}
                   sizes="288px"
-                  alt={`Hậu trường sản xuất của Bee Z Production ${i + 1}`}
+                  // Ảnh lấy từ mục Portfolio trong Portal (phần lớn là trang hồ sơ năng lực),
+                  // không phải ảnh hậu trường — chú thích cũ ghi sai (M10).
+                  alt={lang === "en" ? `Bee Z Production featured image ${i + 1}` : `Hình ảnh tiêu biểu của Bee Z Production ${i + 1}`}
                   loading="lazy"
                   decoding="async"
                   width={288}
                   height={192}
-                  className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                  // object-top: trang hồ sơ bị cắt mất đầu trang khi lấy giữa (M10).
+                  className="h-full w-full object-cover object-top transition-transform duration-500 hover:scale-105"
                 />
               </div>
             ))}

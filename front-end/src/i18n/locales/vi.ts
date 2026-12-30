@@ -162,6 +162,8 @@ const vi = {
       "Cần hỏi về dịch vụ, báo giá hay bất cứ điều gì, cứ nhắn. Bee Z trả lời.",
     emailLabel: "Email",
     phoneLabel: "Điện thoại",
+    // Nhãn trên số điện thoại to ở /contact (đợt AQ, mục M8).
+    phoneZaloLabel: "Điện thoại · Zalo",
     locationLabel: "Địa điểm",
     workingHours: "Giờ làm việc",
     connectWithUs: "Theo dõi Bee Z",

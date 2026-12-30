@@ -565,16 +565,18 @@ export default apiClient;
 const CO_ANH = [320, 640, 960, 1280] as const;
 
 /**
- * `sizes` cho ảnh bìa trong thẻ DỌC 9:16 (đợt AP, 30/12/2026, soát giao diện mục 2).
- * Ảnh bìa là ảnh ngang 16:9, `object-cover` trong khung 9:16 nên ảnh phải rộng ≈
- * cao thẻ × 16/9 = 3,16 lần bề ngang thẻ. Khai theo bề ngang thẻ thì trình duyệt
+ * `sizes` cho ảnh bìa trong thẻ DỌC 3:4 (đợt AP, 30/12/2026, soát giao diện mục 2;
+ * thẻ từng là 9:16, Hoàn chọn 3:4 ở phiếu mẫu G1 vì 51/73 ảnh bìa là ảnh ngang và
+ * khung 9:16 chỉ lộ 31–37% bề ngang ảnh, mất đầu xe, mặt người).
+ * Ảnh bìa là ảnh ngang 16:9, `object-cover` trong khung 3:4 nên ảnh phải rộng ≈
+ * cao thẻ × 16/9 = 4/3 × 16/9 ≈ 2,37 lần bề ngang thẻ. Khai theo bề ngang thẻ thì trình duyệt
  * chọn tệp 320w cho thẻ 232px rồi phóng ×2,2 — ảnh mờ. Ảnh nằm dưới màn đầu, tải
  * lười, nên tệp lớn hơn không làm chậm lúc mở trang.
  * `cot` = số cột ở [≥1024px, ≥640px, hẹp hơn]; khung chứa max-w-7xl (1280px) px-6,
  * khe gap-4 (16px) — đúng như lưới ở ServicePage và LoaiSuKienPage.
  */
 export function sizesTheDoc(cot: readonly [number, number, number]): string {
-  const HE_SO = 3.16;
+  const HE_SO = 2.37;
   const le = 48;
   const the = (n: number) => `calc((100vw - ${le + (n - 1) * 16}px) / ${n} * ${HE_SO})`;
   const tran = Math.round(((1280 - le - (cot[0] - 1) * 16) / cot[0]) * HE_SO);

@@ -28,7 +28,7 @@ type Props = {
 const FeatureCard: React.FC<Props> = ({ card, variant, to, state, onClick }) => {
   const isVertical = variant === "vertical";
   // `block`: thẻ <a> mặc định là inline; <button> cũ là inline-block.
-  const lop = `group bg-card border-border focus-visible:ring-primary block shrink-0 cursor-pointer overflow-hidden rounded-xl border text-left transition-transform duration-300 focus-visible:ring-2 focus-visible:outline-none ${
+  const lop = `group bg-card border-border focus-visible:ring-primary block shrink-0 cursor-pointer overflow-hidden rounded-anh border text-left transition-transform duration-300 focus-visible:ring-2 focus-visible:outline-none ${
     isVertical ? "w-45 md:w-55" : "w-75 md:w-95"
   }`;
 

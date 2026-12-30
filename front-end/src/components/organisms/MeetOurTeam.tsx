@@ -2,6 +2,7 @@ import { useTranslation, useLanguage } from "#i18n";
 import { useTeam } from "#hooks/useTeam";
 import { resolveAssetUrl } from "#lib/api";
 import { localized } from "#lib/localized";
+import { giuLienCum } from "#lib/hienThiChu";
 import Reveal from "#components/Reveal";
 import SpotlightCard from "#components/molecules/SpotlightCard";
 
@@ -96,7 +97,7 @@ const MeetOurTeam: React.FC = () => {
 
               {featured.bio && (
                 <p className="text-muted-foreground text-sm leading-relaxed max-w-lg">
-                  {localized(featured.bio, lang)}
+                  {giuLienCum(localized(featured.bio, lang))}
                 </p>
               )}
 

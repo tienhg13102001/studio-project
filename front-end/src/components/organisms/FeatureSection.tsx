@@ -5,7 +5,7 @@ import SectionHeader from "#components/molecules/SectionHeader";
 import { useProjects, type ProjectDisplay } from "#hooks/useProjects";
 import { useLanguage, useTranslation } from "#i18n";
 import type { FC } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { duongDanDuAn } from "#lib/urls";
 import ProjectDetail from "./ProjectDetail";
 
@@ -74,9 +74,19 @@ const FeatureSection: FC<Props> = () => {
   return (
     <>
       <section className="flex min-h-screen flex-col justify-center overflow-hidden py-16 font-sans">
-        <div className="mx-auto mb-10 w-full max-w-7xl px-6">
+        <div className="mx-auto mb-10 w-full max-w-7xl px-6 md:px-12">
           <Reveal>
-            <SectionHeader title={t.featured.sectionTitle} subtitle="" />
+            {/* Dải "Nổi bật" mở được từng dự án nhưng trước không có đường sang /portfolio (đợt AQ, mục M3). */}
+            <SectionHeader
+              title={t.featured.sectionTitle}
+              subtitle=""
+              trai
+              phai={
+                <Link to={dd("/portfolio")} className="text-primary inline-flex min-h-11 items-center text-sm whitespace-nowrap hover:underline">
+                  {lang === "en" ? "View all projects →" : "Xem tất cả dự án →"}
+                </Link>
+              }
+            />
           </Reveal>
         </div>
 

@@ -16,7 +16,7 @@ const ServicesPage = () => {
       <Seo {...seoTrangTinh("/service", lang)} path="/service" />
       <PageHero title={t.services.pageTitle} subtitle={t.services.sectionSubtitle} />
 
-      <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-6 pb-24 md:px-12">
         {loading && (
           <div className="flex min-h-[40vh] items-center justify-center">
             <div className="border-primary h-10 w-10 animate-spin rounded-full border-4 border-t-transparent" />

@@ -48,7 +48,7 @@ const Footer: React.FC = () => {
 
   return (
     <footer className="border-border bg-card/50 text-foreground border-t">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-12 md:grid-cols-2 md:px-12 lg:grid-cols-4">
         {/* Brand */}
         <div className="space-y-4">
           <Link to={dd("/")} className="inline-flex items-center gap-2">
@@ -165,7 +165,7 @@ const Footer: React.FC = () => {
                 <PhoneIcon size={16} className="text-primary mt-0.5 shrink-0" />
                 <a
                   href={lienKetGoi(contact.phone)}
-                  className="text-muted-foreground hover:text-foreground -my-3 inline-flex min-h-11 items-center transition-colors md:my-0 md:inline md:min-h-0"
+                  className="text-muted-foreground hover:text-primary -my-3 inline-flex min-h-11 items-center transition-colors md:my-0 md:inline md:min-h-0"
                 >
                   {hienSoDienThoai(contact.phone, lang)}
                 </a>
@@ -176,7 +176,7 @@ const Footer: React.FC = () => {
                 <EnvelopeSimpleIcon size={16} className="text-primary mt-0.5 shrink-0" />
                 <a
                   href={`mailto:${contact.email}`}
-                  className="text-muted-foreground hover:text-foreground -my-3 inline-flex min-h-11 items-center transition-colors md:my-0 md:inline md:min-h-0"
+                  className="text-muted-foreground hover:text-primary -my-3 inline-flex min-h-11 items-center transition-colors md:my-0 md:inline md:min-h-0"
                 >
                   {contact.email}
                 </a>
@@ -226,7 +226,7 @@ const Footer: React.FC = () => {
       {/* Bottom bar */}
       <div className="border-border border-t">
         {/* `md:pr-24`: chừa chỗ cho nút Zalo nổi góc phải, kẻo nó che link cuối hàng. */}
-        <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-6 py-4 sm:flex-row sm:justify-between md:pr-24">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-6 py-4 sm:flex-row sm:justify-between md:pr-24 md:pl-12">
           <div className="text-muted-foreground space-y-1 text-center text-xs sm:text-left">
             <p>{t.footer.rights.replace("{year}", String(year))}</p>
             {/* Tên pháp lý + mã số thuế: khách doanh nghiệp hay soi trước khi
@@ -234,10 +234,10 @@ const Footer: React.FC = () => {
             <p>{t.footer.legal}</p>
           </div>
           <div className="text-muted-foreground flex items-center gap-4 text-xs">
-            <Link to={dd("/chinh-sach-bao-mat")} className="hover:text-foreground inline-flex min-h-11 items-center transition-colors md:min-h-0">
+            <Link to={dd("/chinh-sach-bao-mat")} className="hover:text-primary inline-flex min-h-11 items-center transition-colors md:min-h-0">
               {t.footer.privacy}
             </Link>
-            <Link to="/portal" rel="nofollow" className="hover:text-foreground inline-flex min-h-11 items-center transition-colors md:min-h-0">
+            <Link to="/portal" rel="nofollow" className="hover:text-primary inline-flex min-h-11 items-center transition-colors md:min-h-0">
               {t.footer.internal}
             </Link>
           </div>

@@ -66,7 +66,7 @@ const GalleryImage: FC<{
       onClick={() => onOpen(src)}
       aria-label={`Phóng to ảnh ${index + 1} — ${groupLabel}`}
       style={style}
-      className="group border-border/40 bg-muted focus-visible:ring-primary relative block shrink-0 overflow-hidden rounded-lg border focus-visible:ring-2 focus-visible:outline-none"
+      className="group border-border/40 bg-muted focus-visible:ring-primary relative block shrink-0 overflow-hidden rounded-anh border focus-visible:ring-2 focus-visible:outline-none"
     >
       {!loaded && <div className="bg-foreground/8 absolute inset-0 animate-pulse" />}
       {/*
@@ -161,13 +161,13 @@ const ProductGallery: FC = () => {
   if (loading) {
     return (
       <section className="overflow-hidden py-16 font-sans md:py-24">
-        <div className="mx-auto w-full max-w-7xl px-6">
-          <SectionHeader title={t.gallery.sectionTitle} subtitle={t.gallery.sectionSubtitle} />
-          <div className="mx-auto flex max-w-3xl flex-wrap gap-1.5">
+        <div className="mx-auto w-full max-w-7xl px-6 md:px-12">
+          <SectionHeader title={t.gallery.sectionTitle} subtitle={t.gallery.sectionSubtitle} trai />
+          <div className="flex flex-wrap gap-1.5">
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
-                className="bg-foreground/8 h-60 flex-1 animate-pulse rounded-lg"
+                className="bg-foreground/8 h-60 flex-1 animate-pulse rounded-anh"
                 style={{ minWidth: i % 2 ? 180 : 220 }}
               />
             ))}
@@ -181,17 +181,17 @@ const ProductGallery: FC = () => {
 
   return (
     <section className="overflow-hidden py-16 font-sans md:py-24">
-      <div className="mx-auto w-full max-w-7xl px-6">
+      <div className="mx-auto w-full max-w-7xl px-6 md:px-12">
         <Reveal>
-          <SectionHeader title={t.gallery.sectionTitle} subtitle={t.gallery.sectionSubtitle} />
+          <SectionHeader title={t.gallery.sectionTitle} subtitle={t.gallery.sectionSubtitle} trai />
         </Reveal>
 
         {/* Tabs lọc theo tag (chỉ hiện khi có nhiều hơn 1 nhóm). */}
         {groups.length > 1 && (
           <Reveal>
-            {/* Điện thoại: lưới 2 cột, nút cao 44px bo 8px (đợt V, mục A6 — trước 4
-                viên thuốc mỗi cái một dòng, lệch nhau, chiếm ~160px). */}
-            <div className="mb-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center">
+            {/* Tab chữ như bộ lọc /portfolio (đợt AQ, mục M9): chữ trắng + gạch vàng 2px ở
+                mục đang chọn, cao 44px; căn trái theo tiêu đề khối (M3). */}
+            <div className="mb-8 flex flex-wrap gap-x-6 gap-y-1">
               {groups.map((g) => {
                 const isActive = g.tag === active.tag;
                 const label = localized(g.title, lang) || g.tag;
@@ -201,10 +201,10 @@ const ProductGallery: FC = () => {
                     type="button"
                     onClick={() => setActiveTag(g.tag)}
                     className={cn(
-                      "min-h-11 rounded-md border px-4 py-1.5 text-sm font-medium transition-colors sm:min-h-10",
+                      "min-h-11 border-b-2 py-2 text-sm font-medium whitespace-nowrap transition-colors",
                       isActive
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                        ? "border-primary text-foreground"
+                        : "text-muted-foreground hover:text-foreground border-transparent",
                     )}
                   >
                     {label}
@@ -215,8 +215,9 @@ const ProductGallery: FC = () => {
           </Reveal>
         )}
 
-        {/* Justified rows — đóng khung trong max-w-3xl, ảnh giữ đúng tỉ lệ (không crop). */}
-        <div ref={containerRef} className="mx-auto flex max-w-3xl flex-col" style={{ gap: GAP }}>
+        {/* Justified rows, ảnh giữ đúng tỉ lệ (không crop). Tràn hết bề ngang khung (đợt AQ, M3):
+            tiêu đề đã căn trái, lưới 768px căn giữa thì lệch trục với tiêu đề và tab. */}
+        <div ref={containerRef} className="flex flex-col" style={{ gap: GAP }}>
           {rows.map((row, ri) => (
             <div key={`${active.tag}-${ri}`} className="flex" style={{ gap: GAP }}>
               {row.indexes.map((i) => {
@@ -259,7 +260,7 @@ const ProductGallery: FC = () => {
             src={lightboxSrc}
             alt={`${localized(active.title, lang) || active.tag} — Bee Z Production`}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] max-w-[95vw] rounded-lg object-contain shadow-2xl"
+            className="max-h-[90vh] max-w-[95vw] rounded-anh object-contain shadow-2xl"
           />
         </div>
       )}

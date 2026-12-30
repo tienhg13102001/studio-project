@@ -66,9 +66,9 @@ const ProcessSection = () => {
   }, [steps.length]);
 
   return (
-    <section className="px-6 pt-20 pb-12 md:pt-28 md:pb-16">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeader title={t.process.sectionTitle} subtitle={t.process.sectionSubtitle} />
+    <section className="pt-20 pb-12 md:pt-28 md:pb-16">
+      <div className="mx-auto max-w-7xl px-6 md:px-12">
+        <SectionHeader title={t.process.sectionTitle} subtitle={t.process.sectionSubtitle} trai />
 
         <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-14">
           {/* Khung ảnh đứng yên — chỉ máy tính. */}

@@ -38,12 +38,14 @@ const TestimonialSection = ({ serviceId }: Props) => {
   if (items.length === 0) return null;
 
   return (
-    <section className="px-6 py-20 md:py-28">
-      <div className="mx-auto max-w-6xl">
+    <section className="py-20 md:py-28">
+      <div className="mx-auto max-w-7xl px-6 md:px-12">
         <SectionHeader
           title={t.testimonials.sectionTitle}
           subtitle={t.testimonials.sectionSubtitle}
           nho={!!serviceId}
+          // Trang chủ căn trái (đợt AQ, M3); trang dịch vụ giữ căn giữa như các khối khác ở đó.
+          trai={!serviceId}
         />
 
         {/* 2 thẻ thì lưới 2 cột căn giữa (đợt AP, mục G5): lưới 3 cột để trống 1/3

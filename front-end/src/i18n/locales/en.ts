@@ -145,6 +145,7 @@ const en = {
       "Questions about services, pricing or anything else — just write. Bee Z will answer.",
     emailLabel: "Email",
     phoneLabel: "Phone",
+    phoneZaloLabel: "Phone · Zalo",
     locationLabel: "Location",
     workingHours: "Working Hours",
     connectWithUs: "Follow Bee Z",

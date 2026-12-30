@@ -45,7 +45,7 @@ const Navbar: React.FC<Props> = () => {
         Nên nhóm nút được ghim cứng vào cột 3 bằng `col-start-3`.
       */}
       <nav
-        className={`fixed top-0 left-0 z-20 grid w-full grid-cols-[1fr_auto_1fr] items-center px-6 py-4 transition-all duration-700 md:px-12 ${scrolled && pathname === "/" ? "bg-background/50 shadow-sm backdrop-blur-sm" : pathname !== "/" ? "bg-background/50 shadow-sm backdrop-blur-sm" : "bg-transparent"}`}
+        className={`fixed top-0 left-0 z-20 grid w-full grid-cols-[1fr_auto_1fr] items-center px-6 py-4 transition-all duration-700 md:px-[max(3rem,calc(50%_-_37rem))] ${scrolled && pathname === "/" ? "bg-background/50 shadow-sm backdrop-blur-sm" : pathname !== "/" ? "bg-background/50 shadow-sm backdrop-blur-sm" : "bg-transparent"}`}
       >
         {/*
           THẺ <Link> CHỨ KHÔNG PHẢI <div onClick>.
@@ -65,7 +65,9 @@ const Navbar: React.FC<Props> = () => {
         <Link
           to={dd("/")}
           aria-label="Về trang chủ Bee Z Production"
-          className="focus-visible:ring-primary flex items-center justify-self-start rounded-md focus-visible:ring-2 focus-visible:outline-none"
+          // Đệm 6px + lề âm 6px: vùng bấm 44×44 (trước 32×32, dưới mức chạm 44px), hình
+          // logo và vị trí giữ nguyên (đợt AQ, mục T10).
+          className="-m-1.5 flex items-center justify-self-start rounded-md p-1.5"
         >
           <LogoYellow className="h-8 w-8 text-white" />
         </Link>

@@ -14,14 +14,14 @@ const ServiceSection: FC<Props> = () => {
   const { data: services } = useServices(lang);
 
   return (
-    <section id="services" className="min-h-screen px-4 py-24 font-sans sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <section id="services" className="min-h-screen py-24 font-sans">
+      <div className="mx-auto max-w-7xl px-6 md:px-12">
         <Reveal>
-          <SectionHeader title={t.services.sectionTitle} subtitle={t.services.sectionSubtitle} />
+          <SectionHeader title={t.services.sectionTitle} subtitle={t.services.sectionSubtitle} trai />
           {/* Bee Z là ai, ở đâu, giá từ bao nhiêu — bằng chữ thường, không phải khẩu
               hiệu (đợt AP, W5). Đặt ở đây chứ không ở màn đầu: màn đầu chỉ một điểm
               nhấn là video (Hoàn chốt 24/11). Bản cho bot có đúng câu này. */}
-          <p className="text-muted-foreground mx-auto -mt-8 mb-12 max-w-3xl text-center text-base leading-relaxed text-pretty">
+          <p className="text-muted-foreground -mt-8 mb-12 max-w-3xl text-base leading-relaxed text-pretty">
             {dinhNghiaBeeZ(lang)}
           </p>
         </Reveal>

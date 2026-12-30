@@ -116,12 +116,14 @@ const LoaiSuKienPage = () => {
               alt=""
               aria-hidden="true"
               fetchPriority="high"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+              className="man-dau-anh pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
-            <div className="from-background/50 via-background/75 to-background pointer-events-none absolute inset-0 bg-linear-to-b" />
+            <div className="man-dau-phu pointer-events-none absolute inset-0" />
           </>
         )}
-        <div className="from-primary/15 via-background pointer-events-none absolute inset-0 bg-linear-to-b to-transparent" />
+        <div
+          className={`pointer-events-none absolute inset-0 ${anhNen ? "man-dau-vang" : "from-primary/15 via-background bg-linear-to-b to-transparent"}`}
+        />
         <div className="animate-glow bg-primary/35 pointer-events-none absolute -top-24 left-1/2 h-80 w-80 rounded-full blur-3xl" />
 
         <div className="relative mx-auto max-w-4xl">
@@ -220,7 +222,7 @@ const LoaiSuKienPage = () => {
 
       {/* ── Dự án đúng loại này ── */}
       {duAn.length > 0 && (
-        <section id="du-an" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+        <section id="du-an" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-16 md:px-12">
           <Reveal>
             <h2 className="text-foreground mb-3 text-center text-2xl font-bold text-balance md:text-3xl">{nhan.duAnDaLam}</h2>
             <p className="text-muted-foreground mx-auto mb-10 max-w-160 text-center text-base leading-relaxed text-pretty">
@@ -236,7 +238,7 @@ const LoaiSuKienPage = () => {
               >
                 <Link
                   to={dd(`/du-an/${p.slug}`)}
-                  className="group border-border bg-muted relative block aspect-9/16 w-full overflow-hidden rounded-2xl border"
+                  className="group border-border bg-muted relative block aspect-3/4 w-full overflow-hidden rounded-anh border"
                 >
                   <img
                     src={resolveAssetUrl(p.thumbnailImage)}

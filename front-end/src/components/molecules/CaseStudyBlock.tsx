@@ -25,9 +25,14 @@ type Props = {
    * đợt Z mục Z6, 07/12/2026). Hộp dự án nổi trên trang dịch vụ giữ 3.
    */
   capTieuDe?: 2 | 3;
+  /**
+   * Khối đứng đầu cột (trang dự án riêng): bỏ lề trên để nhãn "Câu chuyện dự án"
+   * ngang hàng nhãn cột phải — trước lệch 30px (đợt AQ, mục T6).
+   */
+  dauCot?: boolean;
 };
 
-const CaseStudyBlock = ({ caseStudy, compact = false, capTieuDe = 3 }: Props) => {
+const CaseStudyBlock = ({ caseStudy, compact = false, capTieuDe = 3, dauCot = false }: Props) => {
   const TieuDe = capTieuDe === 2 ? "h2" : "h3";
   const TieuDeCon = capTieuDe === 2 ? "h3" : "h4";
   const t = useTranslation();
@@ -42,7 +47,7 @@ const CaseStudyBlock = ({ caseStudy, compact = false, capTieuDe = 3 }: Props) =>
   if (phan.length === 0) return null;
 
   return (
-    <section className={compact ? "mt-6" : "mt-8"}>
+    <section className={dauCot ? "" : compact ? "mt-6" : "mt-8"}>
       <TieuDe className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">
         {nhan.heading}
       </TieuDe>

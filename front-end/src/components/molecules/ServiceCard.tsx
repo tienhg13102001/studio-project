@@ -3,6 +3,7 @@ import type { ServiceDisplay } from "#hooks/useServices";
 import { useRef, useState, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { duongDanDichVu } from "#lib/urls";
+import { giuLienCum } from "#lib/hienThiChu";
 import { useLanguage } from "#i18n";
 
 type Props = {
@@ -83,7 +84,7 @@ const ServiceCard: React.FC<Props> = ({ service, uuTien = false }) => {
         <div className="mt-auto translate-y-2 transform border-t border-white/20 pt-4 transition-transform duration-300 group-hover:translate-y-0">
           <h3 className="mb-2 text-xl font-semibold tracking-wide text-white">{service.title}</h3>
           <p className="line-clamp-2 text-xs leading-relaxed text-gray-300 opacity-80 transition-opacity duration-300 group-hover:opacity-100">
-            {service.description}
+            {giuLienCum(service.description)}
           </p>
         </div>
       </div>

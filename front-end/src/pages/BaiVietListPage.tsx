@@ -4,6 +4,7 @@ import CTASection from "#components/organisms/CTASection";
 import { useBaiViet } from "#hooks/useBaiViet";
 import { resolveAssetUrl, srcSetAnh } from "#lib/api";
 import { ngayViet } from "#lib/baiViet";
+import { giuLienCum } from "#lib/hienThiChu";
 import { seoTrangTinh } from "#lib/seoTrangTinh";
 import { SITE_URL, breadcrumbSchema } from "#lib/structuredData";
 import { Link } from "react-router-dom";
@@ -44,14 +45,14 @@ const BaiVietListPage = () => {
         ]}
       />
 
-      <section className="mx-auto max-w-6xl px-6 pt-28 pb-16">
+      <section className="mx-auto max-w-7xl px-6 pt-28 pb-16 md:px-12">
         <header className="mb-12 max-w-2xl">
           <p className="text-primary mb-3 text-xs font-semibold tracking-[0.2em] uppercase">Bài viết</p>
           <h1 className="text-foreground text-3xl leading-tight font-bold text-balance md:text-5xl">
             Sản xuất video, nói bằng số thật
           </h1>
           <p className="text-muted-foreground mt-4 text-base leading-relaxed md:text-lg">
-            Chi phí, quy trình và cách chọn ekip, viết từ bảng giá và những dự án Bee Z đã làm.
+            {giuLienCum("Chi phí, quy trình và cách chọn ekip, viết từ bảng giá và những dự án Bee Z đã làm.")}
           </p>
         </header>
 
@@ -101,7 +102,7 @@ const BaiVietListPage = () => {
                     <h2 className="text-foreground group-hover:text-primary text-xl leading-snug font-semibold text-balance transition-colors">
                       {b.tieuDe}
                     </h2>
-                    {b.moTa && <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed">{b.moTa}</p>}
+                    {b.moTa && <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed">{giuLienCum(b.moTa)}</p>}
                   </div>
                 </Link>
               );

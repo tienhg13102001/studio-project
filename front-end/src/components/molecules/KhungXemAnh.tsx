@@ -1,5 +1,5 @@
 import { CaretLeftIcon, CaretRightIcon, XIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Props = {
   /** Đường dẫn ảnh gốc (khung phóng to luôn mở bản gốc, không mở bản thu nhỏ). */
@@ -26,6 +26,17 @@ const KhungXemAnh = ({ anh, viTri, doiViTri, ten, en = false }: Props) => {
   const cham = useRef<{ x: number; y: number } | null>(null);
   const mo = viTri !== null && viTri >= 0 && viTri < anh.length;
   const tong = anh.length;
+  const dich = mo && viTri !== null ? anh[viTri] : null;
+  // Ảnh hai bên để tải trước (chuỗi, không phải mảng: mảng `anh` dựng lại mỗi lượt vẽ).
+  const keBen = mo && viTri !== null && tong > 1 ? [anh[(viTri + 1) % tong], anh[(viTri - 1 + tong) % tong]] : [];
+  const [sau, truoc] = keBen;
+  /**
+   * Ảnh ĐANG HIỆN, khác ảnh đích khi ảnh đích chưa tải xong (đợt AQ, mục T7).
+   * Trước đây bấm "Ảnh sau" là gỡ ảnh cũ ngay: 120ms sau bộ đếm đã "2 / 11" mà giữa
+   * khung đen trơn, mỗi ảnh gốc 204–226 KB nên 4G yếu trống vài trăm ms mỗi lần vuốt.
+   * Giờ giữ ảnh cũ (mờ đi) tới khi ảnh mới tải xong, và tải trước ảnh hai bên.
+   */
+  const [hien, setHien] = useState<string | null>(null);
 
   const sang = (buoc: number) => {
     if (viTri === null) return;
@@ -42,8 +53,25 @@ const KhungXemAnh = ({ anh, viTri, doiViTri, ten, en = false }: Props) => {
     return () => {
       document.body.style.overflow = tranCu;
       truoc?.focus?.();
+      // Mở lại lần sau không được thoáng thấy ảnh của lần xem trước.
+      setHien(null);
     };
   }, [mo]);
+
+  useEffect(() => {
+    if (!dich) return;
+    let huy = false;
+    const im = new Image();
+    im.onload = im.onerror = () => {
+      if (!huy) setHien(dich);
+    };
+    im.src = dich;
+    // Tải trước ảnh trước + ảnh sau: khoảng 0,4 MB thêm mỗi lần mở khung.
+    for (const k of [sau, truoc]) if (k) new Image().src = k;
+    return () => {
+      huy = true;
+    };
+  }, [dich, sau, truoc]);
 
   useEffect(() => {
     if (!mo) return;
@@ -119,11 +147,12 @@ const KhungXemAnh = ({ anh, viTri, doiViTri, ten, en = false }: Props) => {
       )}
 
       <img
-        key={anh[viTri]}
-        src={anh[viTri]}
+        src={hien ?? anh[viTri]}
         alt={en ? `${ten} — photo ${viTri + 1}` : `${ten} — ảnh ${viTri + 1}`}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[88vh] max-w-[95vw] rounded-lg object-contain shadow-2xl sm:max-w-[calc(100vw-10rem)]"
+        className={`rounded-anh max-h-[88vh] max-w-[95vw] object-contain shadow-2xl transition-opacity duration-150 sm:max-w-[calc(100vw-10rem)] ${
+          hien && hien !== anh[viTri] ? "opacity-60" : "opacity-100"
+        }`}
       />
 
       {tong > 1 && (

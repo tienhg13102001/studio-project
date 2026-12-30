@@ -78,7 +78,7 @@ const MobileMenu: React.FC<Props> = ({ open, onClose }) => {
 
       {/* Drawer */}
       <div
-        className={`bg-background fixed top-0 right-0 z-40 flex h-full w-80 flex-col shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`bg-background/85 fixed top-0 right-0 z-40 flex h-full w-80 flex-col backdrop-blur-xl transition-transform duration-300 ease-in-out lg:hidden ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -126,9 +126,15 @@ const MobileMenu: React.FC<Props> = ({ open, onClose }) => {
                                 key={service.id}
                                 to={dd(duongDanDichVu(service))}
                                 onClick={onClose}
-                                className="group hover:bg-muted flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors"
+                                // Mục con cao 44px, chữ thường màu xám (trắng khi rê hoặc đang ở
+                                // trang đó) để thấy rõ bậc dưới "Dịch vụ" (đợt AQ, mục M6).
+                                className="group hover:bg-muted flex min-h-11 items-center gap-3 rounded-lg px-3 py-3 transition-colors"
                               >
-                                <span className="text-foreground text-sm font-medium">
+                                <span
+                                  className={`group-hover:text-foreground text-sm font-normal transition-colors ${
+                                    pathname === duongDanDichVu(service) ? "text-foreground" : "text-muted-foreground"
+                                  }`}
+                                >
                                   {service.title}
                                 </span>
                               </Link>
@@ -177,7 +183,7 @@ const MobileMenu: React.FC<Props> = ({ open, onClose }) => {
             </a>
           )}
           <Button
-            className="h-11 w-full"
+            className="h-11 w-full font-semibold"
             onClick={() => {
               onClose();
               navigate(dd("/contact"));

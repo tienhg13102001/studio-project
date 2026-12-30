@@ -44,11 +44,11 @@ const PortfolioPage = () => {
       <ProfileStrip items={hoSo ?? []} dangTai={dangTaiHoSo} />
 
       {dangTaiDuAn ? (
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-6 py-12 md:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-6 py-12 md:grid-cols-4 md:px-12">
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="border-border/60 bg-foreground/5 aspect-[4/3] animate-pulse rounded-xl border"
+              className="border-border/60 bg-foreground/5 aspect-[4/3] animate-pulse rounded-anh"
             />
           ))}
         </div>

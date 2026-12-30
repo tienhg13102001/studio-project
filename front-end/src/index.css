@@ -84,6 +84,13 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Chữ trên nút vàng của web khách: nâu → gần đen (đợt AQ, 30/12/2026, mục M7). Nâu chỉ
+   đạt 4,57:1, vừa qua ngưỡng 4,5 và trông đục; gần đen ~10:1, đúng bộ vàng–đen Bee Z.
+   Chỉ .site: Portal (.dark) giữ nguyên. */
+.site {
+  --primary-foreground: oklch(0.16 0 0);
+}
+
 @theme inline {
   --font-sans: "Montserrat Variable", sans-serif;
   --font-heading: "Lora Variable", serif;
@@ -125,6 +132,10 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Một cỡ bo cho MỌI ảnh/video (đợt AQ, mục M2, Hoàn chọn 4px): trước ảnh dùng 3 cỡ
+     (lưới trang chủ 10, thẻ + thư viện 14, ảnh bìa dự án 18). Lớp `rounded-anh`.
+     Nút, ô nhập, thẻ chữ vẫn theo --radius (10px). */
+  --radius-anh: 4px;
 }
 
 @layer base {
@@ -244,6 +255,34 @@
   .animate-nf-glitch {
     animation: nf-glitch 5s steps(1) infinite;
   }
+}
+
+/*
+  Viền khi bấm Tab đi qua trang (đợt AQ, 30/12/2026, mục T8). Trước có 4 kiểu: viền
+  vàng 2px (logo, thẻ dự án), viền mảnh mặc định (menu, bộ lọc), vòng xám 3px của
+  shadcn (nút báo giá, VI, đăng nhập) và chỉ đổi nền (menu thả). Giờ một quy tắc cho
+  mọi thứ bấm được trên web khách. Để NGOÀI @layer nên thắng các lớp focus-visible:ring-*
+  / outline-none riêng lẻ mà không phải sửa từng thành phần; Portal (ngoài .site) giữ
+  nguyên. Ô nhập liệu đã có viền vàng riêng nên không thêm viền ngoài.
+*/
+.site :focus-visible:not(input, textarea, select) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+/* Logo Zalo một màu (đợt AQ, mục G7): bỏ ô vuông xanh + bóng, bong bóng lấy màu chữ
+   của nút (xám, rê chuột thành vàng), chữ "Zalo" khoét bằng màu nền. */
+.zalo-don path:nth-of-type(1),
+.zalo-don path:nth-of-type(2) {
+  fill: transparent;
+}
+.zalo-don path:nth-of-type(3) {
+  fill: currentColor;
+}
+.zalo-don path:nth-of-type(n + 4) {
+  fill: var(--background);
 }
 
 /* Hero glow: sways left↔right while breathing (scale + opacity). Centering is
@@ -479,6 +518,34 @@
   tự/dòng trên máy tính, đợt AD mục AC2-10: cột 720px từng ra 81–85 ký tự);
   tiêu đề, bảng, ảnh vẫn rộng hết cột.
 */
+/*
+  Màn đầu trang dịch vụ và trang loại sự kiện (đợt AP, 30/12/2026, mục G2; Hoàn chọn
+  phương án B ở phiếu mẫu). Trước đó lớp phủ dọc đặc dần tới 100% nên ảnh chỉ lộ ~15%
+  ở đỉnh và 0% từ giữa màn xuống, trên điện thoại chỉ còn một mảng vàng nâu.
+  Giờ ảnh rõ ở hai mép và phía trên, tối sau khối chữ (đo chỗ tệ nhất: tên trang
+  ≥ 5,8:1, đoạn mô tả ≥ 5,5:1, chữ 14px ≥ 4,6:1, qua chuẩn AA). Ảnh và lớp phủ cùng
+  tan về trong suốt ở đáy nên đáy màn đầu liền với nền chung của trang, hết đường nối.
+  Lớp vàng chỉ đổi khi có ảnh; trang không ảnh giữ lớp cũ.
+*/
+.man-dau-anh {
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 96%);
+}
+.man-dau-phu {
+  background-image: radial-gradient(
+    ellipse 72% 62% at 50% 56%,
+    color-mix(in oklab, var(--background) 82%, transparent) 0%,
+    color-mix(in oklab, var(--background) 66%, transparent) 52%,
+    color-mix(in oklab, var(--background) 22%, transparent) 100%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+}
+.man-dau-vang {
+  background-image: linear-gradient(to bottom, color-mix(in oklab, var(--primary) 15%, transparent) 0%, transparent 60%);
+}
+
 .bai-viet {
   font-size: 1.0625rem;
   line-height: 1.75;

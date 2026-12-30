@@ -74,7 +74,7 @@ const ProfileStrip = ({ items, dangTai = false }: Props) => {
 
   return (
     <section className="py-4">
-      <div className="mx-auto mb-5 flex max-w-7xl flex-col gap-4 px-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto mb-5 flex max-w-7xl flex-col gap-4 px-6 sm:flex-row sm:items-end sm:justify-between md:px-12">
         <div>
           <h2 className="text-foreground text-2xl font-semibold tracking-tight md:text-3xl">
             {t.portfolio.profileHeading}

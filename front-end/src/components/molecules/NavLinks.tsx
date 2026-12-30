@@ -111,13 +111,15 @@ const NavLinks: React.FC<Props> = ({ scrolled }) => {
 
           {/* Services Dropdown */}
           {item.key === "services" && openDropdown === "services" && (
+            // Kính thật cùng họ với thanh đầu trang (đợt AQ, mục M6): trước nền 95% + bóng đổ
+            // nên trông như tấm đặc trong khi thanh đầu là kính 50%.
             <div
-              className="border-border bg-background/95 absolute top-full left-1/2 mt-3 w-[36rem] -translate-x-1/2 rounded-xl border p-3 shadow-xl backdrop-blur-md"
+              className="border-border bg-background/70 absolute top-full left-1/2 mt-3 w-[36rem] -translate-x-1/2 rounded-xl border p-3 backdrop-blur-xl"
               onMouseEnter={() => handleMouseEnter("services")}
               onMouseLeave={handleMouseLeave}
             >
               {/* Arrow */}
-              <div className="border-border bg-background/95 absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 rounded-sm border-t border-l" />
+              <div className="border-border bg-background/70 absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 rounded-sm border-t border-l" />
 
               <div className="grid grid-cols-2 gap-2">
                 {(services ?? []).map((service) => {

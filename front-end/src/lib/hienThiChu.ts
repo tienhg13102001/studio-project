@@ -20,7 +20,11 @@ const CUM_GIU_LIEN = [
   "sự kiện",
   "ra mắt",
   "sản phẩm",
+  // Đợt AQ: H1 /team cân dòng (text-balance) thành "Đội ngũ sản | xuất phim của".
+  "sản xuất",
   "Hà Nội",
+  // Đợt AQ (30/12/2026, mục T3): tên thương hiệu bị bẻ "Bee | Z" ở 6 chỗ thân bài và mô tả thẻ.
+  "Bee Z",
 ];
 const RE_CUM = new RegExp(`(${CUM_GIU_LIEN.join("|")})`, "giu");
 

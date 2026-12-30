@@ -25,7 +25,6 @@ import {
   InstagramLogoIcon,
   MapPinIcon,
   PaperPlaneTiltIcon,
-  PhoneIcon,
   SpinnerIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -155,17 +154,57 @@ const ContactPage: React.FC = () => {
         subtitle={t.contact.phuDe}
       />
 
-      <div className="mx-auto max-w-5xl px-6 pb-24 md:px-12">
+      <div className="mx-auto max-w-7xl px-6 pb-24 md:px-12">
         <div className="grid gap-8 lg:grid-cols-2">
           {/* ── Left: Contact info ─────────────────────────── */}
           <Reveal direction="right">
-            <div className="flex flex-col gap-6">
+            {/* lg:pt-[25px] = viền 1px + đệm 24px của thẻ form bên phải, để "Liên hệ" và
+                "Gửi tin nhắn" đứng trên cùng một đường ngang (đợt AQ, mục T9). */}
+            <div className="flex flex-col gap-6 lg:pt-[25px]">
               <div>
                 <h2 className="text-foreground text-xl font-bold">{t.contact.title}</h2>
                 <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
                   {t.contact.intro}
                 </p>
               </div>
+
+              {/* Số điện thoại là điểm nhấn của trang (đợt AQ, mục M8): trước nằm dòng 2/3,
+                  15px như email. Màu chữ thường, vàng để dành cho nút. */}
+              {contact.phone && (
+                <div>
+                  <p className="text-muted-foreground mb-1.5 text-xs font-semibold tracking-[0.08em] uppercase">
+                    {t.contact.phoneZaloLabel}
+                  </p>
+                  <a
+                    href={lienKetGoi(contact.phone)}
+                    className="text-foreground hover:text-primary inline-flex min-h-11 items-center text-3xl font-bold tracking-[-0.02em] transition-colors"
+                  >
+                    {hienSoDienThoai(contact.phone, lang)}
+                  </a>
+                </div>
+              )}
+
+              {/* Working hours: ngay dưới số điện thoại — khách gọi thì cần biết giờ. */}
+              {contact.workingHours.length > 0 && (
+                <div>
+                  <div className="mb-2 flex items-center gap-2">
+                    <ClockIcon size={15} className="text-muted-foreground" />
+                    <p className="text-foreground text-sm font-semibold">
+                      {t.contact.workingHours}
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    {contact.workingHours.map((row, i) => (
+                      <div key={i} className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">{localized(row.label, lang)}</span>
+                        <span className="text-foreground font-medium">
+                          {localized(row.hours, lang)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Info items */}
               <div className="flex flex-col gap-4">
@@ -175,12 +214,6 @@ const ContactPage: React.FC = () => {
                     label: t.contact.emailLabel,
                     value: contact.email,
                     href: `mailto:${contact.email}`,
-                  },
-                  {
-                    icon: <PhoneIcon size={18} weight="duotone" />,
-                    label: t.contact.phoneLabel,
-                    value: hienSoDienThoai(contact.phone, lang),
-                    href: lienKetGoi(contact.phone),
                   },
                   {
                     icon: <MapPinIcon size={18} weight="duotone" />,
@@ -208,28 +241,6 @@ const ContactPage: React.FC = () => {
                   </a>
                 ))}
               </div>
-
-              {/* Working hours */}
-              {contact.workingHours.length > 0 && (
-                <div>
-                  <div className="mb-2 flex items-center gap-2">
-                    <ClockIcon size={15} className="text-muted-foreground" />
-                    <p className="text-foreground text-sm font-semibold">
-                      {t.contact.workingHours}
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    {contact.workingHours.map((row, i) => (
-                      <div key={i} className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{localized(row.label, lang)}</span>
-                        <span className="text-foreground font-medium">
-                          {localized(row.hours, lang)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* Social links */}
               {Object.values(contact.socials).some(Boolean) && (
@@ -268,7 +279,7 @@ const ContactPage: React.FC = () => {
               hai cột như cũ (thông tin trái, form phải). */}
           <Reveal direction="left" delay={120} className="order-first lg:order-none">
             <div className="border-border bg-background/40 rounded-2xl border p-6 backdrop-blur-sm">
-              <h2 className="text-foreground mb-5 text-lg font-bold">{t.contact.formTitle}</h2>
+              <h2 className="text-foreground mb-5 text-xl font-bold">{t.contact.formTitle}</h2>
 
               {sent ? (
                 <div className="flex flex-col items-center gap-3 py-12 text-center">

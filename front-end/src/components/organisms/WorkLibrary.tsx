@@ -5,6 +5,7 @@ import { PlayIcon } from "@phosphor-icons/react";
 import { useLanguage, useTranslation } from "#i18n";
 import { resolveAssetUrl, srcSetAnh } from "#lib/api";
 import { localized } from "#lib/localized";
+import { nhanMang } from "#lib/seoTrangTinh";
 import { duongDanDuAn } from "#lib/urls";
 import type { ApiProject } from "#lib/apiTypes";
 import XemTruocVideo from "#components/molecules/XemTruocVideo";
@@ -85,7 +86,7 @@ const WorkLibrary = ({ projects }: Props) => {
   const nutLoc = [{ id: "*", ten: t.portfolio.all }, ...mang];
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-12 md:py-16">
+    <section className="mx-auto max-w-7xl px-6 py-12 md:px-12 md:py-16">
       <div className="mb-6">
         <h2 className="text-foreground text-2xl font-semibold tracking-tight md:text-3xl">
           {t.portfolio.worksHeading}
@@ -104,8 +105,13 @@ const WorkLibrary = ({ projects }: Props) => {
         còn một dòng. Bề ngang đủ rộng thì xuống dòng vẫn dễ nhìn hơn nên máy tính
         giữ nguyên cách cũ.
       */}
+      {/*
+        Tab chữ, không viền (đợt AQ, mục M9): 7 nút có viền không vừa một hàng ở 1280
+        ("Lookbook & Thời Trang" rớt một mình xuống hàng 2), điện thoại chỉ thấy 2,5 nút.
+        Mục đang chọn: chữ trắng + gạch vàng 2px. Vùng bấm vẫn cao 44px.
+      */}
       <div
-        className="dai-ngang -mx-6 mb-7 flex gap-2 overflow-x-auto px-6 pb-2 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
+        className="dai-ngang -mx-6 mb-7 flex gap-x-6 gap-y-1 overflow-x-auto px-6 pb-2 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
         role="group"
         aria-label={t.portfolio.worksHint}
       >
@@ -117,12 +123,10 @@ const WorkLibrary = ({ projects }: Props) => {
               type="button"
               onClick={() => setLocTheo(m.id)}
               aria-pressed={dangChon}
-              // Bo 14px như thanh đáy, cao 44px (đợt V, mục P1/B10 — trước là
-              // viên thuốc cao 34px).
-              className={`min-h-11 shrink-0 rounded-xl border px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-11 shrink-0 border-b-2 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                 dangChon
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                  ? "border-primary text-foreground"
+                  : "text-muted-foreground hover:text-foreground border-transparent"
               }`}
             >
               {m.ten}
@@ -145,14 +149,17 @@ const WorkLibrary = ({ projects }: Props) => {
                   to={dd(duongDanDuAn(p, dv ?? { id: "" }))}
                   /* Cờ để nút X trong trang dự án biết đường lùi về đây. */
                   state={{ tuTrongWeb: true }}
-                  className="border-border/60 bg-card group focus-visible:outline-primary block overflow-hidden rounded-xl border transition-all duration-200 hover:-translate-y-1 hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  /* Thẻ trần, không khung (đợt AQ, mục M1): khung viền + nền buộc mọi thẻ
+                     cao bằng nhau nên chữ bị cắt — 73/73 thẻ trên điện thoại. Giờ ảnh có
+                     bo, chữ nằm dưới ảnh và được xuống dòng. Rê chuột: ảnh phóng nhẹ. */
+                  className="group block"
                 >
                   {/*
                     Khung tỉ lệ cố định TRƯỚC khi ảnh về: không có nó thì lúc ảnh
                     tải xong cả lưới giật xuống một nhịp. Ảnh gốc đủ mọi tỉ lệ nên
                     `object-cover` là cách duy nhất giữ lưới thẳng hàng.
                   */}
-                  <div className="bg-muted relative aspect-[4/3] overflow-hidden">
+                  <div className="bg-muted rounded-anh relative aspect-[4/3] overflow-hidden outline-1 -outline-offset-1 outline-white/8">
                     <img
                       src={resolveAssetUrl(p.thumbnailImage)}
                       srcSet={srcSetAnh(resolveAssetUrl(p.thumbnailImage))}
@@ -160,7 +167,7 @@ const WorkLibrary = ({ projects }: Props) => {
                       alt={p.title}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                     <XemTruocVideo video={p.video ? resolveAssetUrl(p.video) : undefined} dangRe={dangRe === p.id} />
                     {p.video && (
@@ -169,13 +176,16 @@ const WorkLibrary = ({ projects }: Props) => {
                       </span>
                     )}
                   </div>
-                  <div className="p-3">
-                    <p className="text-foreground line-clamp-2 text-sm leading-snug font-semibold">
+                  <div className="pt-3">
+                    <p className="text-foreground text-[15px] leading-snug font-medium">
                       {p.title}
                     </p>
-                    <p className="text-muted-foreground mt-1 line-clamp-1 text-xs">
-                      {dv ? localized(dv.title, lang) || dv.tag : ""}
-                      {p.shootLocation ? ` · ${p.shootLocation}` : ""}
+                    {/* Nhãn mảng NGẮN (đợt AQ, mục T5): tên dịch vụ đầy đủ "Quay Phim & Chụp…"
+                        mất đúng chữ phân biệt mảng trên điện thoại. */}
+                    <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+                      {dv ? nhanMang(dv.slug, lang) || localized(dv.title, lang) || dv.tag : ""}
+                      {/* "· Hà Nội" xuống dòng NGUYÊN CỤM: bản 390 bẻ "Hà | Nội" (đợt AQ). */}
+                      {p.shootLocation ? <>{" "}<span className="whitespace-nowrap">· {p.shootLocation}</span></> : null}
                     </p>
                   </div>
                 </Link>

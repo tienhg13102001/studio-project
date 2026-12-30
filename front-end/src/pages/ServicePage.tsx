@@ -418,14 +418,16 @@ const ServicePage: React.FC = () => {
               alt=""
               aria-hidden="true"
               fetchPriority="high"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+              className="man-dau-anh pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
-            <div className="from-background/50 via-background/75 to-background pointer-events-none absolute inset-0 bg-linear-to-b" />
+            <div className="man-dau-phu pointer-events-none absolute inset-0" />
           </>
         )}
         {/* Base wash — fades to transparent at the bottom so the global page
             background flows continuously into the FAQ (no hard seam). */}
-        <div className="from-primary/15 via-background pointer-events-none absolute inset-0 bg-linear-to-b to-transparent" />
+        <div
+          className={`pointer-events-none absolute inset-0 ${imageUrl ? "man-dau-vang" : "from-primary/15 via-background bg-linear-to-b to-transparent"}`}
+        />
         {/* Animated brand glow ("vùng loang vàng") — sways + breathes, plus a
             wider-travelling twin so the movement reads clearly. */}
         <div className="animate-glow bg-primary/35 pointer-events-none absolute -top-24 left-1/2 h-80 w-80 rounded-full blur-3xl" />
@@ -467,7 +469,7 @@ const ServicePage: React.FC = () => {
           {/* Điện thoại: gập 3 dòng + nút "Xem thêm" (phiếu AP, mục G3) — xem DoanMoDauGap. */}
           <DoanMoDauGap className={reveal("delay-200")}>{description}</DoanMoDauGap>
           <p
-            className={`text-muted-foreground/70 mx-auto mt-3 hidden max-w-2xl text-sm leading-relaxed md:block ${reveal("delay-300")}`}
+            className={`text-muted-foreground mx-auto mt-3 hidden max-w-2xl text-sm leading-relaxed md:block ${reveal("delay-300")}`}
           >
             {heroTagline}
           </p>
@@ -541,7 +543,7 @@ const ServicePage: React.FC = () => {
 
       {/* ── Video Showcase ───────────────────────────────────────────────── */}
       {projects.length > 0 && (
-        <section id="showcase" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-16">
+        <section id="showcase" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-16 md:px-12">
           <Reveal>
             <div className="mb-10 text-center">
               <h2 className="text-foreground text-3xl font-bold">{t.service.showcaseTitle}</h2>
@@ -571,7 +573,7 @@ const ServicePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openProject(f)}
-                  className="group border-border bg-muted relative aspect-9/16 w-full overflow-hidden rounded-2xl border text-left"
+                  className="group border-border bg-muted relative aspect-3/4 w-full overflow-hidden rounded-anh border text-left"
                 >
                   <img
                     src={resolveAssetUrl(f.thumbnailImage)}
@@ -622,7 +624,7 @@ const ServicePage: React.FC = () => {
       )}
 
       {/* ── Feature highlights ───────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-6 py-12">
+      <section className="mx-auto max-w-7xl px-6 py-12 md:px-12">
         <div className="grid gap-6 md:grid-cols-3">
           {highlights.map((h, i) => (
             /* `h-full` ở CẢ HAI lớp: ô lưới tự kéo cao bằng hàng, nhưng thẻ bên
@@ -642,7 +644,7 @@ const ServicePage: React.FC = () => {
       </section>
 
       {/* ── Stats ────────────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-6 py-16">
+      <section className="mx-auto max-w-7xl px-6 py-16 md:px-12">
         <Reveal>
           <div className="border-border bg-card grid grid-cols-2 gap-8 rounded-3xl border px-6 py-10 md:grid-cols-4">
             {stats.map((s, i) => (

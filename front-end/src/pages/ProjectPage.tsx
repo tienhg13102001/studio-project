@@ -13,6 +13,7 @@ import { useDuLieuMoi } from "#hooks/useDuLieuMoi";
 import { mapCaseStudy } from "#hooks/useProjects";
 import { ghiSanKichThuocVideo, kichThuocVideo } from "#lib/kichThuocVideo";
 import { chuThuongGiuVietTat, localized } from "#lib/localized";
+import { phuDeLapTen } from "#lib/hienThiChu";
 import { ngayDangVideo, nhanMang } from "#lib/seoTrangTinh";
 import { SITE_URL, breadcrumbSchema } from "#lib/structuredData";
 import { duongDanDichVu, duongDanDuAn } from "#lib/urls";
@@ -176,6 +177,9 @@ const ProjectPage = () => {
   const tenMang = localized(service.title, lang);
   const nhan = nhanMang(service.slug, lang);
   const phuDe = localized(duAn.subtitle, lang).trim();
+  // Phụ đề chỉ lặp lại tên dự án (5/73 dự án: Mani Thái, TVC 2026…) thì không in —
+  // màn đầu từng in tên hai lần liền (đợt AQ, mục T6).
+  const hienPhuDe = phuDe && !phuDeLapTen(duAn.title, phuDe) ? phuDe : "";
   const anhBia = resolveAssetUrl(duAn.thumbnailImage);
   const caseStudy = mapCaseStudy(duAn.caseStudy, lang);
   const duongDan = duongDanDuAn(duAn, service);
@@ -241,7 +245,7 @@ const ProjectPage = () => {
         jsonLd={jsonLd}
       />
 
-      <article className="mx-auto max-w-6xl px-6 pt-28 pb-16">
+      <article className="mx-auto max-w-7xl px-6 pt-28 pb-16 md:px-12">
         {/* Link đường dẫn cao 44px để dễ chạm (đợt V, mục B10); đệm dọc bù bằng
             lề âm nên chữ không xê dịch. */}
         <nav aria-label={en ? "Breadcrumb" : "Đường dẫn"} className="text-muted-foreground mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -252,27 +256,43 @@ const ProjectPage = () => {
           <span className="text-foreground line-clamp-1">{duAn.title.trim()}</span>
         </nav>
 
-        <header className="mb-8 max-w-3xl">
-          <p className="text-primary mb-3 text-xs font-semibold tracking-[0.2em] uppercase">{nhan || tenMang}</p>
-          <h1 className="text-foreground text-3xl leading-tight font-bold md:text-5xl">{duAn.title.trim()}</h1>
-          {phuDe && <p className="text-muted-foreground mt-4 text-base leading-relaxed md:text-lg">{phuDe}</p>}
-          {(duAn.shootLocation || ngayQuay) && (
-            <p className="text-muted-foreground mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              {duAn.shootLocation && (
-                <span className="inline-flex items-center gap-1.5"><MapPinIcon size={15} /> {duAn.shootLocation}</span>
+        {/*
+          Đợt AQ (30/12/2026, mục M4a, Hoàn chọn "tràn ảnh + phụ đề xuống dưới"): trên điện
+          thoại ảnh/video đầu chỉ 340×190 ở y=472, khách đọc qua 4 dòng phụ đề mới tới ảnh.
+          Giờ điện thoại: tên → ảnh tràn hết bề ngang → phụ đề → địa điểm (đổi thứ tự bằng
+          `order`, một bản chữ duy nhất trong trang). Từ md trở lên giữ thứ tự cũ.
+        */}
+        <div className="flex flex-col">
+          <header className="max-w-3xl">
+            <p className="text-primary mb-3 text-xs font-semibold tracking-[0.2em] uppercase">{nhan || tenMang}</p>
+            <h1 className="text-foreground text-3xl leading-tight font-bold md:text-5xl">{duAn.title.trim()}</h1>
+          </header>
+          {(hienPhuDe || duAn.shootLocation || ngayQuay) && (
+            <div className="order-last max-w-3xl md:order-none">
+              {hienPhuDe && <p className="text-muted-foreground mt-4 text-base leading-relaxed md:text-lg">{hienPhuDe}</p>}
+              {/* Máy tính lớn: địa điểm + thời gian đã nằm trong khối thông tin cột phải (M4b). */}
+              {(duAn.shootLocation || ngayQuay) && (
+                <p className="text-muted-foreground mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm lg:hidden">
+                  {duAn.shootLocation && (
+                    <span className="inline-flex items-center gap-1.5"><MapPinIcon size={15} /> {duAn.shootLocation}</span>
+                  )}
+                  {ngayQuay && (
+                    <span className="inline-flex items-center gap-1.5"><CalendarBlankIcon size={15} /> {ngayQuay}</span>
+                  )}
+                </p>
               )}
-              {ngayQuay && (
-                <span className="inline-flex items-center gap-1.5"><CalendarBlankIcon size={15} /> {ngayQuay}</span>
-              )}
-            </p>
+            </div>
           )}
-        </header>
 
         {/* Video (hoặc ảnh bìa nếu dự án chưa có video). Video dọc thì khung dọc,
             giới hạn chiều cao để không phải cuộn mới xem hết. Tỉ lệ khung = tỉ lệ
-            video (xem `kho` ở trên). */}
+            video (xem `kho` ở trên). Khung ngang tràn hết bề ngang trên điện thoại (M4a). */}
         <div
-          className={`bg-card border-border overflow-hidden rounded-2xl border ${doc ? "mx-auto max-h-[80vh] w-full" : "w-full"}`}
+          className={`bg-card border-border mt-8 overflow-hidden border ${
+            doc
+              ? "rounded-anh mx-auto max-h-[80vh] w-full"
+              : "-mx-6 w-[calc(100%+3rem)] rounded-none border-x-0 sm:mx-0 sm:w-full sm:rounded-anh sm:border-x"
+          }`}
           style={{
             aspectRatio: String(tiLe),
             ...(doc ? { maxWidth: `min(100%, calc(80vh * ${tiLe.toFixed(4)}))` } : {}),
@@ -285,20 +305,47 @@ const ProjectPage = () => {
             <img src={anhBia} srcSet={srcSetAnh(anhBia)} sizes="100vw" alt={duAn.title.trim()} className="h-full w-full object-cover" fetchPriority="high" />
           )}
         </div>
+        </div>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="min-w-0">
             {caseStudy ? (
-              <CaseStudyBlock caseStudy={caseStudy} capTieuDe={2} />
+              <CaseStudyBlock caseStudy={caseStudy} capTieuDe={2} dauCot />
             ) : (
-              phuDe && <p className="text-muted-foreground leading-relaxed">{phuDe}</p>
+              hienPhuDe && <p className="text-muted-foreground leading-relaxed">{hienPhuDe}</p>
             )}
           </div>
 
-          <aside className="space-y-8">
+          {/*
+            Cột phải máy tính (đợt AQ, mục M4b): trước chỉ có nút báo giá, trống ~570px cạnh
+            câu chuyện dự án. Giờ là khối thông tin dính theo khi cuộn, CHỈ từ dữ liệu đã có:
+            không ghi "Khách hàng" (chưa có trường này), không ghi "Bàn giao N ảnh" (số ảnh
+            trên trang không phải số ảnh giao khách). Dòng trống thì ẩn.
+          */}
+          <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
+            <dl className="hidden lg:block">
+              {[
+                { k: en ? "Service" : "Mảng", v: <Link to={dd(duongDanDichVu(service))} className="decoration-primary/60 hover:text-primary underline underline-offset-4 transition-colors">{tenMang}</Link> },
+                { k: en ? "Location" : "Địa điểm", v: duAn.shootLocation },
+                { k: en ? "Date" : "Thời gian", v: ngayQuay },
+                {
+                  k: en ? "On this page" : "Trên trang này",
+                  v: [anhDuAn.length ? `${anhDuAn.length} ${en ? (anhDuAn.length === 1 ? "photo" : "photos") : "ảnh"}` : "", video ? "1 video" : ""].filter(Boolean).join(" · "),
+                },
+                { k: t.project.members, v: (duAn.members ?? []).map((m) => m.name).join(", ") },
+              ]
+                .filter((h) => h.v)
+                .map((h) => (
+                  <div key={h.k} className="border-border border-t py-3 first:border-t-0 first:pt-0">
+                    <dt className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">{h.k}</dt>
+                    <dd className="text-foreground mt-1 text-[15px]">{h.v}</dd>
+                  </div>
+                ))}
+            </dl>
             {duAn.members && duAn.members.length > 0 && (
-              <div>
-                <h2 className="text-foreground mb-3 text-sm font-semibold tracking-wider uppercase">{t.project.members}</h2>
+              <div className="lg:hidden">
+                {/* Cùng kiểu nhãn với "Câu chuyện dự án" (12px xám in hoa) — trước 14px trắng (T6). */}
+                <h2 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase">{t.project.members}</h2>
                 <ul className="text-muted-foreground space-y-1.5 text-sm">
                   {duAn.members.map((m) => <li key={m.id}>{m.name}</li>)}
                 </ul>
@@ -330,7 +377,7 @@ const ProjectPage = () => {
                   type="button"
                   onClick={() => setAnhDangXem(i)}
                   aria-label={en ? `View photo ${i + 1}` : `Phóng to ảnh ${i + 1}`}
-                  className="group border-border focus-visible:ring-primary mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-xl border focus-visible:ring-2 focus-visible:outline-none"
+                  className="group border-border rounded-anh mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden border"
                 >
                   <img
                     src={src}
@@ -359,8 +406,10 @@ const ProjectPage = () => {
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {cungMang.map((p, i) => (
                 <Reveal key={p.id} delay={i * 60}>
-                  <Link to={dd(duongDanDuAn(p, service))} className="group border-border bg-card block overflow-hidden rounded-xl border">
-                    <div className="relative aspect-video overflow-hidden">
+                  {/* Thẻ trần như /portfolio (đợt AQ, mục M1): hết cảnh thẻ cao lệch nhau (T4)
+                      và tên lộ nửa dòng thứ 3 "(The Era of" (T5). */}
+                  <Link to={dd(duongDanDuAn(p, service))} className="group block">
+                    <div className="rounded-anh relative aspect-video overflow-hidden outline-1 -outline-offset-1 outline-white/8">
                       <img
                         src={resolveAssetUrl(p.thumbnailImage)}
                         srcSet={srcSetAnh(resolveAssetUrl(p.thumbnailImage))}
@@ -370,7 +419,7 @@ const ProjectPage = () => {
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                       {p.video && (
                         <span className="bg-primary/90 text-primary-foreground absolute right-3 bottom-3 flex h-8 w-8 items-center justify-center rounded-full">
@@ -378,7 +427,7 @@ const ProjectPage = () => {
                         </span>
                       )}
                     </div>
-                    <p className="text-foreground line-clamp-2 p-3 text-sm font-semibold">{p.title.trim()}</p>
+                    <p className="text-foreground pt-3 text-[15px] leading-snug font-medium">{p.title.trim()}</p>
                   </Link>
                 </Reveal>
               ))}
