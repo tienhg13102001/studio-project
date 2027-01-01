@@ -36,9 +36,26 @@ export type KetQuaNhanDien = {
   viSao: string;
 };
 
-/** Tên tự khai của bot. Cố ý để rộng — thứ gì tự nhận là bot thì đúng là bot. */
+/**
+ * Tên tự khai của bot. Cố ý để rộng — thứ gì tự nhận là bot thì đúng là bot.
+ *
+ * `inspectiontool` (01/01/2027): công cụ "Kiểm tra URL" của Google Search Console
+ * khai "Google-InspectionTool", không có chữ "bot", chạy từ dải 66.249 của Google
+ * (không phải dải thuê). Bản điện thoại của nó vẫn bị loại nhờ khai Android 6,
+ * còn bản máy tính lọt: ngày 31/12/2026 Hoàn chạy lập chỉ mục 16 trang thì bộ đếm
+ * cộng 10 "khách" trong 20 phút. Cùng họ: các công cụ đo tốc độ trang.
+ */
 const TEN_BOT =
-  /bot\b|bot\/|spider|crawler|crawling|scrap(er|y)|headless|phantomjs|puppeteer|playwright|slurp|archiver|fetcher|monitor|preview|检查|bytespider|censys|zgrab|masscan|nuclei|libredtail|flowiq|crusader|semrush|ahrefs|mj12|dotbot|dataforseo|serpstat|petal|barkrowler|seekport|linkdex/i;
+  /bot\b|bot\/|spider|crawler|crawling|scrap(er|y)|headless|phantomjs|puppeteer|playwright|slurp|archiver|fetcher|monitor|preview|检查|bytespider|censys|zgrab|masscan|nuclei|libredtail|flowiq|crusader|semrush|ahrefs|mj12|dotbot|dataforseo|serpstat|petal|barkrowler|seekport|linkdex|inspectiontool|googleother|google-extended|google-read-aloud|lighthouse|pagespeed|gtmetrix|pingdom|uptime/i;
+
+/**
+ * Dòng khai báo có tự nhận là bot không. Lượt xem trang và hành động liên hệ dùng
+ * chung hàm này với bộ đếm khách — trước đây mỗi chỗ giữ một danh sách ngắn riêng
+ * nên lệch nhau.
+ */
+export function tuKhaiLaBot(ua: string | undefined): boolean {
+  return TEN_BOT.test(ua ?? "");
+}
 
 /**
  * Dải địa chỉ máy chủ thuê.

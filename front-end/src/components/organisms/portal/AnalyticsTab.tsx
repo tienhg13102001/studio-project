@@ -5,6 +5,12 @@ import { useVisitorDaily, type DailyPoint } from "#hooks/useVisitorDaily";
 import { useNgayBatDau, useVisitorBreakdown } from "#hooks/useVisitorBreakdown";
 import { fmt, nhanDuongDan } from "./analyticsNhan";
 import { LienHeCard, MayNoiBoCard, NguonCard, VaoTrangCard } from "./AnalyticsChiTiet";
+import { TuanTheoNguonCard } from "./AnalyticsTuan";
+
+/** Vân chéo cho phần "mở trang, chưa thao tác" — cùng kiểu với thẻ theo tuần. */
+const VAN_CHEO = {
+  backgroundImage: "repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 6px)",
+} as const;
 
 const RANGES = [7, 30, 90] as const;
 
@@ -29,14 +35,23 @@ const LECH_GIO_VN_MS = 7 * 3_600_000;
 
 /** Lấp các ngày không có lượt (backend chỉ trả ngày > 0) thành 0 để biểu đồ liền mạch. */
 function fillDays(data: DailyPoint[] | null, days: number): DailyPoint[] {
-  const map = new Map((data ?? []).map((d) => [d.day, d.count]));
+  const map = new Map((data ?? []).map((d) => [d.day, d]));
   const out: DailyPoint[] = [];
   for (let i = days - 1; i >= 0; i--) {
     const iso = new Date(Date.now() + LECH_GIO_VN_MS - i * 86_400_000).toISOString().slice(0, 10);
-    out.push({ day: iso, count: map.get(iso) ?? 0 });
+    const d = map.get(iso);
+    out.push(
+      d?.mo !== undefined
+        ? { day: iso, count: d.count, mo: d.mo }
+        : { day: iso, count: d?.count ?? 0 },
+    );
   }
   return out;
 }
+
+/** Lượt mở trang mà không thao tác trong ngày (null = ngày chưa có số mở trang). */
+const chuaThaoTac = (pt: DailyPoint) =>
+  pt.mo === undefined ? null : Math.max(0, pt.mo - pt.count);
 
 export default function AnalyticsTab() {
   const [days, setDays] = useState<number>(30);
@@ -55,7 +70,12 @@ export default function AnalyticsTab() {
   const sumRange = series.reduce((a, b) => a + b.count, 0);
   const todayCount = series.length ? series[series.length - 1].count : 0;
   const avg = Math.round(sumRange / days);
-  const niceMax = Math.max(4, Math.ceil(Math.max(...series.map((s) => s.count), 1) / 4) * 4);
+  const niceMax = Math.max(
+    4,
+    Math.ceil(Math.max(...series.map((s) => s.count + (chuaThaoTac(s) ?? 0)), 1) / 4) * 4,
+  );
+  // Ngày đầu tiên có số "mở trang" = ngày bộ đếm chuyển sang đếm theo thao tác.
+  const mocDoi = series.findIndex((s) => s.mo !== undefined);
   const hasData = sumRange > 0;
 
   const tiles = [
@@ -76,7 +96,8 @@ export default function AnalyticsTab() {
         <div>
           <h1 className="text-foreground text-lg font-bold">Analytics — Lượt truy cập</h1>
           <p className="text-foreground/40 text-xs">
-            Khách duy nhất theo IP mỗi ngày (ngày tính từ 0h giờ Việt Nam), đã lọc bot.
+            Khách duy nhất theo IP mỗi ngày (ngày tính từ 0h giờ Việt Nam), đã lọc bot. Từ khi đếm
+            theo thao tác, chỉ tính khách có chạm, cuộn, di chuột hoặc gõ phím.
           </p>
         </div>
         <div className="border-foreground/10 flex gap-0.5 rounded-lg border p-0.5">
@@ -115,7 +136,30 @@ export default function AnalyticsTab() {
 
       {/* Daily chart */}
       <div className="border-foreground/8 bg-foreground/3 rounded-xl border p-5">
-        <h2 className="text-foreground/80 mb-4 text-sm font-semibold">Lượt truy cập theo ngày</h2>
+        <h2 className="text-foreground/80 mb-2 text-sm font-semibold">Lượt truy cập theo ngày</h2>
+        {mocDoi >= 0 ? (
+          <div className="text-foreground/60 mb-4 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            <span className="flex items-center gap-1.5">
+              <span className="bg-primary/85 size-2.5 rounded-sm" />
+              Khách thật
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span
+                className="text-foreground/40 border-foreground/30 size-3 rounded-sm border"
+                style={VAN_CHEO}
+              />
+              Mở trang, chưa thao tác
+            </span>
+            {mocDoi > 0 && (
+              <span className="flex items-center gap-1.5">
+                <span className="border-foreground/50 h-3 border-l border-dashed" />
+                Đổi cách đếm từ {dayLabel(series[mocDoi].day)}
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="mb-2" />
+        )}
 
         {loading ? (
           <div className="bg-foreground/5 h-52 animate-pulse rounded-lg" />
@@ -144,11 +188,28 @@ export default function AnalyticsTab() {
               ))}
               {/* Bars — mỗi cột là 1 flex-col cao hết khung (items-stretch) để chiều
                   cao % của thanh có mốc xác định; justify-end đẩy thanh xuống đáy. */}
+              {/* Mốc đổi cách đếm (chỉ hiện khi khoảng đang xem có cả trước lẫn sau mốc).
+                  Tên mốc ghi ở chú giải: nhãn đặt trong biểu đồ che mất đỉnh cột cạnh vạch. */}
+              {mocDoi > 0 && (
+                <div
+                  className="border-foreground/40 absolute top-0 bottom-0 z-[1] border-l border-dashed"
+                  style={{ left: `${(mocDoi / series.length) * 100}%` }}
+                />
+              )}
               <div className="absolute inset-0 flex items-stretch gap-[2px]">
                 {series.map((pt) => (
                   <div key={pt.day} className="group/bar flex flex-1 flex-col justify-end">
+                    {(chuaThaoTac(pt) ?? 0) > 0 && (
+                      <div
+                        className="text-foreground/35 mb-[2px] w-full rounded-t"
+                        style={{
+                          ...VAN_CHEO,
+                          height: `${((chuaThaoTac(pt) ?? 0) / niceMax) * 100}%`,
+                        }}
+                      />
+                    )}
                     <div
-                      className="bg-primary/85 hover:bg-primary relative min-h-[2px] w-full rounded-t transition-colors"
+                      className={`bg-primary/85 hover:bg-primary relative min-h-[2px] w-full transition-colors ${(chuaThaoTac(pt) ?? 0) > 0 ? "" : "rounded-t"}`}
                       style={{ height: `${(pt.count / niceMax) * 100}%` }}
                     >
                       {/* Tooltip on hover — neo ngay trên đỉnh thanh */}
@@ -157,8 +218,13 @@ export default function AnalyticsTab() {
                           {dayLabel(pt.day)}
                         </span>
                         <span className="text-primary text-xs font-semibold tabular-nums">
-                          {fmt(pt.count)} lượt
+                          {fmt(pt.count)} {pt.mo === undefined ? "lượt" : "khách thật"}
                         </span>
+                        {chuaThaoTac(pt) !== null && (
+                          <span className="text-foreground/50 block text-[10px] tabular-nums">
+                            {fmt(chuaThaoTac(pt) ?? 0)} chưa thao tác
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -174,6 +240,9 @@ export default function AnalyticsTab() {
           </div>
         )}
       </div>
+
+      {/* Theo tuần (01/2027): xu hướng đọc theo tuần, tách theo nhóm nguồn. */}
+      <TuanTheoNguonCard />
 
       {/* Breakdowns */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

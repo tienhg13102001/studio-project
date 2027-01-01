@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { apiPost } from "#lib/api";
 import { laMayNoiBo } from "#lib/mayNoiBo";
+import { khiThaoTac } from "#lib/congThaoTac";
 
 /**
  * Ghi nhận lượt xem trang mỗi khi khách chuyển sang trang khác.
@@ -19,6 +20,10 @@ import { laMayNoiBo } from "#lib/mayNoiBo";
  * đường dẫn nội bộ một lần nữa, phòng khi có ai đặt nhầm chỗ sau này.)
  *
  * Hỏng thì im lặng: đây là việc phụ, không đáng để hiện lỗi lên mặt khách.
+ *
+ * Chỉ gửi sau thao tác đầu tiên của khách (01/2027, `lib/congThaoTac.ts`): lượt xem
+ * trang của máy quét cũng phồng y như số khách. Trang đầu tiên xếp hàng chờ tới lúc
+ * đó; đã thao tác rồi thì các trang sau gửi ngay.
  */
 export function usePageView() {
   const { pathname } = useLocation();
@@ -30,6 +35,6 @@ export function usePageView() {
     if (daGui.current === pathname) return;
     daGui.current = pathname;
     if (laMayNoiBo()) return; // máy của team (đợt C)
-    void apiPost("/api/visitors/page", { path: pathname }).catch(() => {});
+    khiThaoTac(() => void apiPost("/api/visitors/page", { path: pathname }).catch(() => {}));
   }, [pathname]);
 }

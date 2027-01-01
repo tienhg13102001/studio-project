@@ -3,7 +3,7 @@ import { createHash } from "crypto";
 import { VisitorStat, VisitLog, VisitorDaily, VisitorAgg } from "../models/Visitor.ts";
 import { sendSuccess } from "../lib/response.ts";
 import requireAuth from "../middleware/requireAuth.ts";
-import { nhanDienBot } from "../lib/nhan-dien-bot.ts";
+import { nhanDienBot, tuKhaiLaBot } from "../lib/nhan-dien-bot.ts";
 import { daTaiTrang, choDauVet } from "../lib/dau-vet-tai-trang.ts";
 import { layIpKhach } from "../lib/ip-khach.ts";
 import { parseSource, nhomNguon } from "../lib/nguon-khach.ts";
@@ -169,12 +169,26 @@ router.get("/", requireAuth, async (_req, res, next) => {
 router.get("/daily", requireAuth, async (req, res, next) => {
   try {
     const days = parseDays(req.query.days);
-    const rows = await VisitorDaily.find({ day: { $gte: cutoffDay(days) } })
-      .sort({ day: 1 })
-      .lean();
+    const tu = cutoffDay(days);
+    const [rows, mo] = await Promise.all([
+      VisitorDaily.find({ day: { $gte: tu } }).sort({ day: 1 }).lean(),
+      VisitorAgg.aggregate<{ _id: string; count: number }>([
+        { $match: { dim: "mo", day: { $gte: tu } } },
+        { $group: { _id: "$day", count: { $sum: "$count" } } },
+      ]),
+    ]);
+    // `mo` = khách MỞ trang trong ngày (kể cả chưa thao tác), chỉ có từ khi bộ đếm
+    // chuyển sang đếm theo thao tác. Ngày trước đó không có trường này.
+    const moTheoNgay = new Map(mo.map((m) => [m._id, m.count]));
+    const ngay = new Set([...rows.map((r) => r.day), ...moTheoNgay.keys()]);
+    const dem = new Map(rows.map((r) => [r.day, r.count]));
     sendSuccess(
       res,
-      rows.map((r) => ({ day: r.day, count: r.count })),
+      [...ngay].sort().map((day) =>
+        moTheoNgay.has(day)
+          ? { day, count: dem.get(day) ?? 0, mo: moTheoNgay.get(day)! }
+          : { day, count: dem.get(day) ?? 0 },
+      ),
     );
   } catch (e) {
     next(e);
@@ -195,6 +209,8 @@ const SO_DONG: Record<string, number> = {
   path: 20,
   "vao-trang": 500,
   "hanh-dong": 500,
+  // Khách MỞ trang (chưa chắc đã thao tác), khoá "nhóm nguồn|thiết bị" — từ 01/2027.
+  mo: 100,
 };
 
 /** GET /api/visitors/breakdown?dim=source&days=30 — phân rã theo nguồn/thiết bị/trang/trang vào/hành động. */
@@ -238,52 +254,101 @@ router.get("/bat-dau", requireAuth, async (req, res, next) => {
 });
 
 /**
- * POST /api/visitors — ghi nhận một lượt truy cập.
+ * Hai lớp lọc bot, dùng chung cho lệnh "mở trang" và lệnh đếm khách thật.
+ * Lượt bị loại vẫn ghi vào chiều `bot` (khoá = lý do) để nhìn được bộ lọc bắt gì.
+ * Trả `true` nếu là bot.
+ */
+async function laBotVaGhiLai(req: Request, ip: string, day: string, daMoTrang = false): Promise<boolean> {
+  /**
+   * LỌC BOT TRƯỚC KHI ĐẾM.
+   *
+   * Ngày 28/08/2026 bộ đếm nhảy từ 17 lên 224 chỉ sau một đêm, mà 349/354
+   * địa chỉ là máy chủ thuê ở nước ngoài. Một con số toàn bot thì không đo
+   * được hiệu quả marketing.
+   *
+   * `nhanDienBot` đoán qua tên trình duyệt và dải địa chỉ — chặn được nhiều
+   * nhưng là cuộc đua không hồi kết: bot đổi tên, đổi dải là lọt.
+   *
+   * `daTaiTrang` không đoán bot là ai. Nó hỏi một câu mà bot gọi mù không
+   * trả lời nổi: "mày đã tải nội dung trang chưa?". Đo ngày 29/08/2026 trên
+   * dữ liệu thật: cho qua 8/8 khách thật, chặn 39/39 bot.
+   *
+   * Không phán ngay: yêu cầu đếm hay tới TRƯỚC yêu cầu nội dung vài phần giây
+   * (bộ đếm ở Footer chạy trước các trang tải lười). Cho dấu vết một khoảng
+   * để tới — đo 14/09/2026: thiếu bước này thì 5/13 khách thật bị vứt.
+   */
+  const daTai = daMoTrang || daTaiTrang(ip) || (await choDauVet(ip));
+  const bot = !daTai
+    ? { laBot: true, viSao: "goi-mu-chua-tai-trang" }
+    : nhanDienBot(req.headers["user-agent"], ip);
+  if (!bot.laBot) return false;
+  await VisitorAgg.updateOne({ day, dim: "bot", key: bot.viSao }, { $inc: { count: 1 } }, { upsert: true });
+  return true;
+}
+
+/**
+ * POST /api/visitors/mo — khách vừa MỞ trang, chưa biết là người hay máy.
+ *
+ * VÌ SAO CÓ LỆNH NÀY (01/01/2027): soi log ngày 31/12/2026, bộ đếm ghi 50 khách
+ * nhưng chỉ ~11 là người — ~29 là máy quét giả danh Chrome (chùm 7 lượt cùng một
+ * phút, mỗi lượt một dải mạng, vào đúng 1 trang, không tải ảnh), chạy JavaScript
+ * thật nên qua cả hai lớp lọc. Thứ chúng không làm là THAO TÁC: chạm, cuộn bằng
+ * tay, di chuột, gõ phím. Nên từ nay giao diện chỉ gọi `POST /api/visitors`
+ * (đếm khách thật) sau thao tác đầu tiên, còn lúc mở trang thì gọi lệnh này.
+ *
+ * Lệnh này chỉ để SO: "mở trang" trừ "khách thật" = số lượt chưa thao tác — gồm
+ * máy quét lọt lưới và người mở ra rồi đi ngay. Ghi theo "nhóm nguồn|thiết bị" để
+ * nhìn ra nhóm nào toàn mở mà không thao tác (vd "direct|desktop" = máy quét).
+ * KHÔNG cộng vào tổng, lượt theo ngày, nguồn, thiết bị hay trang vào.
+ */
+router.post("/mo", async (req, res, next) => {
+  try {
+    const day = homNayVN();
+    const ip = layIpKhach(req);
+    if (await laBotVaGhiLai(req, ip, day)) return sendSuccess(res, { recorded: false });
+
+    const body = (req.body ?? {}) as { referrer?: string; utm?: string };
+    const ua = req.headers["user-agent"];
+    const nhom = nhomNguon(parseSource(body.referrer, body.utm, ua));
+    try {
+      await VisitLog.create({ key: `mo:${visitKey(ip, day)}` });
+    } catch (err) {
+      if ((err as { code?: number }).code === 11000) return sendSuccess(res, { recorded: false });
+      throw err;
+    }
+    await VisitorAgg.updateOne(
+      { day, dim: "mo", key: `${nhom}|${parseDevice(ua)}` },
+      { $inc: { count: 1 } },
+      { upsert: true },
+    );
+    sendSuccess(res, { recorded: true });
+  } catch (e) {
+    next(e);
+  }
+});
+
+/**
+ * POST /api/visitors — ghi nhận một KHÁCH THẬT.
  * Chỉ tăng khi (IP-hash + ngày) chưa từng được ghi (khách duy nhất/ngày). Khi đó
  * cộng dồn thêm: tổng, lượt-theo-ngày, và phân rã theo nguồn + thiết bị.
+ *
+ * Từ 01/2027 giao diện chỉ gọi lệnh này SAU thao tác đầu tiên của khách (xem
+ * `front-end/src/lib/congThaoTac.ts` và `POST /mo` ở trên). Số trước đó là mọi
+ * khách qua bộ lọc bot, nên biểu đồ tụt xuống từ ngày đổi — không phải web giảm khách.
  */
 router.post("/", async (req, res, next) => {
   try {
     const day = homNayVN();
     const ip = layIpKhach(req);
-
     /**
-     * LỌC BOT TRƯỚC KHI ĐẾM.
-     *
-     * Ngày 28/08/2026 bộ đếm nhảy từ 17 lên 224 chỉ sau một đêm, mà 349/354
-     * địa chỉ là máy chủ thuê ở nước ngoài. Một con số toàn bot thì không đo
-     * được hiệu quả marketing.
-     *
-     * VẪN GHI LẠI, chỉ không cộng vào tổng: lượt bot vào chiều `bot` với khoá
-     * là lý do bị bắt. Nhờ đó nhìn được hôm nay lọc ra bao nhiêu và bộ lọc
-     * đang bắt cái gì — nếu nó bắt nhầm thì lộ ra ngay, chứ không im lặng ăn
-     * mất khách thật.
+     * Lượt mở trang đã qua lọc (bản ghi `mo:` hôm nay hoặc hôm qua) cũng là bằng chứng
+     * đã tải trang. Dấu vết trong bộ nhớ chỉ sống 15 phút, mà khách có thể mở web ở tab
+     * nền rồi nửa tiếng sau mới quay lại cuộn — thiếu bước này họ bị xếp vào "gọi mù".
      */
-    /**
-     * Hai lớp lọc, và lớp thứ hai mới là lớp thắng cuộc.
-     *
-     * `nhanDienBot` đoán qua tên trình duyệt và dải địa chỉ — chặn được nhiều
-     * nhưng là cuộc đua không hồi kết: bot đổi tên, đổi dải là lọt.
-     *
-     * `daTaiTrang` không đoán bot là ai. Nó hỏi một câu mà bot gọi mù không
-     * trả lời nổi: "mày đã tải nội dung trang chưa?". Đo ngày 29/08/2026 trên
-     * dữ liệu thật: cho qua 8/8 khách thật, chặn 39/39 bot.
-     */
-    // Không phán ngay: yêu cầu đếm hay tới TRƯỚC yêu cầu nội dung vài phần giây
-    // (bộ đếm ở Footer chạy trước các trang tải lười). Cho dấu vết một khoảng
-    // để tới — đo 14/09/2026: thiếu bước này thì 5/13 khách thật bị vứt.
-    const daTai = daTaiTrang(ip) || (await choDauVet(ip));
-    const bot = !daTai
-      ? { laBot: true, viSao: "goi-mu-chua-tai-trang" }
-      : nhanDienBot(req.headers["user-agent"], ip);
-    if (bot.laBot) {
-      await VisitorAgg.updateOne(
-        { day, dim: "bot", key: bot.viSao },
-        { $inc: { count: 1 } },
-        { upsert: true },
-      );
-      return sendSuccess(res, { total: await getTotal() });
-    }
+    const daMo = !!(await VisitLog.exists({
+      key: { $in: [`mo:${visitKey(ip, day)}`, `mo:${visitKey(ip, homQuaVN())}`] },
+    }));
+    if (await laBotVaGhiLai(req, ip, day, daMo)) return sendSuccess(res, { total: await getTotal() });
 
     const key = visitKey(ip, day);
 
@@ -366,8 +431,7 @@ router.post("/page", async (req, res, next) => {
 
     // Bỏ qua trình thu thập dữ liệu tự động — chúng không phải khách, mà lại là
     // thứ dễ thổi phồng con số nhất.
-    const ua = String(req.headers["user-agent"] ?? "");
-    if (/bot|crawl|spider|slurp|headless|preview|monitor/i.test(ua)) {
+    if (tuKhaiLaBot(req.headers["user-agent"])) {
       return sendSuccess(res, { recorded: false });
     }
 
@@ -377,6 +441,73 @@ router.post("/page", async (req, res, next) => {
       { upsert: true },
     );
     sendSuccess(res, { recorded: true });
+  } catch (e) {
+    next(e);
+  }
+});
+
+/** Ngày (YYYY-MM-DD) cộng/trừ `n` ngày, tính thuần theo lịch, không dính múi giờ máy chủ. */
+function congNgay(day: string, n: number): string {
+  return new Date(Date.parse(day + "T00:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Thứ Hai của tuần chứa `day` (tuần Việt Nam: thứ Hai → Chủ nhật). */
+function dauTuan(day: string): string {
+  const thu = new Date(day + "T00:00:00Z").getUTCDay(); // 0 = Chủ nhật
+  return congNgay(day, -((thu + 6) % 7));
+}
+
+/**
+ * GET /api/visitors/theo-tuan?tuan=12 — khách thật theo TUẦN, chia theo nhóm nguồn,
+ * kèm số khách mở trang (để so lượt chưa thao tác).
+ *
+ * VÌ SAO (01/2027): trước đây muốn biết "khách Google tuần này so với tuần trước"
+ * phải lấy hiệu của hai khoảng "N ngày gần nhất" bằng script. Một tuần là đơn vị
+ * đọc xu hướng hợp lý cho web vài chục khách mỗi ngày — theo ngày thì nhiễu quá.
+ *
+ * Số "khách" là khách duy nhất MỖI NGÀY cộng lại trong tuần (một người vào 3 ngày
+ * tính 3), cùng đơn vị với biểu đồ theo ngày. `mo` = null ở tuần chưa có số mở trang.
+ * `thatCoMo` = khách thật chỉ tính trên những ngày có số mở trang — tuần đổi cách
+ * đếm có số mở trang từ giữa tuần, trừ thẳng `mo − that` sẽ ra số âm vô nghĩa.
+ */
+router.get("/theo-tuan", requireAuth, async (req, res, next) => {
+  try {
+    const n = Math.min(Math.max(Math.trunc(Number(req.query.tuan)) || 12, 4), 26);
+    const homNay = homNayVN();
+    const tuanDau = congNgay(dauTuan(homNay), -7 * (n - 1));
+    const rows = await VisitorAgg.find({ dim: { $in: ["source", "mo"] }, day: { $gte: tuanDau } })
+      .select("day dim key count")
+      .lean();
+
+    type Tuan = {
+      tuan: string;
+      that: number;
+      nhom: Record<string, number>;
+      mo: number | null;
+      moNhom: Record<string, number>;
+      thatCoMo: number;
+    };
+    const ngayCoMo = new Set(rows.filter((r) => r.dim === "mo").map((r) => r.day));
+    const theoTuan = new Map<string, Tuan>();
+    for (let i = 0; i < n; i++) {
+      const t = congNgay(tuanDau, 7 * i);
+      theoTuan.set(t, { tuan: t, that: 0, nhom: {}, mo: null, moNhom: {}, thatCoMo: 0 });
+    }
+    for (const r of rows) {
+      const t = theoTuan.get(dauTuan(r.day));
+      if (!t) continue;
+      if (r.dim === "source") {
+        const nh = nhomNguon(r.key);
+        t.nhom[nh] = (t.nhom[nh] ?? 0) + r.count;
+        t.that += r.count;
+        if (ngayCoMo.has(r.day)) t.thatCoMo += r.count;
+      } else {
+        const nh = r.key.split("|")[0] ?? "khac";
+        t.moNhom[nh] = (t.moNhom[nh] ?? 0) + r.count;
+        t.mo = (t.mo ?? 0) + r.count;
+      }
+    }
+    sendSuccess(res, { homNay, tuan: [...theoTuan.values()] });
   } catch (e) {
     next(e);
   }
@@ -408,9 +539,23 @@ export type HanhDong = (typeof HANH_DONG_TU_TRANG)[number] | "form";
 export async function ghiHanhDong(req: Request, hanhDong: HanhDong, trangRaw: unknown): Promise<boolean> {
   const ip = layIpKhach(req);
   const day = homNayVN();
-  const khach =
+  const tim = async () =>
     (await VisitLog.findOne({ key: visitKey(ip, day) }).lean()) ??
     (await VisitLog.findOne({ key: visitKey(ip, homQuaVN()) }).lean());
+  /**
+   * CHỜ MỘT CHÚT RỒI MỚI KẾT LUẬN "không thấy khách" (01/2027).
+   *
+   * Từ khi chỉ đếm khách sau thao tác đầu tiên, cú bấm Zalo / gọi điện có thể CHÍNH
+   * LÀ thao tác đầu tiên: lệnh đếm khách và lệnh ghi hành động rời trình duyệt gần
+   * như cùng lúc, lệnh sau có khi tới trước. Không chờ thì khách liên hệ ngay từ cú
+   * chạm đầu sẽ bị ghi nhầm là bot. Chỉ chờ khi chưa thấy, nên khách thường không
+   * tốn thêm gì; form liên hệ gọi hàm này sau khi đã trả lời khách.
+   */
+  let khach = await tim();
+  for (let lan = 0; !khach && lan < 8; lan++) {
+    await new Promise((ok) => setTimeout(ok, 400));
+    khach = await tim();
+  }
   if (!khach) {
     await VisitorAgg.updateOne(
       { day, dim: "bot", key: "hanh-dong-khong-thay-khach" },
@@ -447,8 +592,7 @@ router.post("/hanh-dong", async (req, res, next) => {
     const hanhDong = HANH_DONG_TU_TRANG.find((h) => h === body.hanhDong);
     if (!hanhDong) return sendSuccess(res, { recorded: false });
 
-    const ua = String(req.headers["user-agent"] ?? "");
-    if (/bot|crawl|spider|slurp|headless|preview|monitor/i.test(ua)) {
+    if (tuKhaiLaBot(req.headers["user-agent"])) {
       return sendSuccess(res, { recorded: false });
     }
 

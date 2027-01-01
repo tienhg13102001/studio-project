@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "#lib/api";
 
-export type DailyPoint = { day: string; count: number };
+/**
+ * `mo` (01/2027): số khách MỞ trang trong ngày, kể cả chưa thao tác — chỉ có từ khi
+ * bộ đếm chuyển sang đếm khách thật theo thao tác. `count` là khách thật.
+ */
+export type DailyPoint = { day: string; count: number; mo?: number };
 
 /**
  * Đọc lượt truy cập unique theo từng ngày trong `days` ngày gần nhất (GET, không

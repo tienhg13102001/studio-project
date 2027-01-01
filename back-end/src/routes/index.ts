@@ -109,6 +109,8 @@ const PUBLIC_WRITES = new Set([
   // Khách bấm Zalo / gọi / email / hồ sơ năng lực (đợt C, 14/12/2026). Cùng lý do
   // như dòng trên: thiếu dòng này thì mọi lượt bấm của khách đều bị chặn 401.
   "/visitors/hanh-dong",
+  // Khách vừa mở trang, chưa thao tác (01/2027) — chỉ để so với khách thật.
+  "/visitors/mo",
 ]);
 
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

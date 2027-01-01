@@ -40,21 +40,33 @@
     var noiBo = thamSo.get("noi-bo");
     if (noiBo === "1" || noiBo === "0") { try { localStorage.setItem("beez_may_noi_bo", noiBo); } catch (e) {} }
     try { if (localStorage.getItem("beez_may_noi_bo") === "1") return; } catch (e) {}
+    var gui = function (api, than) {
+      fetch(api, { method: "POST", headers: kieu, keepalive: true, body: JSON.stringify(than) }).catch(function () {});
+    };
+    var nguon = { referrer: document.referrer || undefined, utm: thamSo.get("utm_source") || undefined };
+    // Chỉ đếm KHÁCH THẬT sau thao tác đầu tiên (chạm, bánh xe, kéo thanh cuộn, di chuột,
+    // phím) — cùng luật, cùng khoá nhớ với src/lib/congThaoTac.ts của web (01/2027): máy
+    // quét giả Chrome chạy JavaScript nhưng không thao tác. Lúc mở chỉ gửi "mở trang" để so.
+    var khiThaoTac = function (viec) {
+      var KHOA = "beez_da_thao_tac", SK = ["pointerdown", "keydown", "touchstart", "wheel", "mousemove"], xong = false;
+      try { if (sessionStorage.getItem(KHOA) === "1") return viec(); } catch (e) {}
+      var nghe = function (ev) {
+        if (!ev.isTrusted || xong) return;
+        xong = true;
+        SK.forEach(function (t) { window.removeEventListener(t, nghe, true); });
+        try { sessionStorage.setItem(KHOA, "1"); } catch (e) {}
+        viec();
+      };
+      SK.forEach(function (t) { window.addEventListener(t, nghe, { capture: true, passive: true }); });
+    };
     fetch("/api/team-content", { cache: "no-store" })
       .catch(function () {})
       .then(function () {
-        fetch("/api/visitors", {
-          method: "POST", headers: kieu, keepalive: true,
-          body: JSON.stringify({
-            referrer: document.referrer || undefined,
-            utm: thamSo.get("utm_source") || undefined,
-            path: duong
-          })
-        }).catch(function () {});
-        fetch("/api/visitors/page", {
-          method: "POST", headers: kieu, keepalive: true,
-          body: JSON.stringify({ path: duong })
-        }).catch(function () {});
+        gui("/api/visitors/mo", nguon);
+        khiThaoTac(function () {
+          gui("/api/visitors", { referrer: nguon.referrer, utm: nguon.utm, path: duong });
+          gui("/api/visitors/page", { path: duong });
+        });
       });
   } catch (e) {}
 })();
