@@ -26,6 +26,8 @@ export interface IGopY extends Document {
   j: string | null;
   tt: TrangThaiGopY;
   traLoi: string;
+  /** Đã nằm trong một thư báo gửi cho Bee Z chưa (xem lib/bao-gop-y.ts). */
+  daBao: boolean;
   createdAt: Date;
 }
 
@@ -39,6 +41,7 @@ const gopYSchema = new Schema<IGopY>(
     j: { type: String, default: null },
     tt: { type: String, enum: CAC_TRANG_THAI, default: "cho" },
     traLoi: { type: String, default: "" },
+    daBao: { type: Boolean, default: false },
   },
   // Ghi rõ tên collection: để mongoose tự đặt thì nó thêm "s" kiểu tiếng Anh ("gopies").
   { timestamps: true, collection: "gop_y" },

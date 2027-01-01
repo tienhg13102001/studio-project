@@ -4,9 +4,8 @@ import { Router, type RequestHandler } from "express";
 import mongoose from "mongoose";
 import { z } from "zod";
 import { layIpKhach } from "../lib/ip-khach.ts";
-import { escapeHtml, LEAD_NOTIFY_TO, sendMail } from "../lib/mailer.ts";
 import { sendError, sendSuccess } from "../lib/response.ts";
-import { CAC_MAY, CAC_TRANG_THAI, GopY, type IGopY, type MaMay } from "../models/GopY.ts";
+import { CAC_MAY, CAC_TRANG_THAI, GopY, type IGopY } from "../models/GopY.ts";
 
 /**
  * Góp ý của khách trên trang trình phương án (trang tĩnh, chỉ ai có link mới vào).
@@ -37,14 +36,7 @@ async function trangDangMo(trang: string): Promise<boolean> {
   );
 }
 
-const SITE = "https://www.beezvn.com";
 const TOI_DA_TRA_VE = 300;
-
-const TEN_MAY: Record<MaMay, string> = {
-  c1: "Cam 1",
-  g2: "Gimbal 2",
-  g3: "Gimbal 3",
-};
 
 // ─── Kiểm dữ liệu gửi lên ────────────────────────────────────────────────────
 
@@ -96,7 +88,7 @@ const cauLoi = (loi: z.ZodError): string =>
  * Bộ đếm RIÊNG, không dùng chung `checkRate` của form liên hệ: khách góp ý liền vài
  * cái mà chung bộ đếm thì bị khoá luôn cả form liên hệ.
  */
-const TOI_DA_GUI = 10;
+const TOI_DA_GUI = 40;
 const CUA_SO_MS = 10 * 60 * 1000;
 const luotGui = new Map<string, { dem: number; tu: number }>();
 
@@ -118,7 +110,7 @@ function quaNhieu(ip: string): boolean {
   return l.dem > TOI_DA_GUI;
 }
 
-// ─── Dữ liệu trả về và mail báo ──────────────────────────────────────────────
+// ─── Dữ liệu trả về ──────────────────────────────────────────────────────────
 
 type DuLieuGopY = Pick<IGopY, "ten" | "noiDung" | "t" | "c" | "j" | "tt" | "traLoi" | "createdAt">;
 
@@ -134,36 +126,6 @@ const raNgoai = (id: string, g: DuLieuGopY) => ({
   tt: g.tt,
   traLoi: g.traLoi,
 });
-
-/** 67520 → "18:45:20". */
-function gioChuongTrinh(t: number): string {
-  const s = Math.floor(t);
-  return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
-}
-
-async function baoMail(trang: string, id: string, g: DuLieuGopY): Promise<void> {
-  const link = `${SITE}/${trang}/#gy-${id}`;
-  const dong = (nhan: string, giaTri: string) =>
-    `<tr><td style="padding:6px 12px 6px 0;color:#666">${nhan}</td><td style="padding:6px 0"><b>${escapeHtml(giaTri)}</b></td></tr>`;
-
-  await sendMail({
-    to: LEAD_NOTIFY_TO,
-    subject: `[Góp ý phương án ghi hình] ${g.ten}`,
-    html: `
-      <h2 style="margin:0 0 12px">Khách vừa góp ý phương án ghi hình</h2>
-      <table style="border-collapse:collapse;font:14px/1.6 Arial,sans-serif">
-        ${dong("Người gửi", g.ten)}
-        ${dong("Giờ trong chương trình", g.t === null ? "Góp ý chung" : gioChuongTrinh(g.t))}
-        ${dong("Máy", g.c === null ? "Không chọn máy" : TEN_MAY[g.c])}
-        ${dong("Góc máy gửi kèm", g.j === null ? "Không" : "Có, mở link để xem")}
-      </table>
-      <div style="font:14px/1.6 Arial,sans-serif;white-space:pre-wrap;border-left:3px solid #f0c034;padding:8px 12px;margin:16px 0;background:#fafafa">${escapeHtml(g.noiDung)}</div>
-      <p style="font:14px/1.6 Arial,sans-serif"><a href="${link}">Mở góp ý này trên trang</a></p>
-    `,
-  });
-}
 
 // ─── Đường dẫn ───────────────────────────────────────────────────────────────
 
@@ -213,12 +175,8 @@ router.post("/:trang", async (req, res, next) => {
 
     const trang = req.params.trang;
     const g = await GopY.create({ trang, ten, noiDung, t, c, j });
+    // Không gửi mail ở đây: lib/bao-gop-y.ts gom cả đợt góp ý vào một thư.
     sendSuccess(res, raNgoai(g.id as string, g), 201);
-
-    // Gửi mail SAU khi đã trả lời khách: mail chậm hay hỏng thì góp ý vẫn lưu xong.
-    void baoMail(trang, g.id as string, g).catch((e: unknown) =>
-      console.error("[gop-y] Không gửi được mail báo góp ý:", e),
-    );
   } catch (e) {
     next(e);
   }

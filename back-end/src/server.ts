@@ -3,6 +3,7 @@ import { connectDB } from "./lib/db.ts";
 import app from "./app.ts";
 import { backfillSlugs, doiSlugSai } from "./lib/slug.ts";
 import { donMangLech } from "./lib/mang-du-an.ts";
+import { batBaoGopY } from "./lib/bao-gop-y.ts";
 import { Service } from "./models/Service.ts";
 import { Project } from "./models/Project.ts";
 
@@ -39,6 +40,7 @@ async function dienTenDuongDan(): Promise<void> {
 connectDB()
   .then(dienTenDuongDan)
   .then(() => {
+    batBaoGopY();
     app.listen(PORT, () => {
       console.log(`🚀 Bee Z API running on http://localhost:${PORT}`);
       console.log(`   GET /api/health`);
