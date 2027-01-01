@@ -42,6 +42,8 @@ services:
       # Persist user uploads (images & videos) across container rebuilds
       - backend_uploads:/app/public/uploads
       - backend_videos:/app/public/videos
+      # Trang trình phương án của từng khách, chỉ nằm trên máy chủ, không vào git
+      - ./trang-rieng:/app/trang-rieng:ro
     networks:
       - beez-net
 
@@ -57,6 +59,7 @@ services:
       - '443:443'
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./trang-rieng:/usr/share/nginx/trang-rieng:ro
     depends_on:
       - backend
     networks:

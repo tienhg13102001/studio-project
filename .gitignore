@@ -7,3 +7,6 @@ dist/
 .omc
 # Local-only compose override (publish cổng MongoDB cho dev) — không lên production.
 docker-compose.override.yml
+
+# Trang trình phương án của từng khách: chỉ nằm trên máy chủ
+/trang-rieng/

@@ -25,6 +25,7 @@ import anhRouter from "./anh.ts";
 import xemTruocRouter from "./xem-truoc.ts";
 import baiVietRouter from "./bai-viet.ts";
 import tonTaiRouter from "./ton-tai.ts";
+import gopYRouter from "./gop-y.ts";
 
 /**
  * Gom toàn bộ route của API vào một chỗ. `app.ts` chỉ việc mount router này
@@ -113,6 +114,15 @@ const PUBLIC_WRITES = new Set([
   "/visitors/mo",
 ]);
 
+/**
+ * Khách gửi góp ý trên trang trình phương án: POST /gop-y/<mã trang>.
+ *
+ * Để riêng vì mã trang thay đổi theo dự án nên không so khớp cả chuỗi được. CHỈ mở
+ * POST, và chỉ đúng một đoạn sau "/gop-y/": duyệt và xoá (/gop-y/<trang>/<id>) vẫn khoá.
+ */
+const laGuiGopY = (method: string, path: string): boolean =>
+  method === "POST" && /^\/gop-y\/[^/]+$/.test(path);
+
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 // ─── Phân quyền theo vai trò ─────────────────────────────────────────────────
@@ -152,6 +162,7 @@ const MEMBER_WRITES: { method: string; re: RegExp }[] = [
   { method: "POST", re: /^\/upload(\/|$)/ }, // tải ảnh & video lên
   { method: "PUT", re: /^\/users\/[^/]+$/ }, // sửa hồ sơ — chỉ của mình, kiểm thêm ở dưới
   { method: "PUT", re: /^\/users\/[^/]+\/password$/ }, // đổi mật khẩu của chính mình
+  { method: "PATCH", re: /^\/gop-y\/[^/]+\/[^/]+$/ }, // duyệt, trả lời góp ý của khách
 ];
 
 /** Lấy id người dùng từ đường dẫn dạng /users/<id> hoặc /users/<id>/password. */
@@ -176,7 +187,7 @@ router.use((req, res, next) => {
 
   // Đọc dữ liệu công khai: đi thẳng, không tra cứu gì cho nhanh.
   if (laDoc && !docNhayCam) return next();
-  if (!laDoc && PUBLIC_WRITES.has(path)) return next();
+  if (!laDoc && (PUBLIC_WRITES.has(path) || laGuiGopY(req.method, path))) return next();
 
   requireAuth(req, res, () => {
     void kiemTraVaiTro(req, res, next, path, laDoc);
@@ -258,6 +269,8 @@ router.use("/settings", settingsRouter);
 router.use("/visitors", visitorsRouter);
 router.use("/trash", trashRouter);
 router.use("/reorder", reorderRouter);
+// Góp ý của khách trên trang trình phương án — xem routes/gop-y.ts.
+router.use("/gop-y", gopYRouter);
 // Chỉ nginx gọi (nội bộ): đường dẫn trang chưa dựng sẵn có thật không — xem routes/ton-tai.ts.
 // KHÔNG thêm vào NHANH_NOI_DUNG: đây không phải trình duyệt tải nội dung trang.
 router.use("/ton-tai", tonTaiRouter);
